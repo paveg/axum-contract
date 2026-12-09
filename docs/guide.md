@@ -1,0 +1,110 @@
+# Guide
+
+The full reference for [axum-contract](https://github.com/paveg/axum-contract): what each
+extractor answers, how problem types are declared and resolved, what `ContractRouter` records,
+and how the OpenAPI export works. Start with the [README](https://github.com/paveg/axum-contract#readme)
+for the quick start.
+
+## `Valid<E>`
+
+`Valid` wraps an axum extractor, runs it, then validates the result.
+
+| Extractor | Failure → problem `type` | Status |
+|---|---|---|
+| `Valid<Json<T>>` | JSON syntax error, trailing characters, unreadable body → `malformed-request` | 400 |
+| | missing or wrong `Content-Type` (`application/json` or `application/*+json`) → `unsupported-media-type` | 415 |
+| | body over the `DefaultBodyLimit` → `payload-too-large` | 413 |
+| | wrong field type, missing field → `validation-failed` (one entry, with `pointer`) | 422 |
+| | rule violation → `validation-failed` (one entry per failed rule) | 422 |
+| `Valid<Query<T>>` | parse error or rule violation → `validation-failed` (entries carry `parameter`) | 422 |
+| `Valid<Form<T>>` | as `Query` (GET/HEAD read the query string); other methods need `application/x-www-form-urlencoded` (415) | 422 |
+| `Valid<Path<T>>` | parse error or rule violation → `validation-failed` (entries carry `parameter`) | 422 |
+| | the route cannot supply `T` (wrong tuple length) → `server-misconfigured`, masked | 500 |
+
+Each `errors` entry has `pointer` (a JSON Pointer into the body, as a URI fragment: `#/items/0/name`) or `parameter` (a query, form or path parameter name), plus `detail`. A rule over a whole query or form, such as validator's `#[validate(schema(...))]`, has neither. `axum_contract::validator::Valid` adds `code` (the validator rule, such as `length`); garde reports no rule code. Entries from validator are sorted by location.
+
+Locations use the keys the client sent. garde and validator report Rust field names, so each name is matched against the request: a key that differs only in case, `_` or `-` (`#[serde(rename_all = "camelCase")]`) is used, and a `#[serde(flatten)]` field is skipped. A field renamed to an unrelated name keeps its Rust name; with garde, add `#[garde(rename = "...")]`. A type error inside a flattened field or an internally tagged enum points at the nearest object serde can see.
+
+`axum_contract::garde::Valid` uses `garde::Validate` with `Context = ()`; `axum_contract::validator::Valid` uses `validator::Validate`. The built-in problem types are listed in `axum_contract::BuiltIn::PROBLEM_TYPES`.
+
+## `#[derive(Problem)]`
+
+Derive it on your error enum and the enum:
+
+- implements `IntoResponse` (status, `application/problem+json`, body),
+- implements `JsonSchema` as a `oneOf`, one branch per variant, with `type` as a `const`,
+- lists its problem types at compile time: `CreateUserError::PROBLEM_TYPES`.
+
+`Display` becomes `detail`. Named fields become extension members (they need `Serialize` and `JsonSchema`), except fields marked `#[problem(skip)]`, `#[source]` or `#[from]`. Standard members always win over an extension with the same name (RFC 9457 §3.1).
+
+A `type` without a URI scheme, such as `email-taken`, is resolved (RFC 3986) against the base set once with `set_problem_base`, such as `https://api.example.com/problems/`. A `type` with a scheme (`https://...`, `urn:...`) is used as is. Call `set_problem_base` at startup: the first contract or problem response fixes the base, so the contract and the responses always agree. `about:blank` names no problem type, so the derive refuses it.
+
+## 5xx masking
+
+For any status ≥ 500, the response keeps `type`, `title` and `status`, and drops `detail` and every extension member. This holds wherever a `ProblemDetails` is serialized, `Json(problem)` included. With the `tracing` feature the original error is logged at `error` level. Opt out per variant with `#[problem(expose)]`.
+
+## `Problem` without a derive
+
+`axum_contract::ProblemDetails` is the plain value type (`type`, `title`, `status`, `detail`, `instance`, extensions). Implement `IntoProblem` for an error type of yours, and `?` turns it into a `ProblemDetails`:
+
+```rust
+# use axum::{Json, extract::Path, http::StatusCode};
+# use axum_contract::{IntoProblem, ProblemDetails};
+# #[derive(serde::Serialize)]
+# struct User { id: u64 }
+# fn load_user(id: u64) -> Result<User, UserNotFound> { Err(UserNotFound(id)) }
+struct UserNotFound(u64);
+
+impl IntoProblem for UserNotFound {
+    fn into_problem(self) -> ProblemDetails {
+        ProblemDetails::new(StatusCode::NOT_FOUND)
+            .with_type("https://api.example.com/problems/user-not-found")
+            .with_detail(format!("user {} not found", self.0))
+    }
+}
+
+async fn get_user(Path(id): Path<u64>) -> Result<Json<User>, ProblemDetails> {
+    Ok(Json(load_user(id)?)) // load_user returns Result<User, UserNotFound>
+}
+```
+
+A `ProblemDetails` built at run time has no `type` a contract can list, so `ContractRouter` refuses handlers that return one. Add them with `route_untracked`, or derive `Problem`.
+
+## `ContractRouter` and `contract.json`
+
+`ContractRouter` is a thin wrapper around `axum::Router`. Route with `axum_contract::routing::{get, post, put, patch, delete, head, options}` instead of axum's, and `split()` gives back the plain `Router` plus a `Contract`:
+
+- every operation: method, path, request body, query and path parameter schemas, success body, and the `type` of every problem it can answer with (from `Valid` and from the error types it returns);
+- every problem type once, with its status, title and response schema;
+- every named schema, referenced as `#/components/schemas/<name>`.
+
+The output is deterministic: sorted, and independent of the order routes are added in, so `contract.json` diffs cleanly in review. `split()` fails when two error types declare one `type` with a different status, title or members. Routes added with `route_untracked` (health checks, static files) stay out of the contract.
+
+Handlers must name their types, and a tracked route compiles only when the contract can describe every answer it gives:
+
+- An extractor needs `ContractInput`. `Valid<Json<T>>`, `Valid<Query<T>>`, `Valid<Path<T>>` and `Valid<Form<T>>` implement it, as do `State`, `Extension`, `HeaderMap` and the other extractors that cannot fail on client input. axum's plain `Json`, `Query`, `Path` and `Form` do not: they reject with plain text that no contract lists. Add `impl ContractInput for MyExtractor {}` for your own extractors. A `Valid<Form<T>>` on GET is recorded as query parameters, which is what it reads.
+- The return type needs `ContractOutput`: `Json<T>`, `String`, `StatusCode`, `(StatusCode, T)`, any `#[derive(Problem)]` enum, and `Result<T, E>` where `E` is such an enum. `impl IntoResponse` return types cannot be described.
+
+Each derived error also lists its problem types at compile time:
+
+```rust
+use axum_contract::ProblemCatalog;
+# #[derive(Debug, thiserror::Error, axum_contract::Problem)]
+# enum CreateUserError {
+#     #[error("{email} is already registered")]
+#     #[problem(type = "email-taken", status = 409, title = "Email already registered")]
+#     EmailTaken { email: String },
+# }
+
+for problem in CreateUserError::PROBLEM_TYPES {
+    println!("{} {} {}", problem.status, problem.type_ref, problem.title);
+}
+```
+
+## OpenAPI export
+
+axum-contract has no OpenAPI engine of its own. Schemas come from [schemars](https://crates.io/crates/schemars) 1.x, which reads `#[garde(...)]` and `#[validate(...)]` rules (`length`, `range`, `email`, `url`, `pattern`) into JSON Schema keywords.
+
+- **Plain JSON**: `contract.to_openapi("My API", "1.0.0")` returns an OpenAPI 3.1 document as a `serde_json::Value`, with every schema exactly as in `contract.json`. Each path template name (`{id}`, `{*rest}`) becomes a required path parameter. Each problem status gets an `application/problem+json` response whose schema is a `oneOf` over that status's problem types, with `type` as a constant, so OpenAPI TypeScript generators such as openapi-typescript produce a union you can `switch` on.
+- **utoipa** (6.x, feature `utoipa`): `contract.to_utoipa("My API", "1.0.0")` returns the same document as a `utoipa::openapi::OpenApi` to merge with your `#[utoipa::path]` documents or serve with utoipa's UI crates. `const` becomes a one-value `enum`, which utoipa keeps. Where utoipa's model would drop part of a schema (tuple `prefixItems`, for one), `to_utoipa` returns an error naming it instead of a document that no longer matches the server; serve `to_openapi` then.
+- **aide**: planned once aide 0.16 (schemars 1) is stable. Until then, `contract.json` holds every schema as plain JSON.

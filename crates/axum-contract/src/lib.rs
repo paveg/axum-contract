@@ -8,6 +8,11 @@
 // Lets `#[derive(Problem)]`, which writes `::axum_contract::...`, run inside this crate.
 extern crate self as axum_contract;
 
+// The guide (docs/guide.md) on docs.rs, with its examples run as doctests like the README's.
+#[cfg(all(feature = "garde", any(doc, doctest)))]
+#[doc = include_str!("../guide.md")]
+pub mod _guide {}
+
 #[doc(hidden)]
 pub mod __private;
 mod builtin;
