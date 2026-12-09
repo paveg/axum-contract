@@ -1,6 +1,7 @@
 //! `Valid<E>` for garde and validator, end to end through axum (VA*), and laws (PL3, PL4).
 // The naive model spells out each bound on purpose instead of mirroring the rule syntax.
 #![allow(clippy::manual_range_contains)]
+#![cfg(all(feature = "garde", feature = "validator"))]
 
 use std::collections::{BTreeMap, BTreeSet};
 

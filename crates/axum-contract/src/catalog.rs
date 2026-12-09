@@ -149,6 +149,10 @@ pub struct ProblemType {
 
 /// An error type whose problem types are known at compile time. `#[derive(Problem)]`
 /// implements it.
+#[diagnostic::on_unimplemented(
+    message = "`{Self}` is not a problem enum",
+    note = "derive Problem on the error type, so the contract can list what it answers with"
+)]
 pub trait ProblemCatalog {
     /// Every problem type this error can produce, in declaration order.
     const PROBLEM_TYPES: &'static [ProblemType];

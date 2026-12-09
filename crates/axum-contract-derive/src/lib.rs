@@ -7,7 +7,8 @@ use quote::quote;
 use syn::ext::IdentExt;
 use syn::{Data, DeriveInput, Error, Fields, LitInt, LitStr, Result, parse_macro_input};
 
-/// Derives `IntoProblem`, `IntoResponse`, `ProblemCatalog` and `JsonSchema` for an error enum.
+/// Derives `IntoProblem`, `IntoResponse`, `ProblemCatalog`, `ContractOutput` and `JsonSchema`
+/// for an error enum.
 ///
 /// Each variant takes `#[problem(type = "...", status = ..., title = "...")]` and optionally
 /// `expose`. `Display` becomes `detail`; named fields become extension members unless marked
@@ -30,7 +31,7 @@ struct Variant {
     extensions: Vec<(syn::Ident, syn::Type)>,
 }
 
-fn expand(input: &DeriveInput) -> Result<TokenStream2> {
+fn parse_enum(input: &DeriveInput) -> Result<Vec<Variant>> {
     let Data::Enum(data) = &input.data else {
         return Err(Error::new_spanned(
             &input.ident,
@@ -54,7 +55,11 @@ fn expand(input: &DeriveInput) -> Result<TokenStream2> {
             "#[derive(Problem)] needs at least one variant",
         ));
     }
+    Ok(variants)
+}
 
+fn expand(input: &DeriveInput) -> Result<TokenStream2> {
+    let variants = parse_enum(input)?;
     let name = &input.ident;
     let name_str = name.to_string();
     let types = variants.iter().map(|v| {
@@ -125,6 +130,15 @@ fn expand(input: &DeriveInput) -> Result<TokenStream2> {
             }
         }
 
+        impl ::axum_contract::ContractOutput for #name {
+            fn describe(
+                spec: &mut ::axum_contract::OperationSpec,
+                generator: &mut ::axum_contract::__private::schemars::SchemaGenerator,
+            ) {
+                spec.add_problems::<Self>(generator, ::std::option::Option::None);
+            }
+        }
+
         impl ::axum_contract::__private::schemars::JsonSchema for #name {
             fn schema_name() -> ::std::borrow::Cow<'static, str> {
                 ::std::borrow::Cow::Borrowed(#name_str)
@@ -177,6 +191,12 @@ fn parse_variant(variant: &syn::Variant) -> Result<Variant> {
     let type_ref = type_ref.ok_or_else(|| missing("type"))?;
     if type_ref.value().is_empty() {
         return Err(Error::new_spanned(&type_ref, "`type` must not be empty"));
+    }
+    if type_ref.value() == "about:blank" {
+        return Err(Error::new_spanned(
+            &type_ref,
+            "`about:blank` names no problem type (RFC 9457 §4.2.1): give this variant its own `type`",
+        ));
     }
 
     let mut extensions = Vec::new();

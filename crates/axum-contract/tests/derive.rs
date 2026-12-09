@@ -161,13 +161,16 @@ fn dp5_the_schema_is_a_one_of_with_constant_type_title_and_status() {
     let email_taken = &variants[0];
     assert_eq!(
         email_taken["properties"]["type"],
-        json!({ "const": "email-taken" })
+        json!({ "type": "string", "const": "email-taken" })
     );
     assert_eq!(
         email_taken["properties"]["title"],
-        json!({ "const": "Email already registered" })
+        json!({ "type": "string", "const": "Email already registered" })
     );
-    assert_eq!(email_taken["properties"]["status"], json!({ "const": 409 }));
+    assert_eq!(
+        email_taken["properties"]["status"],
+        json!({ "type": "integer", "const": 409 })
+    );
     assert_eq!(email_taken["properties"]["email"]["type"], "string");
     assert_eq!(email_taken["properties"]["detail"]["type"], "string");
     assert_eq!(email_taken["properties"]["instance"]["type"], "string");
@@ -190,7 +193,10 @@ fn dp5_the_schema_is_a_one_of_with_constant_type_title_and_status() {
 
     // An extension named like a standard member is neither sent nor documented.
     let clash = &variants[4];
-    assert_eq!(clash["properties"]["title"], json!({ "const": "Clash" }));
+    assert_eq!(
+        clash["properties"]["title"],
+        json!({ "type": "string", "const": "Clash" })
+    );
     assert_eq!(clash["required"], json!(["type", "title", "status"]));
 
     // A #[from] field is not an extension member.
