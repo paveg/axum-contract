@@ -2,3 +2,7 @@
 //!
 //! This crate is under construction. See the repository README for the design.
 #![forbid(unsafe_code)]
+
+mod problem;
+
+pub use problem::{IntoProblem, PROBLEM_JSON_CONTENT_TYPE, ProblemDetails};

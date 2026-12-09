@@ -26,8 +26,10 @@ Design: README.md. Decisions and open items: the project's axum-contract notes.
 - Depend only on stable releases of dependencies, at their latest version.
 - Pure logic gets a law test (proptest): law + naive model written differently + a calibration that
   shows the law catches a broken implementation. Test names carry IDs (PL1, ...).
-- Mutation testing: cargo-mutants, zero surviving mutants. `#[mutants::skip]` only for equivalent
-  mutants, with the reason on the line above.
+- Mutation testing: cargo-mutants, zero surviving mutants. CI job `mutants`: PRs mutate the lines
+  they change; main reruns every mutant not cached as caught. The cache key hashes crates/*/tests and
+  Cargo.lock, so keep tests in crates/*/tests. `#[mutants::skip]` only for equivalent mutants, with
+  `// mutants: equivalent, <reason>` on the line above (scripts/check-mutants-skips.sh).
 - CI's `ci-pass` job is the required check. Pin actions by SHA; get SHAs with `git ls-remote`.
 - Pre-1.0: breaking changes bump the minor version. Releases go through release-plz.
 - Public artifacts (PRs, commits, issues, docs) are in English.

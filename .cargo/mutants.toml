@@ -1,0 +1,3 @@
+# cargo-mutants settings (https://mutants.rs). The gate is zero surviving mutants.
+additional_cargo_args = ["--all-features"]
+profile = "mutants"

@@ -123,10 +123,22 @@ For any status ≥ 500, the response keeps `type`, `title` and `status`, and dro
 
 ### `Problem` without a derive
 
-`axum_contract::ProblemDetails` is the plain value type (`type`, `title`, `status`, `detail`, `instance`, extensions). Implement `IntoProblem` for any error type you don't own:
+`axum_contract::ProblemDetails` is the plain value type (`type`, `title`, `status`, `detail`, `instance`, extensions). Implement `IntoProblem` for an error type of yours, and `?` turns it into a `ProblemDetails`:
 
 ```rust
-impl IntoProblem for sqlx::Error { /* ... */ }
+struct UserNotFound(u64);
+
+impl IntoProblem for UserNotFound {
+    fn into_problem(self) -> ProblemDetails {
+        ProblemDetails::new(StatusCode::NOT_FOUND)
+            .with_type("https://api.example.com/problems/user-not-found")
+            .with_detail(format!("user {} not found", self.0))
+    }
+}
+
+async fn get_user(Path(id): Path<u64>) -> Result<Json<User>, ProblemDetails> {
+    Ok(Json(load_user(id)?)) // load_user returns Result<User, UserNotFound>
+}
 ```
 
 ### The problem catalog
