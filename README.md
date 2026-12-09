@@ -122,7 +122,8 @@ content type (`unsupported-media-type`, 415).
 ## Documentation
 
 The [guide](https://github.com/paveg/axum-contract/blob/main/docs/guide.md) covers everything
-in detail, and [docs.rs](https://docs.rs/axum-contract) has the API reference.
+in detail, and [docs.rs](https://docs.rs/axum-contract) has the API reference. For LLMs and coding
+agents, [llms.txt](https://github.com/paveg/axum-contract/blob/main/llms.txt) sums up the API in one page.
 
 - [`Valid<E>`](https://github.com/paveg/axum-contract/blob/main/docs/guide.md#valide): what each extractor answers, and where errors point
 - [`#[derive(Problem)]`](https://github.com/paveg/axum-contract/blob/main/docs/guide.md#deriveproblem): declaring problem types and resolving them against a base URI
@@ -158,4 +159,9 @@ Rust 1.88 (edition 2024), axum 0.8. Pre-1.0: breaking changes bump the minor ver
 
 ## License
 
-MIT OR Apache-2.0
+Licensed under either of [Apache License, Version 2.0](https://github.com/paveg/axum-contract/blob/main/LICENSE-APACHE) or [MIT license](https://github.com/paveg/axum-contract/blob/main/LICENSE-MIT)
+at your option.
+
+Unless you explicitly state otherwise, any contribution intentionally submitted for inclusion in
+this crate by you, as defined in the Apache-2.0 license, shall be dual licensed as above, without
+any additional terms or conditions.
