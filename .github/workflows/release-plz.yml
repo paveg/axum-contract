@@ -9,12 +9,11 @@ permissions: {}
 jobs:
   # Publishes to crates.io (Trusted Publishing: release-plz exchanges the OIDC token itself, so
   # there is no registry token) and creates the tag and GitHub release, but only for the merge
-  # of a release PR. Until the first manual publish there is no trusted publisher to talk to.
+  # of a release PR (release_always = false in release-plz.toml: release-plz checks that the
+  # commit came from its own PR, which a commit-message prefix cannot). Until the first manual publish there is no trusted publisher to talk to.
   release:
     name: release
-    if: >-
-      github.repository_owner == 'paveg'
-      && startsWith(github.event.head_commit.message, 'chore: release')
+    if: github.repository_owner == 'paveg'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -58,7 +57,7 @@ jobs:
       # Pushes made with GITHUB_TOKEN start no workflows, but workflow_dispatch is the exception:
       # start CI on the release PR's branch so its head commit gets the required ci-pass check.
       - name: Run CI on the release PR
-        if: steps.release-plz.outputs.pr != ''
+        if: steps.release-plz.outputs.prs_created == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           BRANCH: ${{ fromJSON(steps.release-plz.outputs.pr).head_branch }}
