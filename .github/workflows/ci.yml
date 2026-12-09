@@ -4,6 +4,8 @@ on:
   pull_request:
   push:
     branches: [main]
+  # release-plz's release PR: its pushes use GITHUB_TOKEN, which starts no pull_request runs.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -29,6 +31,10 @@ jobs:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - run: scripts/check-actions-pinned.sh
+      - uses: taiki-e/install-action@9f78f439ff4ba5688fff80825994fe9316579347 # v2.90.17
+        with:
+          tool: actionlint
+      - run: actionlint
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets --all-features
       - run: cargo clippy --workspace --all-targets
@@ -69,10 +75,13 @@ jobs:
         with:
           tool: cargo-mutants@27.1.0
       - run: scripts/check-mutants-skips.sh
+      # A dispatched run (the release PR) is measured against main like a pull request.
       - name: Mutate the lines this pull request changes
-        if: github.event_name == 'pull_request'
+        if: github.event_name != 'push'
+        env:
+          BASE: ${{ github.base_ref || 'main' }}
         run: |
-          git diff "origin/${{ github.base_ref }}...HEAD" > pr.diff
+          git diff "origin/$BASE...HEAD" > pr.diff
           cargo mutants --workspace --jobs 4 --in-diff pr.diff
       # A cached run is reused only while the tests and the lockfile are unchanged: a mutant that
       # was caught stays caught only if the tests that caught it are still there.

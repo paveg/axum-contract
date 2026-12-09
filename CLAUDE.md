@@ -17,6 +17,7 @@ Design: README.md. Decisions and open items: the project's axum-contract notes.
 - cargo fmt --all
 - cargo doc --workspace --all-features --no-deps (CI sets RUSTDOCFLAGS=-D warnings)
 - scripts/check-actions-pinned.sh — every action pinned as `@<sha> # vX.Y.Z`
+- actionlint — workflow syntax and expressions (CI lint job)
 
 ## Rules
 

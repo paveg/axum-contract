@@ -12,7 +12,9 @@ jobs:
   # of a release PR. Until the first manual publish there is no trusted publisher to talk to.
   release:
     name: release
-    if: github.repository_owner == 'paveg' && startsWith(github.event.head_commit.message, 'chore: release')
+    if: >-
+      github.repository_owner == 'paveg'
+      && startsWith(github.event.head_commit.message, 'chore: release')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -35,6 +37,7 @@ jobs:
     if: github.repository_owner == 'paveg'
     runs-on: ubuntu-latest
     permissions:
+      actions: write
       contents: write
       pull-requests: write
     concurrency:
@@ -46,8 +49,17 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable branch, 2026-11-30
-      - uses: release-plz/action@9e6a522cd311cdbedafbbb111a9aa82d2f97f90b # v0.5.149
+      - id: release-plz
+        uses: release-plz/action@9e6a522cd311cdbedafbbb111a9aa82d2f97f90b # v0.5.149
         with:
           command: release-pr
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # Pushes made with GITHUB_TOKEN start no workflows, but workflow_dispatch is the exception:
+      # start CI on the release PR's branch so its head commit gets the required ci-pass check.
+      - name: Run CI on the release PR
+        if: steps.release-plz.outputs.pr != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: ${{ fromJSON(steps.release-plz.outputs.pr).head_branch }}
+        run: gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"

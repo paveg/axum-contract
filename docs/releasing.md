@@ -8,9 +8,10 @@ Releases go through [release-plz](https://release-plz.dev) and crates.io Trusted
    updates a `chore: release` PR that bumps the versions (pre-1.0: breaking changes bump the minor
    version) and writes both crates' `CHANGELOG.md` from the conventional commits since the last
    release.
-2. Review the PR and squash merge it. That PR is opened with `GITHUB_TOKEN`, so CI does not run on
-   it and the required `ci-pass` check never reports: merge it with the admin bypass. Its only
-   changes are versions and changelogs, and `main` was green.
+2. The same job then starts CI on the release PR's branch with `workflow_dispatch`. Pushes made
+   with `GITHUB_TOKEN` start no `pull_request` runs, but a dispatch is the exception, so the PR's
+   head commit still gets the required `ci-pass` check (the `mutants` job diffs it against `main`,
+   as for any PR). Review the PR and squash merge it once `ci-pass` is green.
 3. The merge commit starts with `chore: release`, so the `release` job runs: it publishes
    `axum-contract-derive`, then `axum-contract`, to crates.io with a short-lived token from
    Trusted Publishing (no registry token is stored), and creates the tags and GitHub releases.
