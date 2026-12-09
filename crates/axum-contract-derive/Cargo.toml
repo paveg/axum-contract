@@ -1,0 +1,21 @@
+[package]
+name = "axum-contract-derive"
+description = "Derive macros for axum-contract"
+keywords = ["axum", "problem-details", "rfc-9457", "derive"]
+categories = ["web-programming::http-server"]
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+proc-macro = true
+
+[dependencies]
+proc-macro2 = "1.0.107"
+quote = "1.0.47"
+syn = { version = "3.0.10", features = ["full"] }
+
+[lints]
+workspace = true

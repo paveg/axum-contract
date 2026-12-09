@@ -1,0 +1,5 @@
+# cargo-mutants settings (https://mutants.rs). The gate is zero surviving mutants.
+additional_cargo_args = ["--all-features"]
+profile = "mutants"
+# The derive macro is tested through axum-contract's tests.
+test_workspace = true

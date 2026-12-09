@@ -1,0 +1,5 @@
+error: #[derive(Problem)] needs at least one variant
+ --> tests/ui/empty.rs:2:6
+  |
+2 | enum Empty {}
+  |      ^^^^^
