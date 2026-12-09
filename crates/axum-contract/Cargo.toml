@@ -14,21 +14,42 @@ repository.workspace = true
 default = []
 # Log the hidden `detail` of masked 5xx problems.
 tracing = ["dep:tracing"]
+# `axum_contract::garde::Valid`.
+garde = ["dep:garde", "_valid"]
+# `axum_contract::validator::Valid`.
+validator = ["dep:validator", "_valid"]
+# Internal: what both Valid extractors need.
+_valid = [
+    "axum/form",
+    "axum/json",
+    "axum/query",
+    "dep:form_urlencoded",
+    "dep:serde_path_to_error",
+    "dep:serde_urlencoded",
+]
 
 [dependencies]
 axum = { version = "0.8.9", default-features = false }
 axum-contract-derive = { version = "=0.0.0", path = "../axum-contract-derive" }
+form_urlencoded = { version = "1.2.3", optional = true }
+garde = { version = "0.23.0", default-features = false, optional = true }
 schemars = "1.2.3"
-serde = "1.0.230"
+serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
+serde_path_to_error = { version = "0.1.20", optional = true }
+serde_urlencoded = { version = "0.7.1", optional = true }
 tracing = { version = "0.1.44", optional = true }
+validator = { version = "0.21.0", default-features = false, optional = true }
 
 [dev-dependencies]
 axum = "0.8.9"
+http-body = "1.1.0"
 http-body-util = "0.1.5"
+garde = { version = "0.23.0", features = ["derive", "email"] }
 proptest = "1.12.0"
 thiserror = "2.0.21"
 trybuild = "1.0.126"
+validator = { version = "0.21.0", features = ["derive"] }
 tokio = { version = "1.54.1", features = ["macros", "rt"] }
 tower = { version = "0.5.3", features = ["util"] }
 url = "2.5.9"

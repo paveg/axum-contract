@@ -84,8 +84,8 @@ Content-Type: application/problem+json
   "title": "Request validation failed",
   "status": 422,
   "errors": [
-    { "pointer": "#/name", "code": "length", "detail": "length is lower than 1" },
-    { "pointer": "#/email", "code": "email", "detail": "not a valid email address" }
+    { "pointer": "#/name", "detail": "length is lower than 1" },
+    { "pointer": "#/email", "detail": "not a valid email address" }
   ]
 }
 ```
@@ -100,14 +100,21 @@ A body that is not JSON gets the same shape (`type: .../malformed-request`, 400)
 
 | Extractor | Failure → problem `type` | Status |
 |---|---|---|
-| `Valid<Json<T>>` | JSON syntax error → `malformed-request` | 400 |
-| | missing or wrong content type → `unsupported-media-type` | 415 |
+| `Valid<Json<T>>` | JSON syntax error, trailing characters, unreadable body → `malformed-request` | 400 |
+| | missing or wrong `Content-Type` (`application/json` or `application/*+json`) → `unsupported-media-type` | 415 |
+| | body over the `DefaultBodyLimit` → `payload-too-large` | 413 |
 | | wrong field type, missing field → `validation-failed` (one entry, with `pointer`) | 422 |
-| | rule violation → `validation-failed` (every entry) | 422 |
-| `Valid<Query<T>>`, `Valid<Form<T>>` | parse error or rule violation → `validation-failed` (entries carry `parameter`) | 422 |
-| `Valid<Path<T>>` | parse error or rule violation → `validation-failed` | 422 |
+| | rule violation → `validation-failed` (one entry per failed rule) | 422 |
+| `Valid<Query<T>>` | parse error or rule violation → `validation-failed` (entries carry `parameter`) | 422 |
+| `Valid<Form<T>>` | as `Query` (GET/HEAD read the query string); other methods need `application/x-www-form-urlencoded` (415) | 422 |
+| `Valid<Path<T>>` | parse error or rule violation → `validation-failed` (entries carry `parameter`) | 422 |
+| | the route cannot supply `T` (wrong tuple length) → `server-misconfigured`, masked | 500 |
 
-`axum_contract::garde::Valid` uses `garde::Validate` with `Context = ()`; `axum_contract::validator::Valid` uses `validator::Validate`. Both produce the same `errors` member, so clients don't care which backend you chose.
+Each `errors` entry has `pointer` (a JSON Pointer into the body, as a URI fragment: `#/items/0/name`) or `parameter` (a query, form or path parameter name), plus `detail`. A rule over a whole query or form, such as validator's `#[validate(schema(...))]`, has neither. `axum_contract::validator::Valid` adds `code` (the validator rule, such as `length`); garde reports no rule code. Entries from validator are sorted by location.
+
+Locations use the keys the client sent. garde and validator report Rust field names, so each name is matched against the request: a key that differs only in case, `_` or `-` (`#[serde(rename_all = "camelCase")]`) is used, and a `#[serde(flatten)]` field is skipped. A field renamed to an unrelated name keeps its Rust name; with garde, add `#[garde(rename = "...")]`. A type error inside a flattened field or an internally tagged enum points at the nearest object serde can see.
+
+`axum_contract::garde::Valid` uses `garde::Validate` with `Context = ()`; `axum_contract::validator::Valid` uses `validator::Validate`. The built-in problem types are listed in `axum_contract::BuiltIn::PROBLEM_TYPES`.
 
 ### `#[derive(Problem)]`
 
