@@ -1,0 +1,7 @@
+[workspace]
+# Publish only what a merged release PR bumped (the release job is also gated on its commit).
+release_always = false
+# Conventional commits since the last release go to CHANGELOG.md in the release PR.
+changelog_update = true
+git_release_enable = true
+pr_labels = ["release"]
