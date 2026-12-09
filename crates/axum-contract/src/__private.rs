@@ -10,6 +10,7 @@ use crate::problem::{ProblemDetails, STANDARD_MEMBERS};
 pub use crate::catalog::resolve_reference;
 #[cfg(feature = "_valid")]
 pub use crate::extract::client_path;
+pub use crate::openapi::dropped_members;
 pub use axum;
 pub use schemars;
 
@@ -41,12 +42,20 @@ pub fn variant_schema(ty: &ProblemType, extensions: Vec<(&str, Schema)>) -> Valu
         properties.insert("detail".to_owned(), json!({ "type": "string" }));
     }
     properties.insert("instance".to_owned(), json!({ "type": "string" }));
+    // A `type` next to each `const` keeps the schema readable by tools that need one (utoipa).
+    let type_uri = problem_type_uri(ty.type_ref);
     properties.insert(
         "type".to_owned(),
-        json!({ "const": problem_type_uri(ty.type_ref) }),
+        json!({ "type": "string", "const": type_uri }),
     );
-    properties.insert("title".to_owned(), json!({ "const": ty.title }));
-    properties.insert("status".to_owned(), json!({ "const": ty.status }));
+    properties.insert(
+        "title".to_owned(),
+        json!({ "type": "string", "const": ty.title }),
+    );
+    properties.insert(
+        "status".to_owned(),
+        json!({ "type": "integer", "const": ty.status }),
+    );
     json!({ "type": "object", "properties": properties, "required": required })
 }
 

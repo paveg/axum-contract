@@ -1,0 +1,5 @@
+error: `about:blank` names no problem type (RFC 9457 §4.2.1): give this variant its own `type`
+ --> tests/ui/about_blank.rs:6:22
+  |
+6 |     #[problem(type = "about:blank", status = 404, title = "Not Found")]
+  |                      ^^^^^^^^^^^^^

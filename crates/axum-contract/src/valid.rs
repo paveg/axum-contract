@@ -79,7 +79,68 @@ macro_rules! valid_extractor {
                 Ok(Self(axum::extract::Path(value)))
             }
         }
+
+        impl<T: schemars::JsonSchema> crate::ContractInput for Valid<axum::Json<T>> {
+            fn describe(spec: &mut crate::OperationSpec, generator: &mut schemars::SchemaGenerator) {
+                crate::valid::json_body::<T>(spec, generator);
+                spec.add_problems::<crate::BuiltIn>(generator, Some(crate::builtin::BODY_PROBLEMS));
+            }
+        }
+
+        impl<T: schemars::JsonSchema> crate::ContractInput for Valid<axum::Form<T>> {
+            fn describe(spec: &mut crate::OperationSpec, generator: &mut schemars::SchemaGenerator) {
+                let problems = if crate::valid::form::<T>(spec, generator) {
+                    crate::builtin::BODY_PROBLEMS
+                } else {
+                    crate::builtin::QUERY_PROBLEMS
+                };
+                spec.add_problems::<crate::BuiltIn>(generator, Some(problems));
+            }
+        }
+
+        impl<T: schemars::JsonSchema> crate::ContractInput for Valid<axum::extract::Query<T>> {
+            fn describe(spec: &mut crate::OperationSpec, generator: &mut schemars::SchemaGenerator) {
+                spec.set_query(generator.subschema_for::<T>().to_value());
+                spec.add_problems::<crate::BuiltIn>(generator, Some(crate::builtin::QUERY_PROBLEMS));
+            }
+        }
+
+        impl<T: schemars::JsonSchema> crate::ContractInput for Valid<axum::extract::Path<T>> {
+            fn describe(spec: &mut crate::OperationSpec, generator: &mut schemars::SchemaGenerator) {
+                spec.set_path_params(generator.subschema_for::<T>().to_value());
+                spec.add_problems::<crate::BuiltIn>(generator, Some(crate::builtin::PATH_PROBLEMS));
+            }
+        }
     };
 }
 
 pub(crate) use valid_extractor;
+
+use axum::http::Method;
+use schemars::{JsonSchema, SchemaGenerator};
+
+use crate::OperationSpec;
+
+/// Records a JSON request body of `T` (used by `Valid<Json<T>>`).
+pub(crate) fn json_body<T: JsonSchema>(spec: &mut OperationSpec, generator: &mut SchemaGenerator) {
+    spec.set_body(
+        crate::extract::JSON,
+        generator.subschema_for::<T>().to_value(),
+    );
+}
+
+/// Records a form of `T`: query parameters on GET and HEAD, which never read a body, and a
+/// request body otherwise (used by `Valid<Form<T>>`). Returns whether it is a body.
+pub(crate) fn form<T: JsonSchema>(
+    spec: &mut OperationSpec,
+    generator: &mut SchemaGenerator,
+) -> bool {
+    let schema = generator.subschema_for::<T>().to_value();
+    if *spec.method() == Method::GET || *spec.method() == Method::HEAD {
+        spec.set_query(schema);
+        false
+    } else {
+        spec.set_body(crate::extract::FORM, schema);
+        true
+    }
+}

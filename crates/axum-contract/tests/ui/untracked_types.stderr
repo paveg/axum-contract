@@ -1,0 +1,211 @@
+error[E0277]: `Json<In>` does not say what it adds to the contract
+  --> tests/ui/untracked_types.rs:32:36
+   |
+32 |         .route("/a", routing::post(plain_json))
+   |                      ------------- ^^^^^^^^^^ the trait `ContractInput` is not implemented for `Json<In>`
+   |                      |
+   |                      required by a bound introduced by this call
+   |
+   = note: wrap axum's Json, Query, Path and Form in `Valid`, so failures are problems the contract lists
+   = note: for an extractor of your own, add `impl ContractInput for Json<In> {}`
+   = note: or add the route with `route_untracked`
+   = help: the following other types implement trait `ContractInput`:
+             axum_contract::garde::Valid<Form<T>>
+             axum_contract::garde::Valid<Json<T>>
+             axum_contract::garde::Valid<Query<T>>
+             axum_contract::garde::Valid<axum::extract::Path<T>>
+             axum_contract::validator::Valid<Form<T>>
+             axum_contract::validator::Valid<Json<T>>
+             axum_contract::validator::Valid<Query<T>>
+             axum_contract::validator::Valid<axum::extract::Path<T>>
+             std::option::Option<T>
+   = note: required for `fn(Json<In>) -> impl Future<Output = Json<Out>> {plain_json}` to implement `ContractHandler<(axum_core::extract::private::ViaRequest, Json<In>)>`
+note: required by a bound in `axum_contract::routing::post`
+  --> src/router.rs
+   |
+   |                       H: Handler<T, S> + ContractHandler<T>,
+   |                                          ^^^^^^^^^^^^^^^^^^ required by this bound in `post`
+...
+   | / method_fns!(
+   | |     get => GET,
+   | |     post => POST,
+   | |     put => PUT,
+...  |
+   | |     options => OPTIONS,
+   | | );
+   | |_- in this macro invocation
+   = note: this error originates in the macro `method_fns` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: `ProblemDetails` is not a problem enum
+  --> tests/ui/untracked_types.rs:33:35
+   |
+33 |         .route("/b", routing::get(dynamic_problem))
+   |                      ------------ ^^^^^^^^^^^^^^^ the trait `ProblemCatalog` is not implemented for `ProblemDetails`
+   |                      |
+   |                      required by a bound introduced by this call
+   |
+   = note: derive Problem on the error type, so the contract can list what it answers with
+help: the trait `ProblemCatalog` is implemented for `BuiltIn`
+  --> src/builtin.rs
+   |
+   | #[derive(Debug, Problem)]
+   |                 ^^^^^^^
+   = note: required for `Result<Json<Out>, ProblemDetails>` to implement `ContractOutput`
+   = note: required for `fn() -> impl Future<Output = Result<Json<Out>, ProblemDetails>> {dynamic_problem}` to implement `ContractHandler<((),)>`
+note: required by a bound in `axum_contract::routing::get`
+  --> src/router.rs
+   |
+   |                       H: Handler<T, S> + ContractHandler<T>,
+   |                                          ^^^^^^^^^^^^^^^^^^ required by this bound in `get`
+...
+   | / method_fns!(
+   | |     get => GET,
+   | |     post => POST,
+   | |     put => PUT,
+...  |
+   | |     options => OPTIONS,
+   | | );
+   | |_- in this macro invocation
+   = note: this error originates in the derive macro `Problem` which comes from the expansion of the macro `method_fns` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `ProblemDetails: JsonSchema` is not satisfied
+  --> tests/ui/untracked_types.rs:33:35
+   |
+33 |         .route("/b", routing::get(dynamic_problem))
+   |                      ------------ ^^^^^^^^^^^^^^^ the trait `JsonSchema` is not implemented for `ProblemDetails`
+   |                      |
+   |                      required by a bound introduced by this call
+   |
+   = help: the following other types implement trait `JsonSchema`:
+             &'a T
+             &'a mut T
+             ()
+             (T0, T1)
+             (T0, T1, T2)
+             (T0, T1, T2, T3)
+             (T0, T1, T2, T3, T4)
+             (T0, T1, T2, T3, T4, T5)
+           and $N others
+   = note: required for `Result<Json<Out>, ProblemDetails>` to implement `ContractOutput`
+   = note: required for `fn() -> impl Future<Output = Result<Json<Out>, ProblemDetails>> {dynamic_problem}` to implement `ContractHandler<((),)>`
+note: required by a bound in `axum_contract::routing::get`
+  --> src/router.rs
+   |
+   |                       H: Handler<T, S> + ContractHandler<T>,
+   |                                          ^^^^^^^^^^^^^^^^^^ required by this bound in `get`
+...
+   | / method_fns!(
+   | |     get => GET,
+   | |     post => POST,
+   | |     put => PUT,
+...  |
+   | |     options => OPTIONS,
+   | | );
+   | |_- in this macro invocation
+   = note: this error originates in the macro `method_fns` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: `(StatusCode, Json<Out>)` is not a problem enum
+  --> tests/ui/untracked_types.rs:34:35
+   |
+34 |         .route("/c", routing::get(tuple_error));
+   |                      ------------ ^^^^^^^^^^^ the trait `ProblemCatalog` is not implemented for `(StatusCode, Json<Out>)`
+   |                      |
+   |                      required by a bound introduced by this call
+   |
+   = note: derive Problem on the error type, so the contract can list what it answers with
+help: the trait `ProblemCatalog` is implemented for `BuiltIn`
+  --> src/builtin.rs
+   |
+   | #[derive(Debug, Problem)]
+   |                 ^^^^^^^
+   = note: required for `Result<Json<Out>, (StatusCode, Json<Out>)>` to implement `ContractOutput`
+   = note: required for `fn() -> impl Future<Output = Result<Json<Out>, (StatusCode, Json<Out>)>> {tuple_error}` to implement `ContractHandler<((),)>`
+note: required by a bound in `axum_contract::routing::get`
+  --> src/router.rs
+   |
+   |                       H: Handler<T, S> + ContractHandler<T>,
+   |                                          ^^^^^^^^^^^^^^^^^^ required by this bound in `get`
+...
+   | / method_fns!(
+   | |     get => GET,
+   | |     post => POST,
+   | |     put => PUT,
+...  |
+   | |     options => OPTIONS,
+   | | );
+   | |_- in this macro invocation
+   = note: this error originates in the derive macro `Problem` which comes from the expansion of the macro `method_fns` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `StatusCode: JsonSchema` is not satisfied
+  --> tests/ui/untracked_types.rs:34:35
+   |
+34 |         .route("/c", routing::get(tuple_error));
+   |                      ------------ ^^^^^^^^^^^ the trait `JsonSchema` is not implemented for `StatusCode`
+   |                      |
+   |                      required by a bound introduced by this call
+   |
+   = help: the following other types implement trait `JsonSchema`:
+             &'a T
+             &'a mut T
+             ()
+             (T0, T1)
+             (T0, T1, T2)
+             (T0, T1, T2, T3)
+             (T0, T1, T2, T3, T4)
+             (T0, T1, T2, T3, T4, T5)
+           and $N others
+   = note: required for `(StatusCode, Json<Out>)` to implement `JsonSchema`
+   = note: required for `Result<Json<Out>, (StatusCode, Json<Out>)>` to implement `ContractOutput`
+   = note: required for `fn() -> impl Future<Output = Result<Json<Out>, (StatusCode, Json<Out>)>> {tuple_error}` to implement `ContractHandler<((),)>`
+note: required by a bound in `axum_contract::routing::get`
+  --> src/router.rs
+   |
+   |                       H: Handler<T, S> + ContractHandler<T>,
+   |                                          ^^^^^^^^^^^^^^^^^^ required by this bound in `get`
+...
+   | / method_fns!(
+   | |     get => GET,
+   | |     post => POST,
+   | |     put => PUT,
+...  |
+   | |     options => OPTIONS,
+   | | );
+   | |_- in this macro invocation
+   = note: this error originates in the macro `method_fns` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `Json<Out>: JsonSchema` is not satisfied
+  --> tests/ui/untracked_types.rs:34:35
+   |
+34 |         .route("/c", routing::get(tuple_error));
+   |                      ------------ ^^^^^^^^^^^ the trait `JsonSchema` is not implemented for `Json<Out>`
+   |                      |
+   |                      required by a bound introduced by this call
+   |
+   = help: the following other types implement trait `JsonSchema`:
+             &'a T
+             &'a mut T
+             ()
+             (T0, T1)
+             (T0, T1, T2)
+             (T0, T1, T2, T3)
+             (T0, T1, T2, T3, T4)
+             (T0, T1, T2, T3, T4, T5)
+           and $N others
+   = note: required for `(StatusCode, Json<Out>)` to implement `JsonSchema`
+   = note: required for `Result<Json<Out>, (StatusCode, Json<Out>)>` to implement `ContractOutput`
+   = note: required for `fn() -> impl Future<Output = Result<Json<Out>, (StatusCode, Json<Out>)>> {tuple_error}` to implement `ContractHandler<((),)>`
+note: required by a bound in `axum_contract::routing::get`
+  --> src/router.rs
+   |
+   |                       H: Handler<T, S> + ContractHandler<T>,
+   |                                          ^^^^^^^^^^^^^^^^^^ required by this bound in `get`
+...
+   | / method_fns!(
+   | |     get => GET,
+   | |     post => POST,
+   | |     put => PUT,
+...  |
+   | |     options => OPTIONS,
+   | | );
+   | |_- in this macro invocation
+   = note: this error originates in the macro `method_fns` (in Nightly builds, run with -Z macro-backtrace for more info)

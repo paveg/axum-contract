@@ -5,6 +5,21 @@ use serde::Serialize;
 
 use crate::Problem;
 
+/// What `Valid<Json<_>>` and `Valid<Form<_>>` can answer with.
+#[cfg(any(feature = "garde", feature = "validator"))]
+pub(crate) const BODY_PROBLEMS: &[&str] = &[
+    "validation-failed",
+    "malformed-request",
+    "unsupported-media-type",
+    "payload-too-large",
+];
+/// What `Valid<Query<_>>` can answer with.
+#[cfg(any(feature = "garde", feature = "validator"))]
+pub(crate) const QUERY_PROBLEMS: &[&str] = &["validation-failed"];
+/// What `Valid<Path<_>>` can answer with.
+#[cfg(any(feature = "garde", feature = "validator"))]
+pub(crate) const PATH_PROBLEMS: &[&str] = &["validation-failed", "server-misconfigured"];
+
 /// The problem types `Valid` responds with when a request does not reach the handler.
 #[derive(Debug, Problem)]
 pub enum BuiltIn {
