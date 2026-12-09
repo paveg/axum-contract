@@ -14,7 +14,9 @@ use crate::catalog::{ProblemCatalog, ProblemType, problem_type_uri};
 ///
 /// Serialize it as `contract.json` to feed OpenAPI, type and schema generators. The output
 /// is deterministic: operations are sorted by path and method, problems by `type`. It reads
-/// back with `serde_json::from_str`, so a saved `contract.json` can be compared with a new one.
+/// back with `serde_json::from_str`, so a saved `contract.json` can be compared with a new one;
+/// floats (an `f32` default, say) read back exactly with `serde_json`'s `float_roundtrip` feature,
+/// which `axum-contract-codegen` turns on.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Contract {
     /// Every routed operation.
@@ -80,7 +82,38 @@ pub struct OperationSpec {
     pub(crate) query: Option<Value>,
     pub(crate) path_params: Option<Value>,
     pub(crate) response: Option<Body>,
-    pub(crate) problems: Vec<(ProblemType, Value)>,
+    pub(crate) problems: Vec<PendingProblems>,
+}
+
+/// Problem types recorded by [`OperationSpec::add_problems`], whose schemas are generated
+/// later, with the generator for what the server sends.
+#[derive(Debug)]
+pub(crate) struct PendingProblems {
+    types: &'static [ProblemType],
+    schema: fn(&mut SchemaGenerator) -> schemars::Schema,
+    only: Option<Vec<String>>,
+}
+
+impl PendingProblems {
+    /// Each recorded problem type with its schema.
+    pub(crate) fn resolve(&self, generator: &mut SchemaGenerator) -> Vec<(ProblemType, Value)> {
+        let schema = (self.schema)(generator).to_value();
+        let branches = schema
+            .get("oneOf")
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default();
+        self.types
+            .iter()
+            .zip(branches)
+            .filter(|(problem, _)| {
+                self.only
+                    .as_ref()
+                    .is_none_or(|only| only.iter().any(|t| t == problem.type_ref))
+            })
+            .map(|(problem, branch)| (*problem, branch))
+            .collect()
+    }
 }
 
 impl OperationSpec {
@@ -117,22 +150,19 @@ impl OperationSpec {
     }
 
     /// Records the problem types of `E` whose `type` is in `only` (all of them when `None`).
+    ///
+    /// Their schemas describe what the server sends, so they are generated when the contract is
+    /// assembled, in serialize mode; `generator` is not used.
     pub fn add_problems<E: ProblemCatalog + JsonSchema>(
         &mut self,
-        generator: &mut SchemaGenerator,
+        _generator: &mut SchemaGenerator,
         only: Option<&[&str]>,
     ) {
-        let schema = E::json_schema(generator).to_value();
-        let branches = schema
-            .get("oneOf")
-            .and_then(Value::as_array)
-            .cloned()
-            .unwrap_or_default();
-        for (problem, branch) in E::PROBLEM_TYPES.iter().zip(branches) {
-            if only.is_none_or(|only| only.contains(&problem.type_ref)) {
-                self.problems.push((*problem, branch));
-            }
-        }
+        self.problems.push(PendingProblems {
+            types: E::PROBLEM_TYPES,
+            schema: E::json_schema,
+            only: only.map(|only| only.iter().map(|t| (*t).to_owned()).collect()),
+        });
     }
 }
 
@@ -148,7 +178,8 @@ impl OperationSpec {
     note = "or add the route with `route_untracked`"
 )]
 pub trait ContractInput {
-    /// Records what this extractor reads.
+    /// Records what this extractor reads. `generator` describes what the server accepts
+    /// (serde's deserialize side).
     fn describe(_spec: &mut OperationSpec, _generator: &mut SchemaGenerator) {}
 }
 
@@ -164,7 +195,8 @@ pub trait ContractInput {
     note = "or add the route with `route_untracked`"
 )]
 pub trait ContractOutput {
-    /// Records what this response sends.
+    /// Records what this response sends. `generator` describes what the server sends (serde's
+    /// serialize side), which can differ: `skip_serializing_if`, `rename(serialize = ...)`.
     fn describe(_spec: &mut OperationSpec, _generator: &mut SchemaGenerator) {}
 }
 
@@ -273,22 +305,37 @@ impl std::fmt::Display for ConflictingProblem {
 
 impl std::error::Error for ConflictingProblem {}
 
-/// Assembles a [`Contract`] from recorded operations, sorted by path and method.
+/// What an operation records once its problem schemas are generated.
+pub(crate) type Recorded = (String, OperationSpec, Vec<(ProblemType, Value)>);
+
+/// Assembles a [`Contract`] from recorded operations, sorted by path and method. `input` holds
+/// the schemas of what the server reads, `output` those of what it sends (responses and
+/// problems); see [`merge_definitions`].
 pub(crate) fn assemble(
-    operations: Vec<(String, OperationSpec)>,
-    mut generator: SchemaGenerator,
+    operations: Vec<Recorded>,
+    mut input: SchemaGenerator,
+    mut output: SchemaGenerator,
 ) -> Result<Contract, ConflictingProblem> {
+    let input_defs = input.take_definitions(true);
+    let mut output_defs = output.take_definitions(true);
+    output_defs.values_mut().for_each(nullable_floats);
+    let (schemas, renames) = merge_definitions(input_defs, output_defs);
+    let fix = |mut schema: Value| {
+        nullable_floats(&mut schema);
+        rename_refs(&mut schema, &renames);
+        schema
+    };
     let mut problems: BTreeMap<String, ProblemEntry> = BTreeMap::new();
     let mut out = Vec::with_capacity(operations.len());
-    for (path, spec) in operations {
+    for (path, spec, recorded) in operations {
         let mut types = BTreeSet::new();
-        for (problem, schema) in spec.problems {
+        for (problem, schema) in recorded {
             let type_uri = problem_type_uri(problem.type_ref);
             let entry = ProblemEntry {
                 type_uri: type_uri.clone(),
                 title: problem.title.to_owned(),
                 status: problem.status,
-                schema,
+                schema: fix(schema),
             };
             if let Some(existing) = problems.get(&type_uri) {
                 if *existing != entry {
@@ -308,14 +355,129 @@ pub(crate) fn assemble(
             body: spec.body,
             query: spec.query,
             path_params: spec.path_params,
-            response: spec.response,
+            response: spec.response.map(|body| Body {
+                schema: fix(body.schema),
+                ..body
+            }),
             problems: types.into_iter().collect(),
         });
     }
-    let schemas: Map<String, Value> = generator.take_definitions(true);
     Ok(Contract {
         operations: out,
         problems: problems.into_values().collect(),
-        schemas: schemas.into_iter().collect(),
+        schemas,
     })
+}
+
+/// One set of named schemas from the read side (`input`) and the send side (`output`). A type
+/// that reads and writes the same way keeps one entry. One that differs, or that refers to one
+/// that differs, keeps its name for the read side, and its send side gets `<Name>Output`
+/// (`<Name>Output2`, ... if taken). Returns the schemas and the send side's renames.
+#[must_use]
+pub fn merge_definitions(
+    input: Map<String, Value>,
+    output: Map<String, Value>,
+) -> (BTreeMap<String, Value>, BTreeMap<String, String>) {
+    // A send-side schema needs its own name when the read side has a different schema under its
+    // name, or when it refers to one that does; repeat until nothing new is found, which takes
+    // at most one pass per schema.
+    let mut differs: BTreeSet<&str> = output
+        .iter()
+        .filter(|(name, schema)| input.get(*name).is_some_and(|other| other != *schema))
+        .map(|(name, _)| name.as_str())
+        .collect();
+    for _ in 0..output.len() {
+        let more: Vec<&str> = output
+            .iter()
+            .filter(|(name, schema)| {
+                input.contains_key(*name) && !differs.contains(name.as_str()) && {
+                    let mut refs = BTreeSet::new();
+                    references(schema, &mut refs);
+                    refs.iter().any(|r| differs.contains(r.as_str()))
+                }
+            })
+            .map(|(name, _)| name.as_str())
+            .collect();
+        if more.is_empty() {
+            break;
+        }
+        differs.extend(more);
+    }
+    let mut taken: BTreeSet<String> = input.keys().chain(output.keys()).cloned().collect();
+    let mut renames = BTreeMap::new();
+    for name in &differs {
+        let base = format!("{name}Output");
+        let mut candidate = base.clone();
+        let mut n = 1;
+        while taken.contains(&candidate) {
+            n += 1;
+            candidate = format!("{base}{n}");
+        }
+        taken.insert(candidate.clone());
+        renames.insert((*name).to_owned(), candidate);
+    }
+    let mut schemas: BTreeMap<String, Value> = input.into_iter().collect();
+    for (name, mut schema) in output {
+        rename_refs(&mut schema, &renames);
+        let name = renames.get(&name).cloned().unwrap_or(name);
+        schemas.insert(name, schema);
+    }
+    (schemas, renames)
+}
+
+const SCHEMA_REF: &str = "#/components/schemas/";
+
+/// The schema names `schema` refers to.
+fn references(schema: &Value, out: &mut BTreeSet<String>) {
+    match schema {
+        Value::Object(object) => {
+            if let Some(name) = object
+                .get("$ref")
+                .and_then(Value::as_str)
+                .and_then(|r| r.strip_prefix(SCHEMA_REF))
+            {
+                out.insert(name.to_owned());
+            }
+            object.values().for_each(|v| references(v, out));
+        }
+        Value::Array(items) => items.iter().for_each(|v| references(v, out)),
+        _ => {}
+    }
+}
+
+/// Points `$ref`s to renamed schemas at their new names.
+fn rename_refs(schema: &mut Value, renames: &BTreeMap<String, String>) {
+    match schema {
+        Value::Object(object) => {
+            if let Some(Value::String(reference)) = object.get_mut("$ref")
+                && let Some(new) = reference
+                    .strip_prefix(SCHEMA_REF)
+                    .and_then(|name| renames.get(name))
+            {
+                *reference = format!("{SCHEMA_REF}{new}");
+            }
+            object.values_mut().for_each(|v| rename_refs(v, renames));
+        }
+        Value::Array(items) => items.iter_mut().for_each(|v| rename_refs(v, renames)),
+        _ => {}
+    }
+}
+
+/// `serde_json` writes a NaN or infinite `f32`/`f64` as `null`, so on the send side a float
+/// may be `null`.
+fn nullable_floats(schema: &mut Value) {
+    match schema {
+        Value::Object(object) => {
+            let float = matches!(
+                object.get("format").and_then(Value::as_str),
+                Some("float" | "double")
+            );
+            if float && object.get("type") == Some(&Value::from("number")) {
+                object.insert("type".to_owned(), serde_json::json!(["number", "null"]));
+            }
+            object.values_mut().for_each(nullable_floats);
+        }
+        Value::Array(items) => items.iter_mut().for_each(nullable_floats),
+        _ => {}
+    }
 }

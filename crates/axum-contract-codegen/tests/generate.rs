@@ -75,11 +75,99 @@ struct User {
 }
 
 #[derive(Deserialize, JsonSchema, garde::Validate)]
+#[allow(clippy::struct_field_names)] // `page` is the query parameter clients send
 struct Page {
     #[garde(range(min = 1))]
     page: u32,
     #[garde(skip)]
     q: Option<String>,
+    /// An `f32` default, which reads back from contract.json only with exact float parsing.
+    #[garde(skip)]
+    #[serde(default = "default_rate")]
+    rate: f32,
+}
+
+fn default_rate() -> f32 {
+    0.03
+}
+
+/// A CSV response.
+struct Csv(String);
+
+impl axum::response::IntoResponse for Csv {
+    fn into_response(self) -> axum::response::Response {
+        ([(axum::http::header::CONTENT_TYPE, "text/csv")], self.0).into_response()
+    }
+}
+
+impl axum_contract::ContractOutput for Csv {
+    fn describe(
+        spec: &mut axum_contract::OperationSpec,
+        generator: &mut schemars::SchemaGenerator,
+    ) {
+        spec.set_response("text/csv", generator.subschema_for::<String>().to_value());
+    }
+}
+
+/// Raw bytes in and out.
+struct Blob(bytes::Bytes);
+
+impl<S: Send + Sync> axum::extract::FromRequest<S> for Blob {
+    type Rejection = std::convert::Infallible;
+
+    async fn from_request(req: axum::extract::Request, state: &S) -> Result<Self, Self::Rejection> {
+        Ok(Self(
+            bytes::Bytes::from_request(req, state)
+                .await
+                .unwrap_or_default(),
+        ))
+    }
+}
+
+impl axum_contract::ContractInput for Blob {
+    fn describe(
+        spec: &mut axum_contract::OperationSpec,
+        generator: &mut schemars::SchemaGenerator,
+    ) {
+        spec.set_body(
+            "application/octet-stream",
+            generator.subschema_for::<Vec<u8>>().to_value(),
+        );
+    }
+}
+
+impl axum::response::IntoResponse for Blob {
+    fn into_response(self) -> axum::response::Response {
+        (
+            [(axum::http::header::CONTENT_TYPE, "application/octet-stream")],
+            self.0,
+        )
+            .into_response()
+    }
+}
+
+impl axum_contract::ContractOutput for Blob {
+    fn describe(
+        spec: &mut axum_contract::OperationSpec,
+        generator: &mut schemars::SchemaGenerator,
+    ) {
+        spec.set_response(
+            "application/octet-stream",
+            generator.subschema_for::<Vec<u8>>().to_value(),
+        );
+    }
+}
+
+async fn report() -> Csv {
+    Csv(String::new())
+}
+
+async fn put_blob(blob: Blob) -> Blob {
+    blob
+}
+
+async fn ping() -> Json<u8> {
+    Json(1)
 }
 
 #[derive(Deserialize, JsonSchema, garde::Validate)]
@@ -151,6 +239,9 @@ fn fixture() -> Contract {
         .route("/files/{owner}/{*rest}", routing::get(read_file))
         .route("/login", routing::post(login))
         .route("/health", routing::get(health))
+        .route("/reports", routing::get(report))
+        .route("/blobs", routing::put(put_blob))
+        .route("/ping", routing::head(ping))
         .split()
         .unwrap();
     contract
@@ -162,6 +253,18 @@ const GENERATED: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/ts/generated
 #[test]
 fn cg1_generated_files_are_fresh() {
     check_or_write(&fixture(), &Targets::new(GENERATED)).unwrap();
+}
+
+/// CG4: an app whose routes declare no problem still gets files that type-check; tsc reads
+/// them from tests/ts/generated/bare.
+#[test]
+fn cg4_an_app_without_problems_is_fresh() {
+    let (_, contract) = ContractRouter::<()>::new()
+        .route("/health", routing::get(health))
+        .split()
+        .unwrap();
+    assert_eq!(contract.problems, Vec::new());
+    check_or_write(&contract, &Targets::new(format!("{GENERATED}/bare"))).unwrap();
 }
 
 /// CG2: a stale or missing file is reported by path, and update mode rewrites it.
@@ -181,6 +284,13 @@ fn cg2_stale_files_are_reported_then_rewritten() {
     );
 
     check_or_write(&fixture(), &Targets::new(&dir).update(true)).unwrap();
+    check_or_write(&fixture(), &Targets::new(&dir).update(false)).unwrap();
+
+    // CRLF line endings are the same file.
+    let crlf = std::fs::read_to_string(dir.join("client.ts"))
+        .unwrap()
+        .replace('\n', "\r\n");
+    std::fs::write(dir.join("client.ts"), crlf).unwrap();
     check_or_write(&fixture(), &Targets::new(&dir).update(false)).unwrap();
 
     std::fs::write(dir.join("types.ts"), "// edited\n").unwrap();

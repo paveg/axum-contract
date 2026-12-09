@@ -3,13 +3,13 @@
 /** How to reach the user. */
 export type Contact = {
   address: string;
-  kind: "email";
+  kind: "email" & string;
 } | {
   extension?: string | null;
-  kind: "phone";
+  kind: "phone" & string;
   number: string;
 } | {
-  kind: "none";
+  kind: "none" & string;
 };
 
 /** A new user. */
@@ -19,7 +19,7 @@ export type CreateUser = {
   /** Shown to other users. */
   displayName: string;
   email: string;
-  labels: Record<string, number>;
+  labels: { [key: string]: number };
   role: Role;
   tags: Tag[];
 };
@@ -51,9 +51,11 @@ export type Login = {
 export type Page = {
   page: number;
   q?: string | null;
+  /** An `f32` default, which reads back from contract.json only with exact float parsing. */
+  rate?: number;
 };
 
-export type Role = "admin" | "member";
+export type Role = ("admin" | "member") & string;
 
 export type Tag = {
   name: string;
@@ -62,12 +64,12 @@ export type Tag = {
 export type User = {
   display_name: string;
   id: number;
-  meta?: unknown;
+  meta: unknown;
   pair: [number, string];
   role: Role;
-  score: number;
+  score: number | null;
   tags: Tag[];
-  "x-trace"?: User | null;
+  "x-trace": User | null;
 };
 
 export type UserId = {
@@ -79,44 +81,44 @@ export type EmailTakenProblem = {
   detail?: string;
   email: string;
   instance?: string;
-  status: 409;
-  title: "Email already registered";
-  type: "https://api.example.com/problems/email-taken";
+  status: 409 & number;
+  title: "Email already registered" & string;
+  type: "https://api.example.com/problems/email-taken" & string;
 };
 
 /** 400 Malformed request: `https://api.example.com/problems/malformed-request`. */
 export type MalformedRequestProblem = {
   detail?: string;
   instance?: string;
-  status: 400;
-  title: "Malformed request";
-  type: "https://api.example.com/problems/malformed-request";
+  status: 400 & number;
+  title: "Malformed request" & string;
+  type: "https://api.example.com/problems/malformed-request" & string;
 };
 
 /** 413 Payload too large: `https://api.example.com/problems/payload-too-large`. */
 export type PayloadTooLargeProblem = {
   detail?: string;
   instance?: string;
-  status: 413;
-  title: "Payload too large";
-  type: "https://api.example.com/problems/payload-too-large";
+  status: 413 & number;
+  title: "Payload too large" & string;
+  type: "https://api.example.com/problems/payload-too-large" & string;
 };
 
 /** 500 Server misconfigured: `https://api.example.com/problems/server-misconfigured`. */
 export type ServerMisconfiguredProblem = {
   instance?: string;
-  status: 500;
-  title: "Server misconfigured";
-  type: "https://api.example.com/problems/server-misconfigured";
+  status: 500 & number;
+  title: "Server misconfigured" & string;
+  type: "https://api.example.com/problems/server-misconfigured" & string;
 };
 
 /** 415 Unsupported media type: `https://api.example.com/problems/unsupported-media-type`. */
 export type UnsupportedMediaTypeProblem = {
   detail?: string;
   instance?: string;
-  status: 415;
-  title: "Unsupported media type";
-  type: "https://api.example.com/problems/unsupported-media-type";
+  status: 415 & number;
+  title: "Unsupported media type" & string;
+  type: "https://api.example.com/problems/unsupported-media-type" & string;
 };
 
 /** 404 User not found: `https://api.example.com/problems/user-not-found`. */
@@ -124,9 +126,9 @@ export type UserNotFoundProblem = {
   detail?: string;
   id: number;
   instance?: string;
-  status: 404;
-  title: "User not found";
-  type: "https://api.example.com/problems/user-not-found";
+  status: 404 & number;
+  title: "User not found" & string;
+  type: "https://api.example.com/problems/user-not-found" & string;
 };
 
 /** 422 Request validation failed: `https://api.example.com/problems/validation-failed`. */
@@ -134,9 +136,9 @@ export type ValidationFailedProblem = {
   detail?: string;
   errors: FieldError[];
   instance?: string;
-  status: 422;
-  title: "Request validation failed";
-  type: "https://api.example.com/problems/validation-failed";
+  status: 422 & number;
+  title: "Request validation failed" & string;
+  type: "https://api.example.com/problems/validation-failed" & string;
 };
 
 /** Every problem type in the contract. */
@@ -144,6 +146,13 @@ export type AnyProblem = EmailTakenProblem | MalformedRequestProblem | PayloadTo
 
 /** Every route: its input, success body and the problems it can answer with. */
 export type Operations = {
+  "PUT /blobs": {
+    input: {
+      body: ArrayBuffer;
+    };
+    response: ArrayBuffer;
+    problem: never;
+  };
   "GET /files/{owner}/{*rest}": {
     input: {
       path: { owner: string; rest: string };
@@ -162,6 +171,16 @@ export type Operations = {
     };
     response: undefined;
     problem: MalformedRequestProblem | PayloadTooLargeProblem | UnsupportedMediaTypeProblem | ValidationFailedProblem;
+  };
+  "HEAD /ping": {
+    input: {};
+    response: undefined;
+    problem: never;
+  };
+  "GET /reports": {
+    input: {};
+    response: string;
+    problem: never;
   };
   "GET /users": {
     input: {

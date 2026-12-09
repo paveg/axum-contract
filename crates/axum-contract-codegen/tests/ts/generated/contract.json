@@ -1,6 +1,35 @@
 {
   "operations": [
     {
+      "method": "PUT",
+      "path": "/blobs",
+      "body": {
+        "content_type": "application/octet-stream",
+        "schema": {
+          "items": {
+            "format": "uint8",
+            "maximum": 255,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "response": {
+        "content_type": "application/octet-stream",
+        "schema": {
+          "items": {
+            "format": "uint8",
+            "maximum": 255,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "problems": []
+    },
+    {
       "method": "GET",
       "path": "/files/{owner}/{*rest}",
       "path_params": {
@@ -43,6 +72,31 @@
         "https://api.example.com/problems/unsupported-media-type",
         "https://api.example.com/problems/validation-failed"
       ]
+    },
+    {
+      "method": "HEAD",
+      "path": "/ping",
+      "response": {
+        "content_type": "application/json",
+        "schema": {
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "problems": []
+    },
+    {
+      "method": "GET",
+      "path": "/reports",
+      "response": {
+        "content_type": "text/csv",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "problems": []
     },
     {
       "method": "GET",
@@ -548,6 +602,12 @@
             "string",
             "null"
           ]
+        },
+        "rate": {
+          "default": 0.029999999329447746,
+          "description": "An `f32` default, which reads back from contract.json only with exact float parsing.",
+          "format": "float",
+          "type": "number"
         }
       },
       "required": [
@@ -606,7 +666,10 @@
         },
         "score": {
           "format": "double",
-          "type": "number"
+          "type": [
+            "number",
+            "null"
+          ]
         },
         "tags": {
           "items": {
@@ -631,7 +694,9 @@
         "role",
         "tags",
         "score",
-        "pair"
+        "meta",
+        "pair",
+        "x-trace"
       ],
       "type": "object"
     },

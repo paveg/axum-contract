@@ -2,22 +2,26 @@
 
 import type { Operations } from "./types.js";
 
-type Encoding = "json" | "form" | "text" | "none";
+type Encoding = "json" | "form" | "text" | "binary" | "none";
 
 const operations: {
   readonly [K in keyof Operations]: {
     readonly body: Encoding;
+    readonly contentType: string;
     readonly response: Encoding;
     readonly problems: readonly Operations[K]["problem"]["type"][];
   };
 } = {
-  "GET /files/{owner}/{*rest}": { body: "none", response: "text", problems: ["https://api.example.com/problems/server-misconfigured", "https://api.example.com/problems/validation-failed"] },
-  "GET /health": { body: "none", response: "text", problems: [] },
-  "POST /login": { body: "form", response: "none", problems: ["https://api.example.com/problems/malformed-request", "https://api.example.com/problems/payload-too-large", "https://api.example.com/problems/unsupported-media-type", "https://api.example.com/problems/validation-failed"] },
-  "GET /users": { body: "none", response: "json", problems: ["https://api.example.com/problems/validation-failed"] },
-  "POST /users": { body: "json", response: "json", problems: ["https://api.example.com/problems/email-taken", "https://api.example.com/problems/malformed-request", "https://api.example.com/problems/payload-too-large", "https://api.example.com/problems/unsupported-media-type", "https://api.example.com/problems/user-not-found", "https://api.example.com/problems/validation-failed"] },
-  "DELETE /users/{id}": { body: "none", response: "none", problems: ["https://api.example.com/problems/server-misconfigured", "https://api.example.com/problems/validation-failed"] },
-  "GET /users/{id}": { body: "none", response: "json", problems: ["https://api.example.com/problems/email-taken", "https://api.example.com/problems/server-misconfigured", "https://api.example.com/problems/user-not-found", "https://api.example.com/problems/validation-failed"] },
+  "PUT /blobs": { body: "binary", contentType: "application/octet-stream", response: "binary", problems: [] },
+  "GET /files/{owner}/{*rest}": { body: "none", contentType: "", response: "text", problems: ["https://api.example.com/problems/server-misconfigured", "https://api.example.com/problems/validation-failed"] },
+  "GET /health": { body: "none", contentType: "", response: "text", problems: [] },
+  "POST /login": { body: "form", contentType: "application/x-www-form-urlencoded", response: "none", problems: ["https://api.example.com/problems/malformed-request", "https://api.example.com/problems/payload-too-large", "https://api.example.com/problems/unsupported-media-type", "https://api.example.com/problems/validation-failed"] },
+  "HEAD /ping": { body: "none", contentType: "", response: "none", problems: [] },
+  "GET /reports": { body: "none", contentType: "", response: "text", problems: [] },
+  "GET /users": { body: "none", contentType: "", response: "json", problems: ["https://api.example.com/problems/validation-failed"] },
+  "POST /users": { body: "json", contentType: "application/json", response: "json", problems: ["https://api.example.com/problems/email-taken", "https://api.example.com/problems/malformed-request", "https://api.example.com/problems/payload-too-large", "https://api.example.com/problems/unsupported-media-type", "https://api.example.com/problems/user-not-found", "https://api.example.com/problems/validation-failed"] },
+  "DELETE /users/{id}": { body: "none", contentType: "", response: "none", problems: ["https://api.example.com/problems/server-misconfigured", "https://api.example.com/problems/validation-failed"] },
+  "GET /users/{id}": { body: "none", contentType: "", response: "json", problems: ["https://api.example.com/problems/email-taken", "https://api.example.com/problems/server-misconfigured", "https://api.example.com/problems/user-not-found", "https://api.example.com/problems/validation-failed"] },
 };
 
 /** The outcome of a request: the success body, or one of the problems the operation declares. */
@@ -37,10 +41,22 @@ export type ClientOptions = {
   headers?: HeadersInit;
 };
 
+/** A path segment, encoded; one that would move the request to another route is refused. */
+const segment = (value: string, name: string): string => {
+  if (value === "." || value === ".." || value === "") {
+    throw new TypeError(`path parameter ${name} cannot be ${JSON.stringify(value)}: it would change the route`);
+  }
+  return encodeURIComponent(value);
+};
+
 const fillPath = (template: string, path: Record<string, unknown> | undefined): string =>
   template.replace(/\{(\*?)([^}]+)\}/g, (_, wildcard: string, name: string) => {
     const value = String(path?.[name] ?? "");
-    return wildcard ? value.split("/").map(encodeURIComponent).join("/") : encodeURIComponent(value);
+    if (!wildcard || value === "") return segment(value, name);
+    return value
+      .split("/")
+      .map((part) => (part === "" ? "" : segment(part, name)))
+      .join("/");
   });
 
 const searchParams = (values: Record<string, unknown> | undefined): URLSearchParams => {
@@ -60,7 +76,16 @@ const unexpected = (response: Response, operation: string): UnexpectedResponseEr
   });
 
 const read = async (response: Response, encoding: Encoding): Promise<unknown> =>
-  encoding === "json" ? response.json() : encoding === "none" ? undefined : response.text();
+  encoding === "json"
+    ? response.json()
+    : encoding === "binary"
+      ? response.arrayBuffer()
+      : encoding === "none"
+        ? undefined
+        : response.text();
+
+const isProblem = (response: Response): boolean =>
+  response.headers.get("content-type")?.toLowerCase().startsWith("application/problem+json") ?? false;
 
 export const createClient = (options: ClientOptions) => {
   const doFetch = options.fetch ?? globalThis.fetch;
@@ -82,23 +107,35 @@ export const createClient = (options: ClientOptions) => {
     const headers = new Headers(options.headers);
     new Headers(init?.headers).forEach((value, key) => headers.set(key, value));
     let body: BodyInit | null = null;
+    if (meta.body !== "none") headers.set("content-type", meta.contentType);
     if (meta.body === "json") {
-      headers.set("content-type", "application/json");
       body = JSON.stringify(parts.body);
     } else if (meta.body === "form") {
-      headers.set("content-type", "application/x-www-form-urlencoded");
       body = searchParams(parts.body as Record<string, unknown>);
     } else if (meta.body === "text") {
       body = String(parts.body);
+    } else if (meta.body === "binary") {
+      body = parts.body as ArrayBuffer;
     }
     const response = await doFetch(url, { ...init, method, headers, body });
     if (response.ok) {
-      const data = (await read(response, meta.response)) as Operations[K]["response"];
+      let data: Operations[K]["response"];
+      try {
+        data = (await read(response, meta.response)) as Operations[K]["response"];
+      } catch {
+        throw unexpected(response, operation as string);
+      }
       return { ok: true, status: response.status, data };
     }
-    if (response.headers.get("content-type")?.startsWith("application/problem+json")) {
-      const problem = (await response.json()) as Operations[K]["problem"];
-      if ((meta.problems as readonly unknown[]).includes(problem?.type)) {
+    if (isProblem(response)) {
+      let problem: Operations[K]["problem"] | undefined;
+      try {
+        problem = (await response.json()) as Operations[K]["problem"];
+      } catch {
+        // Not JSON after all: unexpected, below.
+      }
+      const type = (problem as { type?: unknown } | null | undefined)?.type;
+      if (problem !== undefined && (meta.problems as readonly unknown[]).includes(type)) {
         return { ok: false, status: response.status, problem };
       }
     }

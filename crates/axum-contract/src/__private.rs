@@ -8,6 +8,7 @@ use crate::catalog::{ProblemType, problem_type_uri};
 use crate::problem::{ProblemDetails, STANDARD_MEMBERS};
 
 pub use crate::catalog::resolve_reference;
+pub use crate::contract::merge_definitions;
 #[cfg(feature = "_valid")]
 pub use crate::extract::client_path;
 pub use crate::openapi::dropped_members;

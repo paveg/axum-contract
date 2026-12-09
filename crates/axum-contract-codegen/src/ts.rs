@@ -2,6 +2,7 @@
 
 use std::fmt::Write as _;
 
+use std::cell::Cell;
 use std::collections::BTreeMap;
 
 use serde_json::{Map, Value};
@@ -48,6 +49,7 @@ const STRUCTURAL: &[&str] = &[
     "properties",
     "required",
     "additionalProperties",
+    "patternProperties",
     "items",
     "prefixItems",
     "anyOf",
@@ -59,6 +61,41 @@ const STRUCTURAL: &[&str] = &[
 pub struct Emitter<'a> {
     /// Schema name in the contract → TypeScript type name.
     pub names: &'a BTreeMap<String, String>,
+    /// The named schema being written, if any: a reference to it is only allowed inside an
+    /// object, array or tuple, since `type A = A | null` is a circular alias.
+    pub current: Option<&'a str>,
+    /// How many objects, arrays or tuples the type being written is inside of.
+    pub(crate) nesting: Cell<usize>,
+}
+
+impl<'a> Emitter<'a> {
+    /// An emitter for types outside any named schema.
+    #[must_use]
+    pub fn new(names: &'a BTreeMap<String, String>) -> Self {
+        Self {
+            names,
+            current: None,
+            nesting: Cell::new(0),
+        }
+    }
+
+    /// An emitter for the named schema `current`.
+    #[must_use]
+    pub fn named(names: &'a BTreeMap<String, String>, current: &'a str) -> Self {
+        Self {
+            names,
+            current: Some(current),
+            nesting: Cell::new(0),
+        }
+    }
+
+    /// `f` run one level deeper, inside an object, array or tuple.
+    fn nested<T>(&self, f: impl FnOnce() -> T) -> T {
+        self.nesting.set(self.nesting.get() + 1);
+        let out = f();
+        self.nesting.set(self.nesting.get() - 1);
+        out
+    }
 }
 
 impl Emitter<'_> {
@@ -85,24 +122,47 @@ impl Emitter<'_> {
                 keyword,
             ));
         }
+        // Keywords that only mean something for one type: without that `type`, JSON Schema
+        // applies them to that type and lets every other value through, which no TypeScript
+        // type says.
+        if !object.contains_key("type")
+            && !object.contains_key("properties")
+            && let Some(keyword) = [
+                "items",
+                "prefixItems",
+                "additionalProperties",
+                "patternProperties",
+            ]
+            .into_iter()
+            .find(|k| object.contains_key(*k))
+        {
+            return Err(CodegenError::unsupported(
+                &format!("{at}/{keyword}"),
+                &format!("`{keyword}` without `type`"),
+            ));
+        }
+        let mut parts = Vec::new();
+        // A `$ref` with siblings (schemars puts an internally tagged variant's tag next to the
+        // `$ref` of its content) is the referenced type and the siblings together.
         if let Some(reference) = object.get("$ref") {
-            return self.reference(reference, &format!("{at}/$ref"));
+            parts.push(self.reference(reference, &format!("{at}/$ref"))?);
         }
         if let Some(value) = object.get("const") {
-            return Ok(literal(value));
-        }
-        if let Some(values) = object.get("enum") {
+            parts.push(literal(value));
+        } else if let Some(values) = object.get("enum") {
             let Some(values) = values.as_array() else {
                 return Err(CodegenError::unsupported(
                     &format!("{at}/enum"),
                     "a non-array enum",
                 ));
             };
-            return Ok(union(values.iter().map(literal).collect()));
+            parts.push(union(values.iter().map(literal).collect()));
         }
-        let mut parts = Vec::new();
+        let mut nullable = false;
         if object.contains_key("type") || object.contains_key("properties") {
-            parts.push(self.typed(object, at, indent)?);
+            let (ty, null) = self.typed(object, at, indent)?;
+            nullable = null;
+            parts.extend(ty);
         }
         for keyword in ["anyOf", "oneOf", "allOf"] {
             let Some(branches) = object.get(keyword) else {
@@ -129,7 +189,8 @@ impl Emitter<'_> {
                 union(branches)
             });
         }
-        Ok(match parts.len() {
+        let ty = match parts.len() {
+            0 if nullable => return Ok("null".to_owned()),
             0 => "unknown".to_owned(),
             1 => parts.remove(0),
             _ => parts
@@ -137,44 +198,64 @@ impl Emitter<'_> {
                 .map(|p| parenthesize(&p))
                 .collect::<Vec<_>>()
                 .join(" & "),
+        };
+        // `null` in a `type` list stays a choice of its own, outside any intersection.
+        Ok(if nullable {
+            union(vec![parenthesize(&ty), "null".to_owned()])
+        } else {
+            ty
         })
     }
 
     fn reference(&self, reference: &Value, at: &str) -> Result<String, CodegenError> {
-        reference
+        let name = reference
             .as_str()
             .and_then(|r| r.strip_prefix("#/components/schemas/"))
-            .and_then(|name| self.names.get(name))
-            .cloned()
-            .ok_or_else(|| CodegenError::unsupported(at, "a $ref outside #/components/schemas"))
+            .filter(|name| self.names.contains_key(*name))
+            .ok_or_else(|| CodegenError::unsupported(at, "a $ref outside #/components/schemas"))?;
+        if self.current == Some(name) && self.nesting.get() == 0 {
+            return Err(CodegenError::unsupported(
+                at,
+                "a schema that is only itself (such as `struct A(Option<Box<A>>)`)",
+            ));
+        }
+        Ok(self.names[name].clone())
     }
 
-    /// The type from `type` (one or a list) and, for objects, `properties`.
+    /// The type from `type` (one or a list) and, for objects, `properties`, without `null`,
+    /// and whether `null` is in the list. `None` when `null` is the only type.
     fn typed(
         &self,
         object: &Map<String, Value>,
         at: &str,
         indent: &str,
-    ) -> Result<String, CodegenError> {
+    ) -> Result<(Option<String>, bool), CodegenError> {
         let types: Vec<&str> = match object.get("type") {
             None => vec!["object"],
             Some(Value::String(t)) => vec![t.as_str()],
-            Some(Value::Array(types)) => types.iter().filter_map(Value::as_str).collect(),
+            Some(Value::Array(types)) => types
+                .iter()
+                .map(|t| {
+                    t.as_str()
+                        .ok_or_else(|| CodegenError::unsupported(&format!("{at}/type"), "type"))
+                })
+                .collect::<Result<_, _>>()?,
             Some(_) => return Err(CodegenError::unsupported(&format!("{at}/type"), "type")),
         };
         let members = types
             .iter()
+            .filter(|t| **t != "null")
             .map(|t| match *t {
                 "string" => Ok("string".to_owned()),
                 "integer" | "number" => Ok("number".to_owned()),
                 "boolean" => Ok("boolean".to_owned()),
-                "null" => Ok("null".to_owned()),
-                "array" => self.array(object, at, indent),
-                "object" => self.object(object, at, indent),
+                "array" => self.nested(|| self.array(object, at, indent)),
+                "object" => self.nested(|| self.object(object, at, indent)),
                 other => Err(CodegenError::unsupported(&format!("{at}/type"), other)),
             })
             .collect::<Result<Vec<_>, _>>()?;
-        Ok(union(members))
+        let ty = (!members.is_empty()).then(|| union(members));
+        Ok((ty, types.contains(&"null")))
     }
 
     fn array(
@@ -219,16 +300,39 @@ impl Emitter<'_> {
         at: &str,
         indent: &str,
     ) -> Result<String, CodegenError> {
-        let extra = match object.get("additionalProperties") {
-            None | Some(Value::Bool(true)) => Some("unknown".to_owned()),
-            Some(Value::Bool(false)) => None,
-            Some(schema) => Some(self.ty(schema, &format!("{at}/additionalProperties"), indent)?),
-        };
+        // Members beyond `properties`: `additionalProperties` (any member when absent or `true`,
+        // none when `false`) and `patternProperties` (a map with non-string keys, such as
+        // `HashMap<u32, _>`; TypeScript keys are strings either way).
+        let mut extra = Vec::new();
+        let mut open = true;
+        match object.get("additionalProperties") {
+            None | Some(Value::Bool(true)) => {}
+            Some(Value::Bool(false)) => open = false,
+            Some(schema) => {
+                open = false;
+                extra.push(self.ty(schema, &format!("{at}/additionalProperties"), indent)?);
+            }
+        }
+        if let Some(patterns) = object.get("patternProperties") {
+            let Some(patterns) = patterns.as_object() else {
+                return Err(CodegenError::unsupported(
+                    &format!("{at}/patternProperties"),
+                    "patternProperties",
+                ));
+            };
+            open = open && patterns.is_empty();
+            for (pattern, schema) in patterns {
+                let key = pattern.replace('~', "~0").replace('/', "~1");
+                extra.push(self.ty(schema, &format!("{at}/patternProperties/{key}"), indent)?);
+            }
+        }
         let Some(properties) = object.get("properties").and_then(Value::as_object) else {
-            return Ok(format!(
-                "Record<string, {}>",
-                extra.as_deref().unwrap_or("never")
-            ));
+            let value = if open {
+                "unknown".to_owned()
+            } else {
+                union(extra)
+            };
+            return Ok(format!("{{ [key: string]: {value} }}"));
         };
         let required: Vec<&str> = object
             .get("required")
@@ -237,6 +341,7 @@ impl Emitter<'_> {
             .unwrap_or_default();
         let inner = format!("{indent}  ");
         let mut out = String::from("{\n");
+        let mut members = Vec::new();
         for (key, schema) in properties {
             let pointer_key = key.replace('~', "~0").replace('/', "~1");
             let ty = self.ty(schema, &format!("{at}/properties/{pointer_key}"), &inner)?;
@@ -250,11 +355,14 @@ impl Emitter<'_> {
                 "?"
             };
             let _ = writeln!(out, "{inner}{}{optional}: {ty};", property_key(key));
+            members.push(ty);
         }
         // Only an explicit schema for additional members is worth an index signature: by
         // default JSON Schema allows any member, which a plain object type already accepts.
-        if let Some(schema) = object.get("additionalProperties").filter(|s| s.is_object()) {
-            let ty = self.ty(schema, &format!("{at}/additionalProperties"), &inner)?;
+        // TypeScript checks the named members against it too, so it admits their types as well
+        // (a `#[serde(flatten)]` map next to named fields).
+        if !extra.is_empty() {
+            let ty = union(extra.into_iter().chain(members).collect());
             let _ = writeln!(out, "{inner}[key: string]: {ty} | undefined;");
         }
         out.push_str(indent);

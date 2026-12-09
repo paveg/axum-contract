@@ -78,6 +78,8 @@ A `ProblemDetails` built at run time has no `type` a contract can list, so `Cont
 - every problem type once, with its status, title and response schema;
 - every named schema, referenced as `#/components/schemas/<name>`.
 
+Request bodies, queries and path parameters are described as serde reads them, success bodies and problems as serde writes them. A type that differs between the two (`skip_serializing_if`, `skip_serializing`, `rename(serialize = "...")`) gets a second schema, `<Name>Output`, for what the server sends, and so does every type that holds one. An `f32` or `f64` the server sends may be `null`, since serde_json writes NaN and infinity that way.
+
 The output is deterministic: sorted, and independent of the order routes are added in, so `contract.json` diffs cleanly in review. `split()` fails when two error types declare one `type` with a different status, title or members. Routes added with `route_untracked` (health checks, static files) stay out of the contract.
 
 Handlers must name their types, and a tracked route compiles only when the contract can describe every answer it gives:
@@ -126,7 +128,8 @@ fn typescript_is_fresh() {
 ```
 
 `UPDATE_CONTRACT=1 cargo test` writes the files; a plain `cargo test` fails with the names of
-the files that differ. No Node and no CLI are needed on the Rust side. Three files are written:
+the files that differ (line endings aside, so a CRLF checkout passes). No Node and no CLI are
+needed on the Rust side. Three files are written:
 
 - `contract.json`: the contract itself, for review diffs and other tools.
 - `types.ts`: one type per schema, one per problem type (`EmailTakenProblem`, named after the last
@@ -135,7 +138,10 @@ the files that differ. No Node and no CLI are needed on the Rust side. Three fil
 - `client.ts`: `createClient({ baseUrl, fetch?, headers? })` returns `request(operation, input)`,
   which resolves to `{ ok: true, data }` or `{ ok: false, problem }` with the route's own union,
   and rejects with an `UnexpectedResponseError` for a problem the route does not declare or a
-  response that is not a problem at all, so an exhaustive `switch` stays honest.
+  response that is not a problem at all, so an exhaustive `switch` stays honest. A path parameter
+  of `""`, `.` or `..` (or such a segment in a `{*rest}` wildcard) rejects with a `TypeError`
+  before anything is sent, since it would reach another route. Bodies go out with the content type
+  the route declares; one that is not JSON, a form or `text/*` is an `ArrayBuffer` both ways.
 
 ```ts no-check
 import { createClient } from "./api/client.js";
@@ -150,13 +156,27 @@ if (!result.ok) {
     case "https://api.example.com/problems/validation-failed":
       showFieldErrors(result.problem.errors);
       break;
-    // ...one case per problem the route declares; a new one fails `tsc` here.
+    // ...one case per problem the route declares.
+    default: {
+      // Fails `tsc` when the route gains a problem type this switch does not handle.
+      const unhandled: never = result.problem;
+      throw new Error(`unhandled problem ${JSON.stringify(unhandled)}`);
+    }
   }
 }
 ```
 
+Types follow the wire. A map with non-string keys (`HashMap<u32, _>`) is an object with string
+keys, as in JSON. A `#[serde(flatten)]` map next to named fields gets an index signature that
+admits the named fields' types too, which TypeScript requires. An internally tagged enum's
+newtype variant keeps its tag (`Card & { kind: "card" }`). Integers wider than 53 bits (`u64`,
+`i128`) are `number`, so values past `Number.MAX_SAFE_INTEGER` lose precision in `JSON.parse`;
+send them as strings if they can get that large.
+
 Generation refuses what it cannot type exactly instead of writing `unknown`: a JSON Schema
-keyword outside the subset schemars produces (`not`, `if`, `patternProperties`, ...), or two
-schemas or problem types that map to one TypeScript name. The error names the place in
-`contract.json` and the fix.
+keyword outside the subset schemars produces (`not`, `if`, `$defs`, ...), a keyword for one type
+without its `type` (`items` alone), a schema that is only itself (`struct A(Option<Box<A>>)`),
+a list or an object in a query or form (serde_urlencoded reads neither, so the server would
+reject every value), or two schemas or problem types that map to one TypeScript name. The error
+names the place in `contract.json` and the fix.
 

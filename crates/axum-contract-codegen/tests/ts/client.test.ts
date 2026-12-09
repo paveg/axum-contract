@@ -79,3 +79,68 @@ test("CL6: an undeclared problem or a plain error rejects", async () => {
     /GET \/health answered 502/,
   );
 });
+
+test("CL7: a path parameter that would change the route is refused before sending", async () => {
+  const { calls, client } = fake(new Response("x", { status: 200 }));
+  for (const [owner, rest] of [
+    ["..", "a"],
+    [".", "a"],
+    ["", "a"],
+    ["o", "a/../b"],
+    ["o", "./a"],
+    ["o", ".."],
+    ["o", ""],
+  ] as const) {
+    await assert.rejects(
+      client.request("GET /files/{owner}/{*rest}", { path: { owner, rest } }),
+      (e: Error) => e instanceof TypeError && /would change the route/.test(e.message),
+      `${owner} ${rest}`,
+    );
+  }
+  assert.equal(calls.length, 0);
+  await client.request("GET /files/{owner}/{*rest}", { path: { owner: "...", rest: "a//.b/%2e" } });
+  assert.equal(calls[0]?.url, "https://api.test/files/.../a//.b/%252e");
+});
+
+test("CL8: the problem content type is matched without regard to case", async () => {
+  const body = { type: "https://api.example.com/problems/user-not-found", title: "User not found", status: 404, id: 7 };
+  const response = new Response(JSON.stringify(body), {
+    status: 404,
+    headers: { "content-type": "Application/Problem+JSON; charset=utf-8" },
+  });
+  const result = await fake(response).client.request("GET /users/{id}", { path: { id: 7 } });
+  assert.deepEqual(result, { ok: false, status: 404, problem: body });
+});
+
+test("CL9: a body that does not parse rejects as unexpected, not as a SyntaxError", async () => {
+  const unexpected = (e: Error) => e.name === "UnexpectedResponseError";
+  const html = new Response("<html>", { status: 502, headers: { "content-type": "application/problem+json" } });
+  await assert.rejects(fake(html).client.request("GET /users", { query: { page: 1 } }), unexpected);
+  const notJson = new Response("<html>", { status: 200 });
+  await assert.rejects(fake(notJson).client.request("GET /users", { query: { page: 1 } }), unexpected);
+});
+
+test("CL10: HEAD reads no body", async () => {
+  const result = await fake(new Response(null, { status: 200 })).client.request("HEAD /ping", {});
+  assert.deepEqual(result, { ok: true, status: 200, data: undefined });
+});
+
+test("CL11: text and binary bodies go out with their declared content type, bytes intact", async () => {
+  const bytes = new Uint8Array([222, 173, 190, 239]).buffer;
+  const { calls, client } = fake(new Response(bytes, { status: 200 }));
+  const result = await client.request("PUT /blobs", { body: bytes });
+  assert.equal(new Headers(calls[0]?.init.headers).get("content-type"), "application/octet-stream");
+  assert.equal(calls[0]?.init.body, bytes);
+  assert.ok(result.ok);
+  assert.deepEqual([...new Uint8Array(result.data)], [222, 173, 190, 239]);
+  const csv = await fake(new Response("a,b\n", { status: 200 })).client.request("GET /reports", {});
+  assert.deepEqual(csv, { ok: true, status: 200, data: "a,b\n" });
+});
+
+test("CL12: a problem body that is not an object rejects as unexpected", async () => {
+  const response = new Response("null", { status: 404, headers: { "content-type": "application/problem+json" } });
+  await assert.rejects(
+    fake(response).client.request("GET /users/{id}", { path: { id: 7 } }),
+    (e: Error) => e.name === "UnexpectedResponseError",
+  );
+});
