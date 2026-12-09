@@ -17,8 +17,12 @@ pub(crate) const STANDARD_MEMBERS: [&str; 5] = ["type", "title", "status", "deta
 /// `type`, `title`, `status` and `instance`, and drops `detail` and every extension member, so
 /// internal error text never reaches the client. Call [`ProblemDetails::expose`] to send them
 /// anyway.
+// Boxed so that `Result<T, ProblemDetails>` stays small (clippy::result_large_err).
 #[derive(Debug, Clone, PartialEq)]
-pub struct ProblemDetails {
+pub struct ProblemDetails(Box<Members>);
+
+#[derive(Debug, Clone, PartialEq)]
+struct Members {
     type_uri: String,
     title: Option<String>,
     status: StatusCode,
@@ -32,7 +36,7 @@ impl ProblemDetails {
     /// A problem of type `about:blank` whose title is the status's reason phrase.
     #[must_use]
     pub fn new(status: StatusCode) -> Self {
-        Self {
+        Self(Box::new(Members {
             type_uri: "about:blank".to_owned(),
             title: status.canonical_reason().map(str::to_owned),
             status,
@@ -40,34 +44,34 @@ impl ProblemDetails {
             instance: None,
             extensions: Map::new(),
             expose: false,
-        }
+        }))
     }
 
     /// Sets `type`, the URI reference that identifies the problem type.
     #[must_use]
     pub fn with_type(mut self, type_uri: impl Into<String>) -> Self {
-        self.type_uri = type_uri.into();
+        self.0.type_uri = type_uri.into();
         self
     }
 
     /// Sets `title`, a short summary of the problem type.
     #[must_use]
     pub fn with_title(mut self, title: impl Into<String>) -> Self {
-        self.title = Some(title.into());
+        self.0.title = Some(title.into());
         self
     }
 
     /// Sets `detail`, an explanation of this occurrence.
     #[must_use]
     pub fn with_detail(mut self, detail: impl Into<String>) -> Self {
-        self.detail = Some(detail.into());
+        self.0.detail = Some(detail.into());
         self
     }
 
     /// Sets `instance`, a URI reference that identifies this occurrence.
     #[must_use]
     pub fn with_instance(mut self, instance: impl Into<String>) -> Self {
-        self.instance = Some(instance.into());
+        self.0.instance = Some(instance.into());
         self
     }
 
@@ -75,71 +79,67 @@ impl ProblemDetails {
     #[must_use]
     pub fn with_extension(mut self, name: impl Into<String>, value: impl Serialize) -> Self {
         let value = serde_json::to_value(value).unwrap_or(Value::Null);
-        self.extensions.insert(name.into(), value);
+        self.0.extensions.insert(name.into(), value);
         self
     }
 
     /// Sends `detail` and extension members even when the status is 500 or above.
     #[must_use]
     pub fn expose(mut self) -> Self {
-        self.expose = true;
+        self.0.expose = true;
         self
     }
 
     /// The `type` member.
     #[must_use]
     pub fn type_uri(&self) -> &str {
-        &self.type_uri
+        &self.0.type_uri
     }
 
     /// The `title` member.
     #[must_use]
     pub fn title(&self) -> Option<&str> {
-        self.title.as_deref()
+        self.0.title.as_deref()
     }
 
     /// The `status` member.
     #[must_use]
     pub fn status(&self) -> StatusCode {
-        self.status
+        self.0.status
     }
 
     /// The `detail` member.
     #[must_use]
     pub fn detail(&self) -> Option<&str> {
-        self.detail.as_deref()
+        self.0.detail.as_deref()
     }
 
     /// The `instance` member.
     #[must_use]
     pub fn instance(&self) -> Option<&str> {
-        self.instance.as_deref()
+        self.0.instance.as_deref()
     }
 
     /// The extension members.
     #[must_use]
     pub fn extensions(&self) -> &Map<String, Value> {
-        &self.extensions
+        &self.0.extensions
     }
 
     /// Whether the response drops `detail` and the extension members.
     #[must_use]
     pub fn is_masked(&self) -> bool {
-        self.status.is_server_error() && !self.expose
+        self.0.status.is_server_error() && !self.0.expose
     }
 
     /// The problem as the client receives it: masked when [`is_masked`](Self::is_masked).
     #[must_use]
     pub fn to_response_body(&self) -> Value {
-        let body = if self.is_masked() {
-            Self {
-                detail: None,
-                extensions: Map::new(),
-                ..self.clone()
-            }
-        } else {
-            self.clone()
-        };
+        let mut body = self.clone();
+        if self.is_masked() {
+            body.0.detail = None;
+            body.0.extensions = Map::new();
+        }
         serde_json::to_value(body).unwrap_or(Value::Null)
     }
 }
@@ -147,18 +147,18 @@ impl ProblemDetails {
 impl Serialize for ProblemDetails {
     fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
         let mut map = serializer.serialize_map(None)?;
-        map.serialize_entry("type", &self.type_uri)?;
-        if let Some(title) = &self.title {
+        map.serialize_entry("type", &self.0.type_uri)?;
+        if let Some(title) = &self.0.title {
             map.serialize_entry("title", title)?;
         }
-        map.serialize_entry("status", &self.status.as_u16())?;
-        if let Some(detail) = &self.detail {
+        map.serialize_entry("status", &self.0.status.as_u16())?;
+        if let Some(detail) = &self.0.detail {
             map.serialize_entry("detail", detail)?;
         }
-        if let Some(instance) = &self.instance {
+        if let Some(instance) = &self.0.instance {
             map.serialize_entry("instance", instance)?;
         }
-        for (name, value) in &self.extensions {
+        for (name, value) in &self.0.extensions {
             if !STANDARD_MEMBERS.contains(&name.as_str()) {
                 map.serialize_entry(name, value)?;
             }
@@ -171,17 +171,17 @@ impl IntoResponse for ProblemDetails {
     fn into_response(self) -> Response {
         #[cfg(feature = "tracing")]
         if self.is_masked() {
-            let extensions = Value::Object(self.extensions.clone());
+            let extensions = Value::Object(self.0.extensions.clone());
             tracing::error!(
-                problem.type = %self.type_uri,
-                problem.status = self.status.as_u16(),
-                problem.detail = self.detail.as_deref(),
+                problem.type = %self.0.type_uri,
+                problem.status = self.0.status.as_u16(),
+                problem.detail = self.0.detail.as_deref(),
                 problem.extensions = %extensions,
                 "masked problem details",
             );
         }
         let body = self.to_response_body().to_string();
-        let mut response = (self.status, body).into_response();
+        let mut response = (self.0.status, body).into_response();
         response.headers_mut().insert(
             header::CONTENT_TYPE,
             HeaderValue::from_static(PROBLEM_JSON_CONTENT_TYPE),
