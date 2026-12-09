@@ -3,3 +3,6 @@ additional_cargo_args = ["--all-features"]
 profile = "mutants"
 # The derive macro is tested through axum-contract's tests.
 test_workspace = true
+# compile_fail (trybuild) compiles its cases from scratch in each new build directory, which
+# takes about 20s on a CI runner; the auto-set timeout comes from the warm baseline and is shorter.
+minimum_test_timeout = 120
