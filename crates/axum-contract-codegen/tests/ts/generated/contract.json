@@ -1,0 +1,717 @@
+{
+  "operations": [
+    {
+      "method": "PUT",
+      "path": "/blobs",
+      "body": {
+        "content_type": "application/octet-stream",
+        "schema": {
+          "items": {
+            "format": "uint8",
+            "maximum": 255,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "response": {
+        "content_type": "application/octet-stream",
+        "schema": {
+          "items": {
+            "format": "uint8",
+            "maximum": 255,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "problems": []
+    },
+    {
+      "method": "GET",
+      "path": "/files/{owner}/{*rest}",
+      "path_params": {
+        "$ref": "#/components/schemas/FilePath"
+      },
+      "response": {
+        "content_type": "text/plain",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "problems": [
+        "https://api.example.com/problems/server-misconfigured",
+        "https://api.example.com/problems/validation-failed"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/health",
+      "response": {
+        "content_type": "text/plain",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "problems": []
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "body": {
+        "content_type": "application/x-www-form-urlencoded",
+        "schema": {
+          "$ref": "#/components/schemas/Login"
+        }
+      },
+      "problems": [
+        "https://api.example.com/problems/malformed-request",
+        "https://api.example.com/problems/payload-too-large",
+        "https://api.example.com/problems/unsupported-media-type",
+        "https://api.example.com/problems/validation-failed"
+      ]
+    },
+    {
+      "method": "HEAD",
+      "path": "/ping",
+      "response": {
+        "content_type": "application/json",
+        "schema": {
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "problems": []
+    },
+    {
+      "method": "GET",
+      "path": "/reports",
+      "response": {
+        "content_type": "text/csv",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "problems": []
+    },
+    {
+      "method": "GET",
+      "path": "/users",
+      "query": {
+        "$ref": "#/components/schemas/Page"
+      },
+      "response": {
+        "content_type": "application/json",
+        "schema": {
+          "items": {
+            "$ref": "#/components/schemas/User"
+          },
+          "type": "array"
+        }
+      },
+      "problems": [
+        "https://api.example.com/problems/validation-failed"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/users",
+      "body": {
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/CreateUser"
+        }
+      },
+      "response": {
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/User"
+        }
+      },
+      "problems": [
+        "https://api.example.com/problems/email-taken",
+        "https://api.example.com/problems/malformed-request",
+        "https://api.example.com/problems/payload-too-large",
+        "https://api.example.com/problems/unsupported-media-type",
+        "https://api.example.com/problems/user-not-found",
+        "https://api.example.com/problems/validation-failed"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/users/{id}",
+      "path_params": {
+        "$ref": "#/components/schemas/UserId"
+      },
+      "problems": [
+        "https://api.example.com/problems/server-misconfigured",
+        "https://api.example.com/problems/validation-failed"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/users/{id}",
+      "path_params": {
+        "$ref": "#/components/schemas/UserId"
+      },
+      "response": {
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/User"
+        }
+      },
+      "problems": [
+        "https://api.example.com/problems/email-taken",
+        "https://api.example.com/problems/server-misconfigured",
+        "https://api.example.com/problems/user-not-found",
+        "https://api.example.com/problems/validation-failed"
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "type": "https://api.example.com/problems/email-taken",
+      "title": "Email already registered",
+      "status": 409,
+      "schema": {
+        "properties": {
+          "detail": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string"
+          },
+          "status": {
+            "const": 409,
+            "type": "integer"
+          },
+          "title": {
+            "const": "Email already registered",
+            "type": "string"
+          },
+          "type": {
+            "const": "https://api.example.com/problems/email-taken",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "email"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "type": "https://api.example.com/problems/malformed-request",
+      "title": "Malformed request",
+      "status": 400,
+      "schema": {
+        "properties": {
+          "detail": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string"
+          },
+          "status": {
+            "const": 400,
+            "type": "integer"
+          },
+          "title": {
+            "const": "Malformed request",
+            "type": "string"
+          },
+          "type": {
+            "const": "https://api.example.com/problems/malformed-request",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "type": "https://api.example.com/problems/payload-too-large",
+      "title": "Payload too large",
+      "status": 413,
+      "schema": {
+        "properties": {
+          "detail": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string"
+          },
+          "status": {
+            "const": 413,
+            "type": "integer"
+          },
+          "title": {
+            "const": "Payload too large",
+            "type": "string"
+          },
+          "type": {
+            "const": "https://api.example.com/problems/payload-too-large",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "type": "https://api.example.com/problems/server-misconfigured",
+      "title": "Server misconfigured",
+      "status": 500,
+      "schema": {
+        "properties": {
+          "instance": {
+            "type": "string"
+          },
+          "status": {
+            "const": 500,
+            "type": "integer"
+          },
+          "title": {
+            "const": "Server misconfigured",
+            "type": "string"
+          },
+          "type": {
+            "const": "https://api.example.com/problems/server-misconfigured",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "type": "https://api.example.com/problems/unsupported-media-type",
+      "title": "Unsupported media type",
+      "status": 415,
+      "schema": {
+        "properties": {
+          "detail": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string"
+          },
+          "status": {
+            "const": 415,
+            "type": "integer"
+          },
+          "title": {
+            "const": "Unsupported media type",
+            "type": "string"
+          },
+          "type": {
+            "const": "https://api.example.com/problems/unsupported-media-type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "type": "https://api.example.com/problems/user-not-found",
+      "title": "User not found",
+      "status": 404,
+      "schema": {
+        "properties": {
+          "detail": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "instance": {
+            "type": "string"
+          },
+          "status": {
+            "const": 404,
+            "type": "integer"
+          },
+          "title": {
+            "const": "User not found",
+            "type": "string"
+          },
+          "type": {
+            "const": "https://api.example.com/problems/user-not-found",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "type": "https://api.example.com/problems/validation-failed",
+      "title": "Request validation failed",
+      "status": 422,
+      "schema": {
+        "properties": {
+          "detail": {
+            "type": "string"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/FieldError"
+            },
+            "type": "array"
+          },
+          "instance": {
+            "type": "string"
+          },
+          "status": {
+            "const": 422,
+            "type": "integer"
+          },
+          "title": {
+            "const": "Request validation failed",
+            "type": "string"
+          },
+          "type": {
+            "const": "https://api.example.com/problems/validation-failed",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "errors"
+        ],
+        "type": "object"
+      }
+    }
+  ],
+  "schemas": {
+    "Contact": {
+      "description": "How to reach the user.",
+      "oneOf": [
+        {
+          "properties": {
+            "address": {
+              "type": "string"
+            },
+            "kind": {
+              "const": "email",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "address"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "extension": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "kind": {
+              "const": "phone",
+              "type": "string"
+            },
+            "number": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "number"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "none",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "CreateUser": {
+      "description": "A new user.",
+      "properties": {
+        "age": {
+          "format": "uint8",
+          "maximum": 150,
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "contact": {
+          "$ref": "#/components/schemas/Contact"
+        },
+        "displayName": {
+          "description": "Shown to other users.",
+          "maxLength": 50,
+          "minLength": 1,
+          "type": "string"
+        },
+        "email": {
+          "format": "email",
+          "type": "string"
+        },
+        "labels": {
+          "additionalProperties": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "type": "object"
+        },
+        "role": {
+          "$ref": "#/components/schemas/Role"
+        },
+        "tags": {
+          "items": {
+            "$ref": "#/components/schemas/Tag"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "displayName",
+        "email",
+        "tags",
+        "role",
+        "labels",
+        "contact"
+      ],
+      "type": "object"
+    },
+    "FieldError": {
+      "description": "The wire form of [`FieldError`]: plain optional members, which every schema tool keeps.\nOne entry of the `errors` member of a `validation-failed` problem.",
+      "properties": {
+        "code": {
+          "description": "The rule that failed, such as `length` (validator only).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "detail": {
+          "description": "A human-readable explanation.",
+          "type": "string"
+        },
+        "parameter": {
+          "description": "The name of a query, form or path parameter.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pointer": {
+          "description": "A JSON Pointer into the body as a URI fragment, such as `#/items/0/name` (RFC 9457 §3).",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "detail"
+      ],
+      "type": "object"
+    },
+    "FilePath": {
+      "properties": {
+        "owner": {
+          "type": "string"
+        },
+        "rest": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "owner",
+        "rest"
+      ],
+      "type": "object"
+    },
+    "Login": {
+      "properties": {
+        "user": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "user"
+      ],
+      "type": "object"
+    },
+    "Page": {
+      "properties": {
+        "page": {
+          "format": "uint32",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "q": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "rate": {
+          "default": 0.029999999329447746,
+          "description": "An `f32` default, which reads back from contract.json only with exact float parsing.",
+          "format": "float",
+          "type": "number"
+        }
+      },
+      "required": [
+        "page"
+      ],
+      "type": "object"
+    },
+    "Role": {
+      "enum": [
+        "admin",
+        "member"
+      ],
+      "type": "string"
+    },
+    "Tag": {
+      "properties": {
+        "name": {
+          "pattern": "^[a-z]+$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "User": {
+      "properties": {
+        "display_name": {
+          "type": "string"
+        },
+        "id": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "meta": true,
+        "pair": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "type": "array"
+        },
+        "role": {
+          "$ref": "#/components/schemas/Role"
+        },
+        "score": {
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "tags": {
+          "items": {
+            "$ref": "#/components/schemas/Tag"
+          },
+          "type": "array"
+        },
+        "x-trace": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/User"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "display_name",
+        "role",
+        "tags",
+        "score",
+        "meta",
+        "pair",
+        "x-trace"
+      ],
+      "type": "object"
+    },
+    "UserId": {
+      "properties": {
+        "id": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    }
+  }
+}

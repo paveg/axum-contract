@@ -505,3 +505,328 @@ fn cr8_wrappers_delegate_to_what_they_wrap() {
     assert!(debug.contains("application/json"), "{debug}");
     assert!(debug.contains("text/plain"), "{debug}");
 }
+
+/// Read and written differently: the read side keeps `Order`, the send side gets `OrderOutput`.
+#[derive(Deserialize, Serialize, JsonSchema, garde::Validate)]
+struct Order {
+    #[garde(skip)]
+    #[serde(rename(serialize = "total_cents"))]
+    total: u64,
+    #[garde(skip)]
+    #[serde(skip_serializing_if = "Vec::is_empty", default)]
+    warnings: Vec<String>,
+    #[garde(skip)]
+    #[serde(skip_serializing, default)]
+    internal: String,
+    #[garde(skip)]
+    ratio: f64,
+}
+
+/// Holds an `Order`, read and written the same way itself.
+#[derive(Deserialize, Serialize, JsonSchema, garde::Validate)]
+struct Basket {
+    #[garde(dive)]
+    order: Order,
+}
+
+/// Refers to `Order` only from inside lists: `Option` (an `anyOf`) and a tuple.
+#[derive(Serialize, JsonSchema)]
+struct Wrapper {
+    maybe: Option<Order>,
+    pair: (f64, u8),
+    #[schemars(schema_with = "plain_number")]
+    plain: u32,
+}
+
+/// A number with no float format: never `null`.
+fn plain_number(_: &mut schemars::SchemaGenerator) -> schemars::Schema {
+    schemars::json_schema!({ "type": "number" })
+}
+
+async fn wrapped() -> Json<Wrapper> {
+    Json(Wrapper {
+        maybe: None,
+        pair: (0.0, 0),
+        plain: 0,
+    })
+}
+
+/// Read and written the same way itself, but holds an `Order` only inside a list (a tuple's
+/// `prefixItems`).
+#[derive(Deserialize, Serialize, JsonSchema, garde::Validate)]
+struct Holder {
+    #[garde(skip)]
+    pair: (Order, u8),
+}
+
+async fn echo_holder(Valid(Json(h)): Valid<Json<Holder>>) -> Json<Holder> {
+    Json(h)
+}
+
+async fn echo_basket(Valid(Json(b)): Valid<Json<Basket>>) -> Json<Basket> {
+    Json(b)
+}
+
+#[derive(Debug, thiserror::Error, Problem)]
+enum RatioError {
+    #[error("bad ratio")]
+    #[problem(type = "bad-ratio", status = 409, title = "Bad ratio")]
+    Bad { ratio: f64 },
+}
+
+async fn ratio() -> Result<Json<Order>, RatioError> {
+    Err(RatioError::Bad { ratio: f64::NAN })
+}
+
+/// CR9: responses and problems are described as the server writes them (serde's serialize
+/// side), bodies as it reads them; a type that differs gets a second, `Output` schema, and so
+/// does every type that holds one. A float the server writes may be `null` (NaN, infinity).
+#[test]
+#[allow(clippy::too_many_lines)] // one router, checked schema by schema
+fn cr9_responses_and_problems_use_the_send_side() {
+    let (_, contract) = ContractRouter::<()>::new()
+        .route("/baskets", routing::post(echo_basket))
+        .route("/ratio", routing::get(ratio))
+        .route("/wrapped", routing::get(wrapped))
+        .route("/holders", routing::post(echo_holder))
+        .split()
+        .unwrap();
+    let names: Vec<&str> = contract.schemas.keys().map(String::as_str).collect();
+    assert_eq!(
+        names,
+        [
+            "Basket",
+            "BasketOutput",
+            "FieldError",
+            "Holder",
+            "HolderOutput",
+            "Order",
+            "OrderOutput",
+            "Wrapper"
+        ]
+    );
+    assert_eq!(
+        contract.schemas["HolderOutput"]["properties"]["pair"]["prefixItems"][0]["$ref"],
+        "#/components/schemas/OrderOutput"
+    );
+    assert_eq!(
+        contract.schemas["Holder"]["properties"]["pair"]["prefixItems"][0]["$ref"],
+        "#/components/schemas/Order"
+    );
+    let wrapper = &contract.schemas["Wrapper"]["properties"];
+    assert_eq!(
+        wrapper["maybe"]["anyOf"][0]["$ref"],
+        "#/components/schemas/OrderOutput"
+    );
+    assert_eq!(
+        wrapper["pair"]["prefixItems"][0]["type"],
+        json!(["number", "null"])
+    );
+    assert_eq!(wrapper["plain"]["type"], "number");
+    let read = &contract.schemas["Order"];
+    assert_eq!(
+        read["properties"]
+            .as_object()
+            .unwrap()
+            .keys()
+            .collect::<Vec<_>>(),
+        ["internal", "ratio", "total", "warnings"]
+    );
+    assert_eq!(read["properties"]["ratio"]["type"], "number");
+    let sent = &contract.schemas["OrderOutput"];
+    assert_eq!(
+        sent["properties"]
+            .as_object()
+            .unwrap()
+            .keys()
+            .collect::<Vec<_>>(),
+        ["ratio", "total_cents", "warnings"]
+    );
+    assert_eq!(sent["required"], json!(["total_cents", "ratio"]));
+    assert_eq!(
+        sent["properties"]["ratio"]["type"],
+        json!(["number", "null"])
+    );
+    assert_eq!(
+        contract.schemas["BasketOutput"]["properties"]["order"]["$ref"],
+        "#/components/schemas/OrderOutput"
+    );
+    assert_eq!(
+        contract.schemas["Basket"]["properties"]["order"]["$ref"],
+        "#/components/schemas/Order"
+    );
+    let basket = &contract.operations[0];
+    assert_eq!(
+        basket.body.as_ref().unwrap().schema["$ref"],
+        "#/components/schemas/Basket"
+    );
+    assert_eq!(
+        basket.response.as_ref().unwrap().schema["$ref"],
+        "#/components/schemas/BasketOutput"
+    );
+    let ratio = contract
+        .operations
+        .iter()
+        .find(|o| o.path == "/ratio")
+        .unwrap();
+    assert_eq!(
+        ratio.response.as_ref().unwrap().schema["$ref"],
+        "#/components/schemas/OrderOutput"
+    );
+    let problem = contract
+        .problems
+        .iter()
+        .find(|p| p.type_uri.ends_with("bad-ratio"))
+        .unwrap();
+    assert_eq!(
+        problem.schema["properties"]["ratio"]["type"],
+        json!(["number", "null"])
+    );
+    // A type written as it is read keeps one schema.
+    let (_, plain) = ContractRouter::<String>::new()
+        .route("/users", routing::post(create_user))
+        .split()
+        .unwrap();
+    assert!(
+        plain.schemas.keys().all(|name| !name.ends_with("Output")),
+        "{:?}",
+        plain.schemas.keys()
+    );
+}
+
+/// CR10: a free `Output` name is found when `<Name>Output` is taken.
+#[test]
+fn cr10_output_names_skip_taken_ones() {
+    use axum_contract::__private::merge_definitions;
+    let map = |pairs: &[(&str, Value)]| -> serde_json::Map<String, Value> {
+        pairs
+            .iter()
+            .map(|(k, v)| ((*k).to_owned(), v.clone()))
+            .collect()
+    };
+    let input = map(&[
+        ("A", json!(1)),
+        ("AOutput", json!(2)),
+        ("AOutput2", json!(3)),
+    ]);
+    let output = map(&[("A", json!(4))]);
+    let (schemas, renames) = merge_definitions(input, output);
+    assert_eq!(renames["A"], "AOutput3");
+    assert_eq!(schemas["AOutput3"], json!(4));
+    assert_eq!(schemas["AOutput"], json!(2));
+}
+
+// PL13: merging the read-side and send-side schema sets loses nothing: every schema, with its
+// references followed, reads the same through the merged set (under its new name, if renamed)
+// as through the set it came from.
+
+type Defs = serde_json::Map<String, Value>;
+
+/// Naive model: `schema` with every reference replaced by the schema it names, `depth` deep.
+fn expand(schema: &Value, defs: &Defs, depth: usize) -> Value {
+    match schema {
+        Value::Object(object) => {
+            if let Some(name) = object
+                .get("$ref")
+                .and_then(Value::as_str)
+                .and_then(|r| r.strip_prefix("#/components/schemas/"))
+            {
+                return match (depth, defs.get(name)) {
+                    (0, _) | (_, None) => json!("…"),
+                    (_, Some(target)) => expand(target, defs, depth - 1),
+                };
+            }
+            Value::Object(
+                object
+                    .iter()
+                    .map(|(k, v)| (k.clone(), expand(v, defs, depth)))
+                    .collect(),
+            )
+        }
+        other => other.clone(),
+    }
+}
+
+fn defs() -> impl Strategy<Value = Defs> {
+    let schema = (
+        0..2u8,
+        proptest::option::of(prop::sample::select(vec!["A", "B", "C", "AOutput"])),
+    )
+        .prop_map(|(k, r)| match r {
+            Some(r) => json!({ "k": k, "r": { "$ref": format!("#/components/schemas/{r}") } }),
+            None => json!({ "k": k }),
+        });
+    // A generator's set is closed: each reference names a schema in it.
+    prop::collection::btree_map(
+        prop::sample::select(vec!["A", "B", "C", "AOutput"]),
+        schema,
+        0..4,
+    )
+    .prop_map(|m| {
+        let names: Vec<String> = m.keys().map(|k| (*k).to_owned()).collect();
+        m.into_iter()
+            .map(|(k, mut v)| {
+                let dangling = v["r"]["$ref"]
+                    .as_str()
+                    .is_some_and(|r| !names.iter().any(|n| r.ends_with(&format!("/{n}"))));
+                if dangling {
+                    v.as_object_mut().unwrap().remove("r");
+                }
+                (k.to_owned(), v)
+            })
+            .collect()
+    })
+}
+
+type Merge = fn(
+    Defs,
+    Defs,
+) -> (
+    std::collections::BTreeMap<String, Value>,
+    std::collections::BTreeMap<String, String>,
+);
+
+fn pl13_holds(merge: Merge, input: &Defs, output: &Defs) -> bool {
+    let (schemas, renames) = merge(input.clone(), output.clone());
+    let merged: Defs = schemas.into_iter().collect();
+    let r = |name: &str| json!({ "$ref": format!("#/components/schemas/{name}") });
+    let same = |name: &str, new: &str, from: &Defs| {
+        expand(&r(name), from, 4) == expand(&r(new), &merged, 4)
+    };
+    input.keys().all(|name| same(name, name, input))
+        && output
+            .keys()
+            .all(|name| same(name, renames.get(name).map_or(name, String::as_str), output))
+}
+
+proptest! {
+    #[test]
+    fn pl13_merged_schemas_read_as_their_sources(input in defs(), output in defs()) {
+        prop_assert!(pl13_holds(axum_contract::__private::merge_definitions, &input, &output));
+    }
+}
+
+#[test]
+fn pl13_calibration_catches_a_merge_that_does_not_follow_references() {
+    // Broken implementation: only a schema that differs itself is renamed, so one that holds
+    // it still points at the read side's version.
+    let shallow: Merge = |input, output| {
+        let renames: std::collections::BTreeMap<String, String> = output
+            .iter()
+            .filter(|(k, v)| input.get(*k).is_some_and(|i| i != *v))
+            .map(|(k, _)| (k.clone(), format!("{k}Output9")))
+            .collect();
+        let mut schemas: std::collections::BTreeMap<String, Value> = input.into_iter().collect();
+        for (k, v) in output {
+            schemas.insert(renames.get(&k).cloned().unwrap_or(k), v);
+        }
+        (schemas, renames)
+    };
+    let found = proptest::test_runner::TestRunner::default()
+        .run(&(defs(), defs()), |(input, output)| {
+            prop_assert!(pl13_holds(shallow, &input, &output));
+            Ok(())
+        })
+        .is_err();
+    assert!(found);
+}

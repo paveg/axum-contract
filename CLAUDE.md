@@ -8,7 +8,9 @@ Design: README.md. Decisions and open items: the project's axum-contract notes.
 
 - crates/axum-contract — runtime: `Valid`, `ProblemDetails`, `IntoProblem`, catalog, `Contract`, `ContractRouter`
 - crates/axum-contract-derive — `#[derive(Problem)]` (Phase 1)
-- crates/axum-contract-codegen — contract → types.ts / zod.ts / valibot.ts (Phase 2)
+- crates/axum-contract-codegen — contract → contract.json / types.ts / client.ts (zod.ts / valibot.ts next).
+  tests/ts holds the fixture's generated files (CG1 rewrites them with `UPDATE_CONTRACT=1`), type tests
+  (usage.ts) and client tests (client.test.ts); CI job `typescript` runs `npm ci && npm run typecheck && npm test` there
 
 ## Commands
 
@@ -17,7 +19,7 @@ Design: README.md. Decisions and open items: the project's axum-contract notes.
 - cargo fmt --all
 - cargo doc --workspace --all-features --no-deps (CI sets RUSTDOCFLAGS=-D warnings)
 - scripts/check-actions-pinned.sh — every action pinned as `@<sha> # vX.Y.Z`
-- scripts/check-package-files.sh — both crates ship LICENSE-MIT and LICENSE-APACHE; llms.txt links resolve
+- scripts/check-package-files.sh — every crate ships LICENSE-MIT and LICENSE-APACHE; llms.txt links resolve
 
 ## Rules
 

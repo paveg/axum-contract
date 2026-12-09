@@ -3,7 +3,7 @@
 # the code. Also checks that llms.txt links only to files that exist. Run from the workspace root.
 set -euo pipefail
 status=0
-for crate in axum-contract axum-contract-derive; do
+for crate in axum-contract axum-contract-derive axum-contract-codegen; do
 	files=$(cargo package -p "$crate" --list --allow-dirty --offline 2>/dev/null || cargo package -p "$crate" --list --allow-dirty)
 	for want in LICENSE-MIT LICENSE-APACHE; do
 		if ! grep -qx "$want" <<<"$files"; then

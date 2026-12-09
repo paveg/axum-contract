@@ -61,6 +61,7 @@ name = "axum-contract"
 version = "0.1.1"
 dependencies = [
  "axum",
+ "axum-contract-codegen",
  "axum-contract-derive",
  "form_urlencoded",
  "garde",
@@ -80,6 +81,21 @@ dependencies = [
  "url",
  "utoipa",
  "validator",
+]
+
+[[package]]
+name = "axum-contract-codegen"
+version = "0.1.1"
+dependencies = [
+ "axum",
+ "axum-contract",
+ "bytes",
+ "garde",
+ "proptest",
+ "schemars",
+ "serde",
+ "serde_json",
+ "thiserror",
 ]
 
 [[package]]

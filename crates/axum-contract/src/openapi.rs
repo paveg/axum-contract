@@ -37,7 +37,7 @@ impl Contract {
     }
 
     fn operation(&self, operation: &Operation) -> Value {
-        let mut parameters = self.path_parameters(operation);
+        let mut parameters = self.path_parameters_json(operation);
         if let Some(schema) = &operation.query {
             parameters.extend(self.query_parameters(schema));
         }
@@ -90,9 +90,20 @@ impl Contract {
             .unwrap_or(schema)
     }
 
-    /// One required parameter per `{name}` in the path. Its schema is the struct field of that
-    /// name, the tuple item at its position, or the whole schema for a single parameter.
-    fn path_parameters(&self, operation: &Operation) -> Vec<Value> {
+    /// One required parameter per `{name}` in the path.
+    fn path_parameters_json(&self, operation: &Operation) -> Vec<Value> {
+        self.path_parameters(operation)
+            .into_iter()
+            .map(|(name, schema)| json!({ "name": name, "in": "path", "required": true, "schema": schema }))
+            .collect()
+    }
+
+    /// The path parameters of `operation`: one `(name, schema)` per `{name}` or `{*name}`
+    /// segment, in path order. The schema is the struct field of that name, the tuple item at
+    /// its position, or the whole schema for a single parameter; `{"type": "string"}` when the
+    /// handler names none.
+    #[must_use]
+    pub fn path_parameters(&self, operation: &Operation) -> Vec<(String, Value)> {
         let names = template_names(&operation.path);
         let schema = operation.path_params.as_ref().map(|s| self.resolve(s));
         names
@@ -109,12 +120,10 @@ impl Contract {
                                 .then_some(schema)
                         })
                 });
-                json!({
-                    "name": name,
-                    "in": "path",
-                    "required": true,
-                    "schema": property.cloned().unwrap_or_else(|| json!({ "type": "string" })),
-                })
+                let schema = property
+                    .cloned()
+                    .unwrap_or_else(|| json!({ "type": "string" }));
+                (name.clone(), schema)
             })
             .collect()
     }

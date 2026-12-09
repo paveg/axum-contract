@@ -1,0 +1,17 @@
+{
+  "operations": [
+    {
+      "method": "GET",
+      "path": "/health",
+      "response": {
+        "content_type": "text/plain",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "problems": []
+    }
+  ],
+  "problems": [],
+  "schemas": {}
+}

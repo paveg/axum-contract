@@ -13,13 +13,18 @@ use crate::contract::{
     ConflictingProblem, Contract, ContractInput, ContractOutput, OperationSpec, assemble,
 };
 
-type Describe = fn(&mut OperationSpec, &mut SchemaGenerator);
+type Describe = fn(&mut OperationSpec, &mut SchemaGenerator, &mut SchemaGenerator);
 
 /// A handler whose extractors implement [`ContractInput`] and whose return type implements
 /// [`ContractOutput`]. Implemented for every such async function of up to 16 arguments.
 pub trait ContractHandler<T> {
-    /// Records the handler's contract.
-    fn describe(spec: &mut OperationSpec, generator: &mut SchemaGenerator);
+    /// Records the handler's contract: its extractors with `input` (what the server reads),
+    /// its return type with `output` (what it sends).
+    fn describe(
+        spec: &mut OperationSpec,
+        input: &mut SchemaGenerator,
+        output: &mut SchemaGenerator,
+    );
 }
 
 impl<F, Fut, Res> ContractHandler<((),)> for F
@@ -28,8 +33,12 @@ where
     Fut: Future<Output = Res>,
     Res: ContractOutput,
 {
-    fn describe(spec: &mut OperationSpec, generator: &mut SchemaGenerator) {
-        <Res as ContractOutput>::describe(spec, generator);
+    fn describe(
+        spec: &mut OperationSpec,
+        _input: &mut SchemaGenerator,
+        output: &mut SchemaGenerator,
+    ) {
+        <Res as ContractOutput>::describe(spec, output);
     }
 }
 
@@ -43,10 +52,10 @@ macro_rules! impl_contract_handler {
             $($ty: ContractInput,)*
             $last: ContractInput,
         {
-            fn describe(spec: &mut OperationSpec, generator: &mut SchemaGenerator) {
-                $(<$ty as ContractInput>::describe(spec, generator);)*
-                <$last as ContractInput>::describe(spec, generator);
-                <Res as ContractOutput>::describe(spec, generator);
+            fn describe(spec: &mut OperationSpec, input: &mut SchemaGenerator, output: &mut SchemaGenerator) {
+                $(<$ty as ContractInput>::describe(spec, input);)*
+                <$last as ContractInput>::describe(spec, input);
+                <Res as ContractOutput>::describe(spec, output);
             }
         }
     };
@@ -184,9 +193,10 @@ impl<S: Clone + Send + Sync + 'static> ContractRouter<S> {
     ///
     /// When two declarations of one problem `type` differ in status, title or members.
     pub fn split(self) -> Result<(Router<S>, Contract), ConflictingProblem> {
-        let mut generator = SchemaSettings::draft2020_12()
-            .with(|settings| settings.definitions_path = "/components/schemas".into())
-            .into_generator();
+        let settings = SchemaSettings::draft2020_12()
+            .with(|settings| settings.definitions_path = "/components/schemas".into());
+        let mut input = settings.clone().for_deserialize().into_generator();
+        let mut output = settings.for_serialize().into_generator();
         // Described in sorted order, so that schema names given out on a clash (`User`,
         // `User2`) do not depend on the order routes were added in.
         let mut operations = self.operations;
@@ -198,11 +208,15 @@ impl<S: Clone + Send + Sync + 'static> ContractRouter<S> {
                     method,
                     ..OperationSpec::default()
                 };
-                describe(&mut spec, &mut generator);
-                (path, spec)
+                describe(&mut spec, &mut input, &mut output);
+                let problems = std::mem::take(&mut spec.problems)
+                    .iter()
+                    .flat_map(|pending| pending.resolve(&mut output))
+                    .collect();
+                (path, spec, problems)
             })
             .collect();
-        let contract = assemble(operations, generator)?;
+        let contract = assemble(operations, input, output)?;
         Ok((self.router, contract))
     }
 }

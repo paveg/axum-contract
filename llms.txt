@@ -11,16 +11,18 @@ Key facts:
 - Relative problem `type`s resolve (RFC 3986) against the base set once at startup with `axum_contract::set_problem_base("https://api.example.com/problems/")`; the first contract or problem response fixes it.
 - Status >= 500 keeps only `type`, `title`, `status` (also under `Json(problem)`); opt out with `#[problem(expose)]`.
 - `ProblemDetails` is the plain value type; implement `IntoProblem` to use `?`. A run-time `ProblemDetails` has no listed `type`, so tracked routes refuse handlers returning one: use `route_untracked` or derive `Problem`.
-- `ContractRouter::new().route(path, axum_contract::routing::post(handler))`, then `.split()` gives `(axum::Router, Contract)`; it fails when two error types declare one `type` with different status, title or members. Tracked handlers compile only if every extractor implements `ContractInput` (axum's plain `Json`/`Query`/`Path`/`Form` do not) and the return type implements `ContractOutput` (`Json<T>`, `String`, `StatusCode`, `(StatusCode, T)`, a derived problem enum, `Result<T, E>` with `E` derived).
+- `ContractRouter::new().route(path, axum_contract::routing::post(handler))`, then `.split()` gives `(axum::Router, Contract)` (inputs described as serde reads them, responses and problems as it writes them: a type that differs gets a second `<Name>Output` schema, and floats sent may be `null`); it fails when two error types declare one `type` with different status, title or members. Tracked handlers compile only if every extractor implements `ContractInput` (axum's plain `Json`/`Query`/`Path`/`Form` do not) and the return type implements `ContractOutput` (`Json<T>`, `String`, `StatusCode`, `(StatusCode, T)`, a derived problem enum, `Result<T, E>` with `E` derived).
 - `contract.to_openapi(title, version)` returns an OpenAPI 3.1 `serde_json::Value`; problem responses are a `oneOf` with `type` as a `const`, which openapi-typescript turns into a union. `contract.to_utoipa(...)` returns a `utoipa::openapi::OpenApi`, or an error when utoipa would drop part of a schema.
-- Plain REST routes, not RPC. Not yet: TypeScript error unions, zod/valibot emitters, contract tests (Phase 2).
+- `axum-contract-codegen` (dev-dependency): `check_or_write(&contract, &Targets::new(dir))` in a test writes (with `UPDATE_CONTRACT=1`) or checks `contract.json`, `types.ts` (schemas, `<Name>Problem` per problem type, `AnyProblem`, `Operations["METHOD /path"]` with `input`/`response`/`problem`) and `client.ts` (`createClient({ baseUrl }).request("POST /users", { body })` resolves to `{ ok, data }` or `{ ok: false, problem }`, rejects on undeclared problems). JSON Schema it cannot type exactly is an error, not `unknown`.
+- Plain REST routes, not RPC. Not yet: zod/valibot emitters, contract tests, breaking-change check (Phase 2).
 
 ## Docs
 
 - [README](https://raw.githubusercontent.com/paveg/axum-contract/main/README.md): Overview, install, quick start, comparison, roadmap
-- [Guide](https://raw.githubusercontent.com/paveg/axum-contract/main/docs/guide.md): Valid extractors, derive(Problem), base URI, 5xx masking, ContractRouter rules, OpenAPI export
+- [Guide](https://raw.githubusercontent.com/paveg/axum-contract/main/docs/guide.md): Valid extractors, derive(Problem), base URI, 5xx masking, ContractRouter rules, OpenAPI export, TypeScript
 - [Releasing](https://raw.githubusercontent.com/paveg/axum-contract/main/docs/releasing.md): release-plz and crates.io Trusted Publishing
 - [API reference](https://docs.rs/axum-contract): docs.rs
+- [Generated TypeScript example](https://raw.githubusercontent.com/paveg/axum-contract/main/crates/axum-contract-codegen/tests/ts/generated/types.ts): types.ts for a fixture app
 
 ## Optional
 
