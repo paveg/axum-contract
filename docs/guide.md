@@ -123,13 +123,14 @@ use axum_contract_codegen::{Targets, check_or_write};
 #[test]
 fn typescript_is_fresh() {
     let contract = app_contract(); // the Contract from ContractRouter::split
-    check_or_write(&contract, &Targets::new("../web/src/api")).unwrap();
+    let targets = Targets::new("../web/src/api").zod(true); // and/or .valibot(true)
+    check_or_write(&contract, &targets).unwrap();
 }
 ```
 
 `UPDATE_CONTRACT=1 cargo test` writes the files; a plain `cargo test` fails with the names of
 the files that differ (line endings aside, so a CRLF checkout passes). No Node and no CLI are
-needed on the Rust side. Three files are written:
+needed on the Rust side. These files are written:
 
 - `contract.json`: the contract itself, for review diffs and other tools.
 - `types.ts`: one type per schema, one per problem type (`EmailTakenProblem`, named after the last
@@ -142,6 +143,9 @@ needed on the Rust side. Three files are written:
   of `""`, `.` or `..` (or such a segment in a `{*rest}` wildcard) rejects with a `TypeError`
   before anything is sent, since it would reach another route. Bodies go out with the content type
   the route declares; one that is not JSON, a form or `text/*` is an `ArrayBuffer` both ways.
+- `zod.ts` (`.zod(true)`, zod 4.6+) and `valibot.ts` (`.valibot(true)`, valibot 1.6+): one schema
+  per type and per problem type, plus `AnyProblem` as a discriminated union on `type`. Each is
+  checked against `types.ts` with `satisfies`, so a schema that drifts from its type fails `tsc`.
 
 ```ts no-check
 import { createClient } from "./api/client.js";
@@ -166,6 +170,36 @@ if (!result.ok) {
 }
 ```
 
+```ts no-check
+import { CreateUser } from "./api/zod.js";
+
+const parsed = CreateUser.safeParse(formValues); // the rules the handler enforces
+```
+
+The schemas accept exactly what the server accepts. The repository's differential test (PL6)
+sends a corpus of bodies at the edge of every rule through a fixture app and holds zod and
+valibot to the server's verdict on each. That is why some rules are written out instead of using
+the library's own check:
+
+- **Lengths** count characters (code points), as JSON Schema's `minLength`/`maxLength` do.
+  garde's plain `length(...)` counts UTF-8 bytes, so a non-ASCII string would pass the client and
+  fail the server; write `#[garde(length(chars, min = 1, max = 50))]`. validator's `length`
+  already counts characters.
+- **E-mail** is garde's and validator's rule (the HTML living standard's syntax, a local part of
+  up to 64 characters, a domain name or a bracketed IP address), not zod's or valibot's.
+  Internationalized domain names (validator, or garde's `email-idna` feature) are refused by the
+  client.
+- **Sets** (`BTreeSet`, `HashSet`): serde drops repeated items without an error, so repeats are
+  allowed and `minItems`/`maxItems` count distinct items.
+- **Integers** narrower than 64 bits get their type's range (`u8` is 0 to 255) even without a
+  rule. 64-bit ones do not, since a JavaScript number cannot hold them exactly.
+- **Map keys** of an integer type (`BTreeMap<u32, _>`) are checked as digits only, not against
+  the type's range, so a key past `u32::MAX` passes the client and fails the server.
+- **Objects** refuse arrays in valibot too (its object and record schemas take them).
+
+Rules JSON Schema cannot express (custom validators, rules across fields) are checked only by
+the server.
+
 Types follow the wire. A map with non-string keys (`HashMap<u32, _>`) is an object with string
 keys, as in JSON. A `#[serde(flatten)]` map next to named fields gets an index signature that
 admits the named fields' types too, which TypeScript requires. An internally tagged enum's
@@ -177,6 +211,7 @@ Generation refuses what it cannot type exactly instead of writing `unknown`: a J
 keyword outside the subset schemars produces (`not`, `if`, `$defs`, ...), a keyword for one type
 without its `type` (`items` alone), a schema that is only itself (`struct A(Option<Box<A>>)`),
 a list or an object in a query or form (serde_urlencoded reads neither, so the server would
-reject every value), or two schemas or problem types that map to one TypeScript name. The error
-names the place in `contract.json` and the fix.
+reject every value), two schemas or problem types that map to one TypeScript name, or (for zod
+and valibot) a string `format` other than `email`, `uri`, `url`, `uuid`, `date-time`, `date`,
+`ipv4` and `ipv6`. The error names the place in `contract.json` and the fix.
 

@@ -20,9 +20,10 @@
 
 mod client;
 mod names;
+mod schema;
 mod ts;
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -31,12 +32,14 @@ use axum_contract::{Contract, Operation};
 use serde_json::Value;
 
 use crate::names::{doc_comment, identifier, problem_name, string_literal};
+use crate::schema::{Lib, Writer};
 use crate::ts::Emitter;
 
 /// Internals the tests reach. Not part of the API.
 #[doc(hidden)]
 pub mod __private {
     pub use crate::names::{doc_comment, identifier, problem_name, property_key, string_literal};
+    pub use crate::schema::{Lib, Writer};
     pub use crate::ts::parenthesize;
 
     /// Whether an `UPDATE_CONTRACT` value asks for rewriting: set, and neither empty nor `0`.
@@ -150,15 +153,16 @@ pub struct File {
     pub contents: String,
 }
 
-/// Every file the contract generates: `contract.json`, `types.ts` and `client.ts`.
+/// Every file the contract generates: `contract.json`, `types.ts` and `client.ts`, then
+/// `zod.ts` and `valibot.ts` when `targets` asks for them.
 ///
 /// # Errors
 ///
 /// [`CodegenError::Unsupported`], [`CodegenError::NameCollision`] or
 /// [`CodegenError::UnnamedProblem`] when the contract cannot be written as TypeScript.
-pub fn generate(contract: &Contract) -> Result<Vec<File>, CodegenError> {
+pub fn generate(contract: &Contract, targets: &Targets) -> Result<Vec<File>, CodegenError> {
     let json = serde_json::to_string_pretty(contract).unwrap_or_default() + "\n";
-    Ok(vec![
+    let mut files = vec![
         File {
             name: "contract.json",
             contents: json,
@@ -171,7 +175,20 @@ pub fn generate(contract: &Contract) -> Result<Vec<File>, CodegenError> {
             name: "client.ts",
             contents: client::client_ts(contract),
         },
-    ])
+    ];
+    if targets.zod {
+        files.push(File {
+            name: "zod.ts",
+            contents: schemas_ts(contract, Lib::Zod)?,
+        });
+    }
+    if targets.valibot {
+        files.push(File {
+            name: "valibot.ts",
+            contents: schemas_ts(contract, Lib::Valibot)?,
+        });
+    }
+    Ok(files)
 }
 
 /// Where [`check_or_write`] puts the files, and whether it rewrites them.
@@ -179,6 +196,8 @@ pub fn generate(contract: &Contract) -> Result<Vec<File>, CodegenError> {
 pub struct Targets {
     out_dir: PathBuf,
     update: bool,
+    zod: bool,
+    valibot: bool,
 }
 
 impl Targets {
@@ -189,7 +208,24 @@ impl Targets {
         Self {
             out_dir: out_dir.into(),
             update,
+            zod: false,
+            valibot: false,
         }
+    }
+
+    /// Also write `zod.ts`: a zod 4 schema per type, with the constraints the server enforces.
+    #[must_use]
+    pub fn zod(mut self, zod: bool) -> Self {
+        self.zod = zod;
+        self
+    }
+
+    /// Also write `valibot.ts`: a valibot 1 schema per type, with the constraints the server
+    /// enforces.
+    #[must_use]
+    pub fn valibot(mut self, valibot: bool) -> Self {
+        self.valibot = valibot;
+        self
     }
 
     /// Rewrite (`true`) or check (`false`), whatever `UPDATE_CONTRACT` says.
@@ -208,7 +244,7 @@ impl Targets {
 /// [`CodegenError::Stale`] when checking finds a file missing or different, [`CodegenError::Io`]
 /// when a file cannot be read or written, and any error of [`generate`].
 pub fn check_or_write(contract: &Contract, targets: &Targets) -> Result<(), CodegenError> {
-    let files = generate(contract)?;
+    let files = generate(contract, targets)?;
     let io = |path: &Path| {
         let path = path.to_owned();
         move |source| CodegenError::Io { path, source }
@@ -436,5 +472,116 @@ fn operation_entry(
         } else {
             problems.join(" | ")
         },
+    ))
+}
+
+/// Every `$ref`ed schema name inside `value`.
+fn references(value: &Value, out: &mut BTreeSet<String>) {
+    match value {
+        Value::Object(object) => {
+            if let Some(name) = object
+                .get("$ref")
+                .and_then(Value::as_str)
+                .and_then(|r| r.strip_prefix("#/components/schemas/"))
+            {
+                out.insert(name.to_owned());
+            }
+            object.values().for_each(|v| references(v, out));
+        }
+        Value::Array(items) => items.iter().for_each(|v| references(v, out)),
+        _ => {}
+    }
+}
+
+/// Schema names in an order where each comes after the schemas it references, except around
+/// a cycle; ties keep name order.
+fn definition_order(contract: &Contract) -> Vec<&str> {
+    fn visit<'a>(
+        name: &'a str,
+        contract: &'a Contract,
+        visiting: &mut BTreeSet<&'a str>,
+        out: &mut Vec<&'a str>,
+    ) {
+        if out.contains(&name) || !visiting.insert(name) {
+            return;
+        }
+        let Some((key, schema)) = contract.schemas.get_key_value(name) else {
+            return;
+        };
+        let mut refs = BTreeSet::new();
+        references(schema, &mut refs);
+        for r in &refs {
+            if let Some((dep, _)) = contract.schemas.get_key_value(r.as_str()) {
+                visit(dep, contract, visiting, out);
+            }
+        }
+        out.push(key);
+    }
+    let mut out = Vec::new();
+    let mut visiting = BTreeSet::new();
+    for name in contract.schemas.keys() {
+        visit(name, contract, &mut visiting, &mut out);
+    }
+    out
+}
+
+/// The text of `zod.ts` or `valibot.ts`.
+fn schemas_ts(contract: &Contract, lib: Lib) -> Result<String, CodegenError> {
+    let (schema_names, problem_names) = type_names(contract)?;
+    let (import, annotation) = match lib {
+        Lib::Zod => ("import { z } from \"zod\";", "z.ZodType"),
+        Lib::Valibot => ("import * as v from \"valibot\";", "v.GenericSchema"),
+    };
+    let mut defined = BTreeSet::new();
+    let mut body = String::new();
+    let export = |name: &str, expr: String, body: &mut String| {
+        // A schema that refers to itself (through a lazy reference) needs its type up front.
+        let _ = if expr.contains("lazy(") {
+            writeln!(
+                body,
+                "\nexport const {name}: {annotation}<T.{name}> = {expr};"
+            )
+        } else {
+            writeln!(
+                body,
+                "\nexport const {name} = {expr} satisfies {annotation}<T.{name}>;"
+            )
+        };
+    };
+    for name in definition_order(contract) {
+        let writer = Writer {
+            lib,
+            names: &schema_names,
+            defined: &defined,
+        };
+        let expr = writer.expr(&contract.schemas[name], &format!("/schemas/{name}"))?;
+        export(&schema_names[name], expr, &mut body);
+        defined.insert(name.to_owned());
+    }
+    let writer = Writer {
+        lib,
+        names: &schema_names,
+        defined: &defined,
+    };
+    for (index, problem) in contract.problems.iter().enumerate() {
+        let expr = writer.expr(&problem.schema, &format!("/problems/{index}/schema"))?;
+        export(&problem_names[&problem.type_uri], expr, &mut body);
+    }
+    if !problem_names.is_empty() {
+        let members = problem_names.values().cloned().collect();
+        export(
+            "AnyProblem",
+            writer.union(members, Some("type".to_owned())),
+            &mut body,
+        );
+    }
+    let mut helpers = String::new();
+    for (used, helper) in schema::HELPERS {
+        if body.contains(used) {
+            helpers.push_str(helper);
+        }
+    }
+    Ok(format!(
+        "// Generated by axum-contract-codegen from contract.json. Do not edit.\n// Rules that JSON Schema cannot express (custom validators, cross-field rules) are checked\n// only by the server.\n\n{import}\n\nimport type * as T from \"./types.js\";\n{helpers}{body}"
     ))
 }

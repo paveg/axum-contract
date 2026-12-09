@@ -8,9 +8,11 @@ Design: README.md. Decisions and open items: the project's axum-contract notes.
 
 - crates/axum-contract — runtime: `Valid`, `ProblemDetails`, `IntoProblem`, catalog, `Contract`, `ContractRouter`
 - crates/axum-contract-derive — `#[derive(Problem)]` (Phase 1)
-- crates/axum-contract-codegen — contract → contract.json / types.ts / client.ts (zod.ts / valibot.ts next).
-  tests/ts holds the fixture's generated files (CG1 rewrites them with `UPDATE_CONTRACT=1`), type tests
-  (usage.ts) and client tests (client.test.ts); CI job `typescript` runs `npm ci && npm run typecheck && npm test` there
+- crates/axum-contract-codegen — contract → contract.json / types.ts / client.ts / zod.ts / valibot.ts.
+  tests/ts holds the fixture's generated files (CG1 and PL6 rewrite them with `UPDATE_CONTRACT=1`), type tests
+  (usage.ts), client tests (client.test.ts) and the PL6 differential test (differential.test.ts: zod and valibot
+  must give the server's verdict on every body in corpus.json, which tests/differential.rs records from the fixture app;
+  a mismatch is fixed in the emitter, never by dropping the body); CI job `typescript` runs `npm ci && npm run typecheck && npm test` there
 
 ## Commands
 

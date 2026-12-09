@@ -74,6 +74,22 @@
       ]
     },
     {
+      "method": "POST",
+      "path": "/orders",
+      "body": {
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/Order"
+        }
+      },
+      "problems": [
+        "https://api.example.com/problems/malformed-request",
+        "https://api.example.com/problems/payload-too-large",
+        "https://api.example.com/problems/unsupported-media-type",
+        "https://api.example.com/problems/validation-failed"
+      ]
+    },
+    {
       "method": "HEAD",
       "path": "/ping",
       "response": {
@@ -420,6 +436,17 @@
     }
   ],
   "schemas": {
+    "Card": {
+      "properties": {
+        "last4": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "last4"
+      ],
+      "type": "object"
+    },
     "Contact": {
       "description": "How to reach the user.",
       "oneOf": [
@@ -491,7 +518,7 @@
           "$ref": "#/components/schemas/Contact"
         },
         "displayName": {
-          "description": "Shown to other users.",
+          "description": "Shown to other users. `chars` counts characters, as JSON Schema does; garde's\ndefault counts UTF-8 bytes.",
           "maxLength": 50,
           "minLength": 1,
           "type": "string"
@@ -578,6 +605,25 @@
       ],
       "type": "object"
     },
+    "Item": {
+      "properties": {
+        "quantity": {
+          "format": "int32",
+          "maximum": 99,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "sku": {
+          "pattern": "^[A-Z]{2}-[0-9]{3}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sku",
+        "quantity"
+      ],
+      "type": "object"
+    },
     "Login": {
       "properties": {
         "user": {
@@ -587,6 +633,66 @@
       },
       "required": [
         "user"
+      ],
+      "type": "object"
+    },
+    "Order": {
+      "additionalProperties": false,
+      "description": "Numbers, arrays and sets, for the differential test.",
+      "properties": {
+        "budget": {
+          "format": "double",
+          "maximum": 1000.0,
+          "minimum": 0.5,
+          "type": "number"
+        },
+        "codes": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 2,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "express": {
+          "type": "boolean"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/components/schemas/Item"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "type": "array"
+        },
+        "note": {
+          "maxLength": 10,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "payment": {
+          "$ref": "#/components/schemas/Payment"
+        },
+        "slots": {
+          "additionalProperties": false,
+          "description": "A map with integer keys (`patternProperties`).",
+          "patternProperties": {
+            "^\\d+$": {
+              "type": "string"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "items",
+        "budget",
+        "codes",
+        "express",
+        "slots",
+        "payment"
       ],
       "type": "object"
     },
@@ -614,6 +720,36 @@
         "page"
       ],
       "type": "object"
+    },
+    "Payment": {
+      "description": "An internally tagged enum with a newtype variant: the tag sits next to a `$ref`.",
+      "oneOf": [
+        {
+          "$ref": "#/components/schemas/Card",
+          "properties": {
+            "kind": {
+              "const": "card",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "cash",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        }
+      ]
     },
     "Role": {
       "enum": [
