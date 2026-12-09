@@ -26,3 +26,11 @@ Trusted Publishing can only be set up for a crate that already exists on crates.
    `paveg/axum-contract`, workflow `release-plz.yml`, no environment.
 3. Tag the release: `git tag axum-contract-v0.1.0 && git tag axum-contract-derive-v0.1.0 && git push --tags`,
    so release-plz has a baseline to compare against.
+
+## A new crate
+
+Trusted Publishing cannot create a crate, so a crate's first version is published by hand, as
+above, before release-plz can release it: `cargo publish -p <crate>` with a token scoped to
+`publish-new`, then add the trusted publisher for it on crates.io. Until then the `release` job
+fails on that crate (the others it releases first still go out); re-run it once the crate exists.
+

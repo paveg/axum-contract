@@ -5,7 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use axum::extract::{Json, State};
 use axum::http::{Method, StatusCode};
 use schemars::{JsonSchema, SchemaGenerator};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
 use crate::catalog::{ProblemCatalog, ProblemType, problem_type_uri};
@@ -13,8 +13,9 @@ use crate::catalog::{ProblemCatalog, ProblemType, problem_type_uri};
 /// The contract of an application, built by [`ContractRouter`](crate::ContractRouter).
 ///
 /// Serialize it as `contract.json` to feed OpenAPI, type and schema generators. The output
-/// is deterministic: operations are sorted by path and method, problems by `type`.
-#[derive(Debug, Clone, PartialEq, Serialize)]
+/// is deterministic: operations are sorted by path and method, problems by `type`. It reads
+/// back with `serde_json::from_str`, so a saved `contract.json` can be compared with a new one.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Contract {
     /// Every routed operation.
     pub operations: Vec<Operation>,
@@ -25,7 +26,7 @@ pub struct Contract {
 }
 
 /// One method on one path.
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Operation {
     /// The HTTP method, upper case.
     pub method: String,
@@ -48,7 +49,7 @@ pub struct Operation {
 }
 
 /// A body: its media type and schema.
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Body {
     /// Such as `application/json`.
     pub content_type: String,
@@ -57,7 +58,7 @@ pub struct Body {
 }
 
 /// One problem type and the schema of its response body.
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ProblemEntry {
     /// The resolved `type` URI.
     #[serde(rename = "type")]

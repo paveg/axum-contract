@@ -108,3 +108,55 @@ axum-contract has no OpenAPI engine of its own. Schemas come from [schemars](htt
 - **Plain JSON**: `contract.to_openapi("My API", "1.0.0")` returns an OpenAPI 3.1 document as a `serde_json::Value`, with every schema exactly as in `contract.json`. Each path template name (`{id}`, `{*rest}`) becomes a required path parameter. Each problem status gets an `application/problem+json` response whose schema is a `oneOf` over that status's problem types, with `type` as a constant, so OpenAPI TypeScript generators such as openapi-typescript produce a union you can `switch` on.
 - **utoipa** (6.x, feature `utoipa`): `contract.to_utoipa("My API", "1.0.0")` returns the same document as a `utoipa::openapi::OpenApi` to merge with your `#[utoipa::path]` documents or serve with utoipa's UI crates. `const` becomes a one-value `enum`, which utoipa keeps. Where utoipa's model would drop part of a schema (tuple `prefixItems`, for one), `to_utoipa` returns an error naming it instead of a document that no longer matches the server; serve `to_openapi` then.
 - **aide**: planned once aide 0.16 (schemars 1) is stable. Until then, `contract.json` holds every schema as plain JSON.
+
+## TypeScript
+
+`axum-contract-codegen` turns the contract into TypeScript. Add it as a dev-dependency and
+generate from a test, so CI fails when the files no longer match the server:
+
+```rust,no_run
+# fn app_contract() -> axum_contract::Contract { unimplemented!() }
+use axum_contract_codegen::{Targets, check_or_write};
+
+#[test]
+fn typescript_is_fresh() {
+    let contract = app_contract(); // the Contract from ContractRouter::split
+    check_or_write(&contract, &Targets::new("../web/src/api")).unwrap();
+}
+```
+
+`UPDATE_CONTRACT=1 cargo test` writes the files; a plain `cargo test` fails with the names of
+the files that differ. No Node and no CLI are needed on the Rust side. Three files are written:
+
+- `contract.json`: the contract itself, for review diffs and other tools.
+- `types.ts`: one type per schema, one per problem type (`EmailTakenProblem`, named after the last
+  segment of its `type`), `AnyProblem`, and `Operations`: for each route (`"POST /users"`), its
+  `input` (`body`, `query`, `path`), `response` and `problem` union. No runtime dependency.
+- `client.ts`: `createClient({ baseUrl, fetch?, headers? })` returns `request(operation, input)`,
+  which resolves to `{ ok: true, data }` or `{ ok: false, problem }` with the route's own union,
+  and rejects with an `UnexpectedResponseError` for a problem the route does not declare or a
+  response that is not a problem at all, so an exhaustive `switch` stays honest.
+
+```ts no-check
+import { createClient } from "./api/client.js";
+
+const api = createClient({ baseUrl: "https://api.example.com" });
+const result = await api.request("POST /users", { body: { name: "Ada", email: "ada@example.com" } });
+if (!result.ok) {
+  switch (result.problem.type) {
+    case "https://api.example.com/problems/email-taken":
+      showError(`${result.problem.email} is taken`);
+      break;
+    case "https://api.example.com/problems/validation-failed":
+      showFieldErrors(result.problem.errors);
+      break;
+    // ...one case per problem the route declares; a new one fails `tsc` here.
+  }
+}
+```
+
+Generation refuses what it cannot type exactly instead of writing `unknown`: a JSON Schema
+keyword outside the subset schemars produces (`not`, `if`, `patternProperties`, ...), or two
+schemas or problem types that map to one TypeScript name. The error names the place in
+`contract.json` and the fix.
+

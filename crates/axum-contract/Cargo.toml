@@ -42,6 +42,8 @@ utoipa = { version = "6.0.0", optional = true }
 validator = { version = "0.21.0", default-features = false, optional = true }
 
 [dev-dependencies]
+# For the TypeScript examples in the README and guide (a path-only dev-dependency is dropped on publish).
+axum-contract-codegen = { path = "../axum-contract-codegen" }
 axum = "0.8.9"
 http-body = "1.1.0"
 http-body-util = "0.1.5"
