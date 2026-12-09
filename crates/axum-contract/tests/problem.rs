@@ -126,6 +126,33 @@ async fn pd4_question_mark_converts_any_into_problem() {
     assert_eq!(body["detail"], "user 7 not found");
 }
 
+#[tokio::test]
+async fn pd7_serializing_a_server_error_masks_it_too() {
+    let problem = ProblemDetails::new(StatusCode::INTERNAL_SERVER_ERROR)
+        .with_detail("db password=hunter2")
+        .with_extension("sql", "select 1");
+    let expected =
+        json!({ "type": "about:blank", "title": "Internal Server Error", "status": 500 });
+
+    assert_eq!(serde_json::to_value(&problem).unwrap(), expected);
+    let router = Router::new().route("/", get(move || async move { axum::Json(problem) }));
+    let (_, _, body) = get_response(router).await;
+    assert_eq!(body, expected);
+}
+
+#[test]
+fn pd8_statuses_above_599_are_masked() {
+    let problem = ProblemDetails::new(StatusCode::from_u16(600).unwrap())
+        .with_detail("secret")
+        .with_extension("sql", "select 1");
+
+    assert!(problem.is_masked());
+    assert_eq!(
+        problem.to_response_body(),
+        json!({ "type": "about:blank", "status": 600 })
+    );
+}
+
 #[test]
 fn pd5_new_problem_is_about_blank_titled_with_the_reason_phrase() {
     let problem = ProblemDetails::new(StatusCode::UNPROCESSABLE_ENTITY);
@@ -201,7 +228,7 @@ fn input() -> impl Strategy<Value = Input> {
         "[a-z]{1,6}",
     ];
     (
-        400u16..600,
+        400u16..1000,
         "[a-z:/.]{1,20}",
         proptest::option::of("[A-Za-z ]{0,12}"),
         proptest::option::of("[A-Za-z ]{0,12}"),
@@ -292,7 +319,22 @@ fn extensions_last(problem: &ProblemDetails) -> Value {
 
 /// A broken renderer: masks nothing.
 fn never_masks(problem: &ProblemDetails) -> Value {
-    serde_json::to_value(problem).unwrap()
+    let mut body = problem.extensions().clone();
+    for name in STANDARD {
+        body.remove(name);
+    }
+    body.insert("type".into(), json!(problem.type_uri()));
+    body.insert("status".into(), json!(problem.status().as_u16()));
+    for (name, value) in [
+        ("title", problem.title()),
+        ("detail", problem.detail()),
+        ("instance", problem.instance()),
+    ] {
+        if let Some(value) = value {
+            body.insert(name.into(), json!(value));
+        }
+    }
+    Value::Object(body)
 }
 
 fn law_finds_a_counterexample(law: impl Fn(&Input) -> bool) -> bool {

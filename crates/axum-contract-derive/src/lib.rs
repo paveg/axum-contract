@@ -4,6 +4,7 @@
 use proc_macro::TokenStream;
 use proc_macro2::TokenStream as TokenStream2;
 use quote::quote;
+use syn::ext::IdentExt;
 use syn::{Data, DeriveInput, Error, Fields, LitInt, LitStr, Result, parse_macro_input};
 
 /// Derives `IntoProblem`, `IntoResponse`, `ProblemCatalog` and `JsonSchema` for an error enum.
@@ -67,9 +68,13 @@ fn expand(input: &DeriveInput) -> Result<TokenStream2> {
     let arms = variants.iter().enumerate().map(|(index, v)| {
         let ident = &v.ident;
         let names: Vec<_> = v.extensions.iter().map(|(name, _)| name).collect();
-        let keys = names.iter().map(ToString::to_string);
+        let keys = names.iter().map(|name| name.unraw().to_string());
+        // Bound to generated names, so a field never shadows the locals below.
+        let bindings: Vec<_> = (0..names.len())
+            .map(|i| quote::format_ident!("__axum_contract_field_{i}"))
+            .collect();
         let pattern = match &v.fields {
-            Fields::Named(_) => quote!(Self::#ident { #(#names,)* .. }),
+            Fields::Named(_) => quote!(Self::#ident { #(#names: #bindings,)* .. }),
             Fields::Unnamed(_) => quote!(Self::#ident(..)),
             Fields::Unit => quote!(Self::#ident),
         };
@@ -79,13 +84,16 @@ fn expand(input: &DeriveInput) -> Result<TokenStream2> {
                     &<Self as ::axum_contract::ProblemCatalog>::PROBLEM_TYPES[#index],
                     detail,
                 );
-                #(let problem = problem.with_extension(#keys, #names);)*
+                #(let problem = problem.with_extension(#keys, #bindings);)*
                 problem
             }
         }
     });
     let schemas = variants.iter().enumerate().map(|(index, v)| {
-        let keys = v.extensions.iter().map(|(name, _)| name.to_string());
+        let keys = v
+            .extensions
+            .iter()
+            .map(|(name, _)| name.unraw().to_string());
         let tys = v.extensions.iter().map(|(_, ty)| ty);
         quote! {
             ::axum_contract::__private::variant_schema(

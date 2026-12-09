@@ -7,6 +7,7 @@ use serde_json::{Map, Value, json};
 use crate::catalog::{ProblemType, problem_type_uri};
 use crate::problem::{ProblemDetails, STANDARD_MEMBERS};
 
+pub use crate::catalog::resolve_reference;
 pub use axum;
 pub use schemars;
 
@@ -15,7 +16,7 @@ pub use schemars;
 pub fn problem(ty: &ProblemType, detail: String) -> ProblemDetails {
     let status = StatusCode::from_u16(ty.status).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR);
     let problem = ProblemDetails::new(status)
-        .with_type(problem_type_uri(ty.type_ref))
+        .with_type(ty.type_ref)
         .with_title(ty.title)
         .with_detail(detail);
     if ty.expose { problem.expose() } else { problem }

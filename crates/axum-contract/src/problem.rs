@@ -4,6 +4,8 @@ use serde::Serialize;
 use serde::ser::SerializeMap;
 use serde_json::{Map, Value};
 
+use crate::catalog::problem_type_uri;
+
 /// The media type of every problem response (RFC 9457 §6.1).
 pub const PROBLEM_JSON_CONTENT_TYPE: &str = "application/problem+json";
 
@@ -13,10 +15,13 @@ pub(crate) const STANDARD_MEMBERS: [&str; 5] = ["type", "title", "status", "deta
 
 /// An RFC 9457 Problem Details object.
 ///
-/// Statuses of 500 and above are masked when the problem becomes a response: the body keeps
-/// `type`, `title`, `status` and `instance`, and drops `detail` and every extension member, so
-/// internal error text never reaches the client. Call [`ProblemDetails::expose`] to send them
-/// anyway.
+/// Statuses of 500 and above are masked whenever the problem is serialized, as a response or
+/// through [`Serialize`]: the body keeps `type`, `title`, `status` and `instance`, and drops
+/// `detail` and every extension member, so internal error text never reaches the client. Call
+/// [`ProblemDetails::expose`] to send them anyway. The getters still return every member.
+///
+/// A relative `type` is resolved against the base set with
+/// [`set_problem_base`](crate::set_problem_base) when the problem is serialized.
 // Boxed so that `Result<T, ProblemDetails>` stays small (clippy::result_large_err).
 #[derive(Debug, Clone, PartialEq)]
 pub struct ProblemDetails(Box<Members>);
@@ -90,7 +95,7 @@ impl ProblemDetails {
         self
     }
 
-    /// The `type` member.
+    /// The `type` member as set; serializing resolves a relative one against the base.
     #[must_use]
     pub fn type_uri(&self) -> &str {
         &self.0.type_uri
@@ -129,37 +134,33 @@ impl ProblemDetails {
     /// Whether the response drops `detail` and the extension members.
     #[must_use]
     pub fn is_masked(&self) -> bool {
-        self.0.status.is_server_error() && !self.0.expose
+        self.0.status.as_u16() >= 500 && !self.0.expose
     }
 
     /// The problem as the client receives it: masked when [`is_masked`](Self::is_masked).
     #[must_use]
     pub fn to_response_body(&self) -> Value {
-        let mut body = self.clone();
-        if self.is_masked() {
-            body.0.detail = None;
-            body.0.extensions = Map::new();
-        }
-        serde_json::to_value(body).unwrap_or(Value::Null)
+        serde_json::to_value(self).unwrap_or(Value::Null)
     }
 }
 
 impl Serialize for ProblemDetails {
     fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        let masked = self.is_masked();
         let mut map = serializer.serialize_map(None)?;
-        map.serialize_entry("type", &self.0.type_uri)?;
+        map.serialize_entry("type", &problem_type_uri(&self.0.type_uri))?;
         if let Some(title) = &self.0.title {
             map.serialize_entry("title", title)?;
         }
         map.serialize_entry("status", &self.0.status.as_u16())?;
-        if let Some(detail) = &self.0.detail {
+        if let (Some(detail), false) = (&self.0.detail, masked) {
             map.serialize_entry("detail", detail)?;
         }
         if let Some(instance) = &self.0.instance {
             map.serialize_entry("instance", instance)?;
         }
         for (name, value) in &self.0.extensions {
-            if !STANDARD_MEMBERS.contains(&name.as_str()) {
+            if !masked && !STANDARD_MEMBERS.contains(&name.as_str()) {
                 map.serialize_entry(name, value)?;
             }
         }

@@ -1,12 +1,18 @@
 #!/usr/bin/env bash
 # Every `uses:` must pin a full commit SHA and name its version: `@<40 hex> # vX.Y.Z`.
-# Local actions (./...) are exempt.
+# Local actions (./...) are exempt. Block, flow (`{uses: ...}`) and quoted-key styles are all read.
 set -euo pipefail
-bad=$(grep -rnE '^\s*-?\s*uses:' .github \
-  | grep -vE 'uses:\s*\./' \
-  | grep -vE 'uses:\s*[^@[:space:]]+@[0-9a-f]{40}\s+#\s*\S' || true)
-if [ -n "$bad" ]; then
-  echo "Pin these actions as @<sha> # <version> (get the SHA with git ls-remote; peel tags with ^{}):"
-  echo "$bad"
-  exit 1
-fi
+key='["'"'"']?uses["'"'"']?[[:space:]]*:'
+status=0
+while IFS=: read -r file line text; do
+  while read -r value; do
+    value=${value#*:}
+    value=$(sed -E "s/^[[:space:]]*[\"']?//; s/[\"']?$//" <<<"$value")
+    [[ $value == ./* ]] && continue
+    if ! [[ $value =~ ^[^@[:space:]]+@[0-9a-f]{40}$ ]] || ! grep -qE "#[[:space:]]*\S" <<<"${text#*"$value"}"; then
+      echo "$file:$line: pin as @<sha> # <version> (git ls-remote; peel tags with ^{}): $text"
+      status=1
+    fi
+  done < <(grep -oE "$key[[:space:]]*[^,}[:space:]]*" <<<"$text")
+done < <(grep -rnE "$key" .github || true)
+exit $status

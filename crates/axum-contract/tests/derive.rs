@@ -231,3 +231,54 @@ fn dp7_into_problem_matches_the_response() {
         Some("b@example.com is already registered")
     );
 }
+
+#[derive(Debug, thiserror::Error, Problem)]
+enum Awkward {
+    #[error("raw")]
+    #[problem(type = "raw", status = 400, title = "Raw")]
+    Raw { r#type: String, r#match: u8 },
+
+    #[error("clash")]
+    #[problem(type = "locals", status = 400, title = "Locals")]
+    Locals {
+        detail: String,
+        problem: String,
+        generator: String,
+    },
+}
+
+#[tokio::test]
+async fn dp9_raw_and_awkward_field_names_become_plain_members() {
+    let response = Awkward::Raw {
+        r#type: "evil".into(),
+        r#match: 1,
+    }
+    .into_response();
+    let bytes = response.into_body().collect().await.unwrap().to_bytes();
+    let body: Value = serde_json::from_slice(&bytes).unwrap();
+    assert_eq!(
+        body,
+        json!({ "type": "raw", "title": "Raw", "status": 400, "detail": "raw", "match": 1 })
+    );
+
+    let problem = Awkward::Locals {
+        detail: "mine".into(),
+        problem: "p".into(),
+        generator: "g".into(),
+    }
+    .into_problem();
+    assert_eq!(
+        problem.to_response_body(),
+        json!({
+            "type": "locals", "title": "Locals", "status": 400, "detail": "clash",
+            "problem": "p", "generator": "g",
+        })
+    );
+
+    let schema = serde_json::to_value(schema_for!(Awkward)).unwrap();
+    assert_eq!(
+        schema["oneOf"][0]["required"],
+        json!(["type", "title", "status", "match"])
+    );
+    assert!(schema["oneOf"][0]["properties"].get("r#match").is_none());
+}
