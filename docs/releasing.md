@@ -12,7 +12,7 @@ Releases go through [release-plz](https://release-plz.dev) and crates.io Trusted
    with `GITHUB_TOKEN` start no `pull_request` runs, but a dispatch is the exception, so the PR's
    head commit still gets the required `ci-pass` check (the `mutants` job diffs it against `main`,
    as for any PR). Review the PR and squash merge it once `ci-pass` is green.
-3. The merge commit starts with `chore: release`, so the `release` job runs: it publishes
+3. The merge commit comes from a release-plz PR, so the `release` job releases (`release_always = false`): it publishes
    `axum-contract-derive`, then `axum-contract`, to crates.io with a short-lived token from
    Trusted Publishing (no registry token is stored), and creates the tags and GitHub releases.
 
