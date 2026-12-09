@@ -31,7 +31,7 @@ Design: README.md. Decisions and open items: the project's axum-contract notes.
   Cargo.lock, so keep tests in crates/*/tests. `#[mutants::skip]` only for equivalent mutants, with
   `// mutants: equivalent, <reason>` on the line above (scripts/check-mutants-skips.sh).
 - CI's `ci-pass` job is the required check. Pin actions by SHA; get SHAs with `git ls-remote`.
-- Pre-1.0: breaking changes bump the minor version. Releases go through release-plz.
+- Pre-1.0: breaking changes bump the minor version. Releases go through release-plz (docs/releasing.md).
 - README.md is the crate docs (`include_str!` in lib.rs), so its rust fences run as doctests: keep them
   compiling (hidden `#` lines for setup, `no_run` for servers).
 - Public artifacts (PRs, commits, issues, docs) are in English.

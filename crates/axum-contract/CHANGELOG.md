@@ -1,0 +1,10 @@
+# Changelog
+
+All notable changes to this crate are listed here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the crate follows
+[Semantic Versioning](https://semver.org/) (before 1.0, breaking changes bump the minor version).
+Entries after 0.1.0 are written by release-plz.
+
+## [0.1.0]
+
+First release.
