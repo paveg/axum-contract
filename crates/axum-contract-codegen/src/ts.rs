@@ -159,7 +159,9 @@ impl Emitter<'_> {
             parts.push(union(values.iter().map(literal).collect()));
         }
         let mut nullable = false;
-        if object.contains_key("type") || object.contains_key("properties") {
+        // A `const` or `enum` already names every value, so a `type` next to it adds nothing.
+        let listed = object.contains_key("const") || object.contains_key("enum");
+        if !listed && (object.contains_key("type") || object.contains_key("properties")) {
             let (ty, null) = self.typed(object, at, indent)?;
             nullable = null;
             parts.extend(ty);

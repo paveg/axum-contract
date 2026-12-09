@@ -16,6 +16,7 @@ const operations: {
   "GET /files/{owner}/{*rest}": { body: "none", contentType: "", response: "text", problems: ["https://api.example.com/problems/server-misconfigured", "https://api.example.com/problems/validation-failed"] },
   "GET /health": { body: "none", contentType: "", response: "text", problems: [] },
   "POST /login": { body: "form", contentType: "application/x-www-form-urlencoded", response: "none", problems: ["https://api.example.com/problems/malformed-request", "https://api.example.com/problems/payload-too-large", "https://api.example.com/problems/unsupported-media-type", "https://api.example.com/problems/validation-failed"] },
+  "POST /orders": { body: "json", contentType: "application/json", response: "none", problems: ["https://api.example.com/problems/malformed-request", "https://api.example.com/problems/payload-too-large", "https://api.example.com/problems/unsupported-media-type", "https://api.example.com/problems/validation-failed"] },
   "HEAD /ping": { body: "none", contentType: "", response: "none", problems: [] },
   "GET /reports": { body: "none", contentType: "", response: "text", problems: [] },
   "GET /users": { body: "none", contentType: "", response: "json", problems: ["https://api.example.com/problems/validation-failed"] },
