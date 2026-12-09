@@ -1,0 +1,17 @@
+error: #[problem] needs `type`
+ --> tests/ui/missing_keys.rs:3:5
+  |
+3 |     #[problem(status = 400, title = "X")]
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: #[problem] needs `title`
+ --> tests/ui/missing_keys.rs:8:5
+  |
+8 |     #[problem(type = "x", status = 400)]
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: #[problem] needs `status`
+  --> tests/ui/missing_keys.rs:13:5
+   |
+13 |     #[problem(type = "x", title = "X")]
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

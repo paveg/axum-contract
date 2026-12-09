@@ -17,6 +17,8 @@ tracing = ["dep:tracing"]
 
 [dependencies]
 axum = { version = "0.8.9", default-features = false }
+axum-contract-derive = { version = "=0.0.0", path = "../axum-contract-derive" }
+schemars = "1.2.3"
 serde = "1.0.230"
 serde_json = "1.0.157"
 tracing = { version = "0.1.44", optional = true }
@@ -25,6 +27,8 @@ tracing = { version = "0.1.44", optional = true }
 axum = "0.8.9"
 http-body-util = "0.1.5"
 proptest = "1.12.0"
+thiserror = "2.0.21"
+trybuild = "1.0.126"
 tokio = { version = "1.54.1", features = ["macros", "rt"] }
 tower = { version = "0.5.3", features = ["util"] }
 

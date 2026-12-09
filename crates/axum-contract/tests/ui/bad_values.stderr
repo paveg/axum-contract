@@ -1,0 +1,29 @@
+error: `type` must not be empty
+ --> tests/ui/bad_values.rs:3:22
+  |
+3 |     #[problem(type = "", status = 400, title = "X")]
+  |                      ^^
+
+error: status must be 400-599
+ --> tests/ui/bad_values.rs:8:36
+  |
+8 |     #[problem(type = "x", status = 399, title = "X")]
+  |                                    ^^^
+
+error: status must be 400-599
+  --> tests/ui/bad_values.rs:13:36
+   |
+13 |     #[problem(type = "x", status = 600, title = "X")]
+   |                                    ^^^
+
+error: expected `type`, `status`, `title` or `expose`
+  --> tests/ui/bad_values.rs:18:54
+   |
+18 |     #[problem(type = "x", status = 400, title = "X", color = "red")]
+   |                                                      ^^^^^
+
+error: expected `skip`
+  --> tests/ui/bad_values.rs:25:19
+   |
+25 |         #[problem(rename = "y")]
+   |                   ^^^^^^

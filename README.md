@@ -47,14 +47,14 @@ struct User {
     name: String,
 }
 
-#[derive(Debug, Problem)]
-#[problem(base = "https://api.example.com/problems/")]
+#[derive(Debug, thiserror::Error, Problem)]
 enum CreateUserError {
-    /// Shown to the client as `detail`.
+    #[error("{email} is already registered")] // Display becomes `detail`
     #[problem(type = "email-taken", status = 409, title = "Email already registered")]
-    EmailTaken { email: String },        // fields become extension members
+    EmailTaken { email: String },             // named fields become extension members
+    #[error("database error")]
     #[problem(type = "internal", status = 500, title = "Internal error")]
-    Internal(#[source] anyhow::Error),   // 5xx: detail and extensions are masked
+    Internal(#[source] std::io::Error),       // 5xx: detail and extensions are masked
 }
 
 async fn create_user(
@@ -65,6 +65,8 @@ async fn create_user(
 
 #[tokio::main]
 async fn main() {
+    // Relative problem types such as "email-taken" resolve against this base.
+    axum_contract::set_problem_base("https://api.example.com/problems/").unwrap();
     let app = Router::new().route("/users", post(create_user));
     let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").await.unwrap();
     axum::serve(listener, app).await.unwrap();
@@ -115,7 +117,9 @@ Derive it on your error enum and the enum:
 - implements `JsonSchema` as a `oneOf`, one branch per variant, with `type` as a `const`,
 - lists its problem types at compile time: `CreateUserError::PROBLEM_TYPES`.
 
-`Display` (or the variant doc comment) becomes `detail`. Named fields become extension members. Standard members always win over an extension with the same name (RFC 9457 §3.1).
+`Display` becomes `detail`. Named fields become extension members (they need `Serialize` and `JsonSchema`), except fields marked `#[problem(skip)]`, `#[source]` or `#[from]`. Standard members always win over an extension with the same name (RFC 9457 §3.1).
+
+A `type` without a URI scheme, such as `email-taken`, is resolved against the base set once with `set_problem_base`. A `type` with a scheme (`https://...`, `urn:...`) is used as is.
 
 ### 5xx masking
 
@@ -143,14 +147,17 @@ async fn get_user(Path(id): Path<u64>) -> Result<Json<User>, ProblemDetails> {
 
 ### The problem catalog
 
-Every problem type the app can send is listed in one place:
+Each derived error lists its problem types at compile time, and its `JsonSchema` is a `oneOf` with `type`, `title` and `status` as constants:
 
 ```rust
-let catalog = axum_contract::catalog::<(CreateUserError, axum_contract::BuiltIn)>();
-// [{ type, title, status, schema }, ...]
+use axum_contract::ProblemCatalog;
+
+for problem in CreateUserError::PROBLEM_TYPES {
+    println!("{} {} {}", problem.status, problem.type_ref, problem.title);
+}
 ```
 
-This is the input for the Phase 2 generators below and for docs pages at each `type` URI.
+`ContractRouter` collects these, together with the built-in problem types, for every route into `contract.json`: the input for OpenAPI, for the Phase 2 generators below, and for docs pages at each `type` URI.
 
 ## OpenAPI
 

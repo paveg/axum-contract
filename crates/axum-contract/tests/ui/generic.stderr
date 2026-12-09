@@ -1,0 +1,5 @@
+error: #[derive(Problem)] does not support generic enums
+ --> tests/ui/generic.rs:2:13
+  |
+2 | enum Generic<T> {
+  |             ^^^

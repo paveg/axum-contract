@@ -9,7 +9,7 @@ pub const PROBLEM_JSON_CONTENT_TYPE: &str = "application/problem+json";
 
 /// The member names RFC 9457 §3.1 defines. An extension member with one of these names is
 /// dropped: the standard member always wins.
-const STANDARD_MEMBERS: [&str; 5] = ["type", "title", "status", "detail", "instance"];
+pub(crate) const STANDARD_MEMBERS: [&str; 5] = ["type", "title", "status", "detail", "instance"];
 
 /// An RFC 9457 Problem Details object.
 ///

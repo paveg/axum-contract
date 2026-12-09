@@ -1,0 +1,5 @@
+error: add #[problem(type = "...", status = ..., title = "...")]
+ --> tests/ui/missing_attr.rs:3:5
+  |
+3 |     NoAttr,
+  |     ^^^^^^
