@@ -1,0 +1,33 @@
+# axum-contract
+
+Type-safe validation and RFC 9457 Problem Details for axum, with every error `type` listed in a
+contract (`contract.json`) that OpenAPI, TypeScript types and zod / valibot schemas are built from.
+Design: README.md. Decisions and open items: the project's axum-contract notes.
+
+## Layout
+
+- crates/axum-contract — runtime: `Valid`, `ProblemDetails`, `IntoProblem`, catalog, `Contract`, `ContractRouter`
+- crates/axum-contract-derive — `#[derive(Problem)]` (Phase 1)
+- crates/axum-contract-codegen — contract → types.ts / zod.ts / valibot.ts (Phase 2)
+
+## Commands
+
+- cargo test --workspace --all-features
+- cargo clippy --workspace --all-targets --all-features (CI sets RUSTFLAGS=-D warnings)
+- cargo fmt --all
+- cargo doc --workspace --all-features --no-deps (CI sets RUSTDOCFLAGS=-D warnings)
+- scripts/check-actions-pinned.sh — every action pinned as `@<sha> # vX.Y.Z`
+
+## Rules
+
+- `unsafe` is forbidden (workspace lint). MSRV 1.88 (CI tests it); edition 2024.
+- Standard members always win over extension members (RFC 9457 §3.1).
+- Problem responses always use `application/problem+json`.
+- Depend only on stable releases of dependencies, at their latest version.
+- Pure logic gets a law test (proptest): law + naive model written differently + a calibration that
+  shows the law catches a broken implementation. Test names carry IDs (PL1, ...).
+- Mutation testing: cargo-mutants, zero surviving mutants. `#[mutants::skip]` only for equivalent
+  mutants, with the reason on the line above.
+- CI's `ci-pass` job is the required check. Pin actions by SHA; get SHAs with `git ls-remote`.
+- Pre-1.0: breaking changes bump the minor version. Releases go through release-plz.
+- Public artifacts (PRs, commits, issues, docs) are in English.

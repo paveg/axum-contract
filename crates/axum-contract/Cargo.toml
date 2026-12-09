@@ -1,0 +1,16 @@
+[package]
+name = "axum-contract"
+description = "Type-safe validation and RFC 9457 Problem Details for axum, with error types listed for OpenAPI and TypeScript clients"
+keywords = ["axum", "validation", "openapi", "problem-details", "rfc-9457"]
+categories = ["web-programming::http-server", "web-programming"]
+readme = "../../README.md"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true
