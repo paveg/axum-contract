@@ -20,7 +20,8 @@ async fn send(app: Router, body: &'static str) -> (StatusCode, String) {
 
 #[tokio::test]
 async fn every_app_accepts_the_valid_body_and_refuses_the_invalid_one() {
-    let validating: [(&str, fn() -> Router); 5] = [
+    type App = fn() -> Router;
+    let validating: [(&str, App); 5] = [
         ("manual", apps::manual_garde),
         ("axum-valid", apps::axum_valid_garde),
         ("contract garde", apps::contract_garde),
