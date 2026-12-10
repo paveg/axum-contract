@@ -1,6 +1,7 @@
 //! TypeScript from an [axum-contract](https://docs.rs/axum-contract) [`Contract`]: the types of
 //! every schema, one type per problem, an `Operations` map with each route's input, success body
-//! and problem union, and a small typed `fetch` client.
+//! and problem union, and a small typed `fetch` client; optionally zod and valibot schemas and
+//! TanStack Query options (`query.ts`).
 //!
 //! Generate from a test, so the files never go stale without CI noticing:
 //!
@@ -22,6 +23,7 @@
 mod breaking;
 mod client;
 mod names;
+mod query;
 mod schema;
 mod ts;
 
@@ -186,7 +188,7 @@ pub struct File {
 }
 
 /// Every file the contract generates: `contract.json`, `types.ts` and `client.ts`, then
-/// `zod.ts` and `valibot.ts` when `targets` asks for them.
+/// `zod.ts`, `valibot.ts` and `query.ts` when `targets` asks for them.
 ///
 /// # Errors
 ///
@@ -220,6 +222,12 @@ pub fn generate(contract: &Contract, targets: &Targets) -> Result<Vec<File>, Cod
             contents: schemas_ts(contract, Lib::Valibot)?,
         });
     }
+    if let Some(module) = &targets.tanstack_query {
+        files.push(File {
+            name: "query.ts",
+            contents: query::query_ts(module),
+        });
+    }
     Ok(files)
 }
 
@@ -233,6 +241,7 @@ pub struct Targets {
     allow_breaking: bool,
     zod: bool,
     valibot: bool,
+    tanstack_query: Option<String>,
 }
 
 impl Targets {
@@ -252,6 +261,7 @@ impl Targets {
             allow_breaking: __private::update_requested(var("ALLOW_BREAKING").as_deref()),
             zod: false,
             valibot: false,
+            tanstack_query: None,
         }
     }
 
@@ -267,6 +277,16 @@ impl Targets {
     #[must_use]
     pub fn valibot(mut self, valibot: bool) -> Self {
         self.valibot = valibot;
+        self
+    }
+
+    /// Also write `query.ts`: query and mutation options for every operation, whose `error` is
+    /// the operation's problem union. `module` is the package that `query.ts` imports
+    /// `queryOptions` and `mutationOptions` from: a TanStack Query 5 adapter such as
+    /// `@tanstack/react-query` or `@tanstack/vue-query`.
+    #[must_use]
+    pub fn tanstack_query(mut self, module: impl Into<String>) -> Self {
+        self.tanstack_query = Some(module.into());
         self
     }
 

@@ -146,6 +146,15 @@ needed on the Rust side. These files are written:
 - `zod.ts` (`.zod(true)`, zod 4.6+) and `valibot.ts` (`.valibot(true)`, valibot 1.6+): one schema
   per type and per problem type, plus `AnyProblem` as a discriminated union on `type`. Each is
   checked against `types.ts` with `satisfies`, so a schema that drifts from its type fails `tsc`.
+- `query.ts` (`.tanstack_query("@tanstack/react-query")`, or another TanStack Query 5 adapter
+  such as `@tanstack/vue-query`, `@tanstack/solid-query` or `@tanstack/svelte-query`):
+  `createQueries(client)` returns `queryOptions(operation, input)` and `mutationOptions(operation)`.
+  A declared problem rejects with a `ProblemError` whose `problem` is the route's union, so
+  TanStack Query reports it as `error`; `isProblemError(error)` narrows it. The query key is
+  `[operation, input]`, and `[operation]` alone matches every input.
+
+For other client styles (SWR, axios, one hook per route), give the [OpenAPI export](#openapi-export)
+to a generator such as orval; its errors are then typed per status code, not per problem `type`.
 
 ```ts no-check
 import { createClient } from "./api/client.js";
@@ -168,6 +177,22 @@ if (!result.ok) {
     }
   }
 }
+```
+
+```tsx no-check
+import { useQuery } from "@tanstack/react-query";
+import { createClient } from "./api/client.js";
+import { createQueries, isProblemError } from "./api/query.js";
+
+const queries = createQueries(createClient({ baseUrl: "https://api.example.com" }));
+
+const Profile = ({ id }: { id: number }) => {
+  const { data, error } = useQuery(queries.queryOptions("GET /users/{id}", { path: { id } }));
+  if (isProblemError(error) && error.problem.type === "https://api.example.com/problems/user-not-found") {
+    return <NotFound />;
+  }
+  // ...
+};
 ```
 
 ```ts no-check

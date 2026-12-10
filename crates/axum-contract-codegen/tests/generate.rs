@@ -13,7 +13,14 @@ const GENERATED: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/ts/generated
 /// CG1: the committed TypeScript is what the fixture contract generates.
 #[test]
 fn cg1_generated_files_are_fresh() {
-    check_or_write(&fixture(), &Targets::new(GENERATED).zod(true).valibot(true)).unwrap();
+    check_or_write(
+        &fixture(),
+        &Targets::new(GENERATED)
+            .zod(true)
+            .valibot(true)
+            .tanstack_query("@tanstack/react-query"),
+    )
+    .unwrap();
 }
 
 /// CG4: an app whose routes declare no problem still gets files that type-check; tsc reads
