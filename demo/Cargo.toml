@@ -1,0 +1,40 @@
+# The demo page's Wasm module: the README quick start, compiled for the browser. Not published.
+# It is its own workspace so the library's workspace build and tests never see it.
+[package]
+name = "axum-contract-demo"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.88"
+publish = false
+license = "MIT OR Apache-2.0"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+axum = { version = "0.8.9", default-features = false, features = ["json"] }
+axum-contract = { path = "../crates/axum-contract", features = ["garde"] }
+garde = { version = "0.23.0", features = ["derive", "email"] }
+http-body-util = "0.1.5"
+js-sys = "0.3.107"
+schemars = "1.2.3"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+thiserror = "2.0.21"
+tower = { version = "0.5.3", default-features = false, features = ["util"] }
+wasm-bindgen = "0.2.130"
+wasm-bindgen-futures = "0.4.80"
+
+[workspace]
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
