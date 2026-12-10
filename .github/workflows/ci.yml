@@ -145,8 +145,11 @@ jobs:
             . -> target
             examples/worker -> target
       - run: cargo build -p axum-contract --target wasm32-unknown-unknown --features garde,validator,tracing,utoipa,testing --locked
+      # The example's lockfile pins axum-contract by version; a release PR bumps it. Follow the
+      # path crates only, so every other dependency stays locked.
       - working-directory: examples/worker
         run: |
+          cargo update -p axum-contract -p axum-contract-derive
           cargo fmt --check
           cargo clippy --all-targets --locked
           cargo clippy --target wasm32-unknown-unknown --locked
