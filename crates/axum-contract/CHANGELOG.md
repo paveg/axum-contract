@@ -5,6 +5,16 @@ All notable changes to this crate are listed here. The format follows
 [Semantic Versioning](https://semver.org/) (before 1.0, breaking changes bump the minor version).
 Entries after 0.1.0 are written by release-plz.
 
+## [0.2.0](https://github.com/paveg/axum-contract/compare/axum-contract-v0.1.1...axum-contract-v0.2.0) - 2026-12-10
+
+### Added
+
+- run ContractRouter on Cloudflare Workers (example and wasm32 CI) ([#13](https://github.com/paveg/axum-contract/pull/13))
+- *(codegen)* refuse contracts that break clients of the previous one ([#12](https://github.com/paveg/axum-contract/pull/12))
+- contract tests from the contract's schemas (feature `testing`) ([#11](https://github.com/paveg/axum-contract/pull/11))
+- *(codegen)* zod and valibot schemas that match the server's verdicts ([#10](https://github.com/paveg/axum-contract/pull/10))
+- axum-contract-codegen: TypeScript types, problem unions and a typed client ([#8](https://github.com/paveg/axum-contract/pull/8))
+
 ## [0.1.1](https://github.com/paveg/axum-contract/compare/axum-contract-v0.1.0...axum-contract-v0.1.1) - 2026-12-09
 
 ### Other
