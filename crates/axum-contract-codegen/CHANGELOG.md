@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1](https://github.com/paveg/axum-contract/compare/axum-contract-codegen-v0.2.0...axum-contract-codegen-v0.2.1) - 2026-12-10
+
+### Added
+
+- *(codegen)* TanStack Query options with typed problem errors ([#16](https://github.com/paveg/axum-contract/pull/16))
+
+### Fixed
+
+- *(codegen)* query.ts fixes, JS-safe patterns, server parity and breaking-change gaps ([#18](https://github.com/paveg/axum-contract/pull/18))
+
 ## [0.2.0](https://github.com/paveg/axum-contract/compare/axum-contract-codegen-v0.1.1...axum-contract-codegen-v0.2.0) - 2026-12-10
 
 ### Added
