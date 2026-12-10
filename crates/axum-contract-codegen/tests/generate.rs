@@ -23,6 +23,17 @@ fn cg1_generated_files_are_fresh() {
     .unwrap();
 }
 
+/// CG8: query.ts for a second adapter, @tanstack/vue-query, which tsc checks against the fixture's
+/// types in tests/ts/generated/vue.
+#[test]
+fn cg8_query_ts_for_vue_query_is_fresh() {
+    check_or_write(
+        &fixture(),
+        &Targets::new(format!("{GENERATED}/vue")).tanstack_query("@tanstack/vue-query"),
+    )
+    .unwrap();
+}
+
 /// CG4: an app whose routes declare no problem still gets files that type-check; tsc reads
 /// them from tests/ts/generated/bare.
 #[test]

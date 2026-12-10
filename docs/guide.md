@@ -146,12 +146,15 @@ needed on the Rust side. These files are written:
 - `zod.ts` (`.zod(true)`, zod 4.6+) and `valibot.ts` (`.valibot(true)`, valibot 1.6+): one schema
   per type and per problem type, plus `AnyProblem` as a discriminated union on `type`. Each is
   checked against `types.ts` with `satisfies`, so a schema that drifts from its type fails `tsc`.
-- `query.ts` (`.tanstack_query("@tanstack/react-query")`, or another TanStack Query 5 adapter
-  such as `@tanstack/vue-query`, `@tanstack/solid-query` or `@tanstack/svelte-query`):
-  `createQueries(client)` returns `queryOptions(operation, input)` and `mutationOptions(operation)`.
-  A declared problem rejects with a `ProblemError` whose `problem` is the route's union, so
-  TanStack Query reports it as `error`; `isProblemError(error)` narrows it. The query key is
-  `[operation, input]`, and `[operation]` alone matches every input.
+- `query.ts` (`.tanstack_query("@tanstack/react-query")`, or another adapter on TanStack Query 5
+  that exports `queryOptions` and `mutationOptions`: `@tanstack/vue-query` or `@tanstack/solid-query`
+  5.108+, `@tanstack/svelte-query` 6+): `createQueries(client)` returns
+  `queryOptions(operation, input)` and `mutationOptions(operation)`. A declared problem rejects
+  with a `ProblemError` whose `problem` is the route's union, so TanStack Query reports it as
+  `error`; `isProblemError(error)` narrows it. A route without a success body resolves to `null`
+  (TanStack Query refuses `undefined`). The query key is `[operation, input]`, and `[operation]`
+  alone matches every input; a route with a binary body is a mutation only, since an
+  `ArrayBuffer` cannot be told apart in a key.
 
 For other client styles (SWR, axios, one hook per route), give the [OpenAPI export](#openapi-export)
 to a generator such as orval; its errors are then typed per status code, not per problem `type`.

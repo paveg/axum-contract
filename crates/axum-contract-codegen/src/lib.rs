@@ -282,8 +282,8 @@ impl Targets {
 
     /// Also write `query.ts`: query and mutation options for every operation, whose `error` is
     /// the operation's problem union. `module` is the package that `query.ts` imports
-    /// `queryOptions` and `mutationOptions` from: a TanStack Query 5 adapter such as
-    /// `@tanstack/react-query` or `@tanstack/vue-query`.
+    /// `queryOptions` and `mutationOptions` from: a TanStack Query 5 adapter that exports both,
+    /// such as `@tanstack/react-query`, `@tanstack/vue-query` or `@tanstack/svelte-query` 6.
     #[must_use]
     pub fn tanstack_query(mut self, module: impl Into<String>) -> Self {
         self.tanstack_query = Some(module.into());

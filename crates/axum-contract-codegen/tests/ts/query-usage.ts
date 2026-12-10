@@ -58,6 +58,14 @@ export const misuse = () => {
   return undefined;
 };
 
+export const bodiless = async (client: QueryClient) => {
+  const pinged: null = await client.fetchQuery(queries.queryOptions("HEAD /ping", {}));
+  // @ts-expect-error: a binary body cannot be told apart in a query key; use mutationOptions
+  queries.queryOptions("PUT /blobs", { body: new ArrayBuffer(1) });
+  useMutation(queries.mutationOptions("PUT /blobs")).mutate({ body: new ArrayBuffer(1) });
+  return pinged;
+};
+
 export const withClient = async (client: QueryClient, id: number) => {
   const options = queries.queryOptions("GET /users/{id}", { path: { id } });
   const user: User = await client.fetchQuery(options);
