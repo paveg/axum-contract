@@ -31,6 +31,8 @@ Content-Type: application/problem+json
 
 Every failure a route can give, from a malformed body to your own business errors, comes back as
 Problem Details like this, and every `type` it can answer with is listed in `contract.json`.
+[Try it in your browser](https://paveg.github.io/axum-contract/): the quick start below, compiled to
+WebAssembly.
 
 ## Features
 

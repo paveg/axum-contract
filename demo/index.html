@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>axum-contract demo</title>
+<meta name="description" content="axum and axum-contract running in your browser via WebAssembly: validation errors as RFC 9457 Problem Details.">
+<style>
+  :root { color-scheme: light dark; --fg: #1b1b1f; --muted: #5d5d66; --bg: #fafafa; --card: #fff; --line: #d9d9de; --accent: #b7410e; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fg: #ececf0; --muted: #a4a4ae; --bg: #151518; --card: #1e1e22; --line: #34343b; --accent: #f08a5d; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.55 system-ui, sans-serif; color: var(--fg); background: var(--bg); }
+  main { max-width: 44rem; margin: 0 auto; padding: 2rem 1rem 3rem; }
+  h1 { font-size: 1.6rem; margin: 0 0 .5rem; }
+  p { margin: .5rem 0; color: var(--muted); }
+  a { color: var(--accent); }
+  code { font: .9em ui-monospace, SFMono-Regular, Menlo, monospace; }
+  form, .out { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 1rem; margin-top: 1.25rem; }
+  label { display: block; font-weight: 600; margin: .25rem 0; }
+  input { width: 100%; font: inherit; padding: .55rem .7rem; margin-bottom: .75rem; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); }
+  button { font: inherit; font-weight: 600; padding: .6rem 1.1rem; border: 0; border-radius: 6px; background: var(--accent); color: #fff; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: wait; }
+  .req { margin: 0 0 .75rem; }
+  .status { font: 600 1rem ui-monospace, SFMono-Regular, Menlo, monospace; margin: 0 0 .5rem; }
+  pre { margin: 0; overflow-x: auto; font: .875rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+</style>
+</head>
+<body>
+<main>
+  <h1>axum-contract demo</h1>
+  <p>
+    The response below is produced by the real
+    <a href="https://github.com/paveg/axum-contract">axum-contract</a> and axum, compiled to
+    WebAssembly and running in your browser. There is no server: the form builds an HTTP request
+    and hands it to axum's <code>Router</code> directly.
+  </p>
+  <p>
+    The route is the README's quick start: <code>POST /users</code> with
+    <code>Valid&lt;Json&lt;CreateUser&gt;&gt;</code> (garde: name 1 to 50 characters, a valid email).
+    The email <code>taken@example.com</code> answers 409 <code>email-taken</code>.
+  </p>
+
+  <form id="form">
+    <p class="req"><code>POST /users</code> · <code>content-type: application/json</code></p>
+    <label for="email">email</label>
+    <input id="email" name="email" value="not-an-email" autocomplete="off">
+    <label for="name">name</label>
+    <input id="name" name="name" value="" autocomplete="off">
+    <button id="send" type="submit" disabled>Send</button>
+  </form>
+
+  <div class="out" aria-live="polite">
+    <p class="status" id="status">Loading WebAssembly…</p>
+    <pre id="body"></pre>
+  </div>
+</main>
+<script type="module">
+  import init, { handle } from "./pkg/axum_contract_demo.js";
+
+  const form = document.getElementById("form");
+  const send = document.getElementById("send");
+  const status = document.getElementById("status");
+  const out = document.getElementById("body");
+  const email = document.getElementById("email");
+  const name = document.getElementById("name");
+
+  const pretty = (text) => {
+    try { return JSON.stringify(JSON.parse(text), null, 2); } catch { return text; }
+  };
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    send.disabled = true;
+    const body = JSON.stringify({ name: name.value, email: email.value });
+    try {
+      const res = await handle("POST", "/users", body);
+      status.textContent = `HTTP ${res.status} ${res.contentType}`;
+      out.textContent = pretty(res.body);
+    } catch (error) {
+      status.textContent = "Error";
+      out.textContent = String(error);
+    } finally {
+      send.disabled = false;
+    }
+  });
+
+  try {
+    await init();
+    status.textContent = "Ready. Press Send.";
+    send.disabled = false;
+  } catch (error) {
+    status.textContent = "Could not load the WebAssembly module";
+    out.textContent = String(error);
+  }
+</script>
+</body>
+</html>
