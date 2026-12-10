@@ -50,6 +50,9 @@ Problem Details like this, and every `type` it can answer with is listed in `con
 - ✅ **Zod and Valibot from your Rust rules.** Opt in to zod 4 and/or valibot 1 schemas that accept
   exactly what the handler accepts, checked against the types with `satisfies` and held to the
   server's verdicts by a differential test.
+- 🚧 **Breaking changes caught.** Regenerating refuses a contract that breaks clients of the old
+  one (a new required field, a tighter rule, a problem type added to a route) unless you allow it;
+  point it at main's `contract.json` to check every pull request.
 - 🧪 **Contract tests.** The `testing` feature sends boundary values from every schema through
   the app and fails when it accepts what the schema refuses, refuses what the schema allows, or
   answers with a problem type the route does not declare.
@@ -142,6 +145,7 @@ agents, [llms.txt](https://github.com/paveg/axum-contract/blob/main/llms.txt) su
 - [`ContractRouter` and `contract.json`](https://github.com/paveg/axum-contract/blob/main/docs/guide.md#contractrouter-and-contractjson): what a tracked route must name
 - [OpenAPI export](https://github.com/paveg/axum-contract/blob/main/docs/guide.md#openapi-export): plain JSON and utoipa
 - [TypeScript](https://github.com/paveg/axum-contract/blob/main/docs/guide.md#typescript): generated types, problem unions and the typed client
+- [Breaking changes](https://github.com/paveg/axum-contract/blob/main/docs/guide.md#breaking-changes): what counts, and the CI step
 - [Contract tests](https://github.com/paveg/axum-contract/blob/main/docs/guide.md#contract-tests): boundary values from the schemas, sent through the app
 
 ## Compared with
@@ -160,10 +164,10 @@ agents, [llms.txt](https://github.com/paveg/axum-contract/blob/main/llms.txt) su
 
 Phase 1 (validation, Problem Details, `ContractRouter`, OpenAPI) shipped in 0.1. Phase 2 so far:
 TypeScript types, per-route problem unions, the typed client, and zod / valibot schemas
-(`axum-contract-codegen`), and contract tests (feature `testing`). Next:
+(`axum-contract-codegen`), contract tests (feature `testing`), and the breaking-change check.
+Next:
 
-1. **Breaking-change check.** Fail CI when the OpenAPI document or the problem catalog changes incompatibly, including "a new problem type was added to an endpoint", which breaks exhaustive client `switch`es.
-2. **Cloudflare Workers adapter** (workers-rs, no `Send`).
+1. **Cloudflare Workers adapter** (workers-rs, no `Send`).
 
 ## MSRV and versioning
 
