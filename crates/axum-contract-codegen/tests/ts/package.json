@@ -4,10 +4,13 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "node --test client.test.ts differential.test.ts"
+    "test": "node --test client.test.ts differential.test.ts query.test.ts"
   },
   "devDependencies": {
+    "@tanstack/react-query": "5.108.7",
     "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "react": "19.3.1",
     "typescript": "7.0.2",
     "valibot": "1.6.0",
     "zod": "4.6.7"

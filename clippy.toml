@@ -1,1 +1,1 @@
-doc-valid-idents = ["OpenAPI", "TypeScript", ".."]
+doc-valid-idents = ["OpenAPI", "TypeScript", "TanStack", ".."]

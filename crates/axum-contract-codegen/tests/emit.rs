@@ -652,3 +652,35 @@ fn em10_untyped_keywords() {
         "{\n}"
     );
 }
+
+/// EM12: query.ts only when asked, importing from the named adapter.
+#[test]
+fn em12_query_ts_imports_the_named_adapter() {
+    let c = contract(json!({ "operations": [], "problems": [], "schemas": {} }));
+    let names = |targets: &Targets| -> Vec<&'static str> {
+        axum_contract_codegen::generate(&c, targets)
+            .unwrap()
+            .iter()
+            .map(|f| f.name)
+            .collect()
+    };
+    assert!(!names(&Targets::new("")).contains(&"query.ts"));
+    let files = axum_contract_codegen::generate(
+        &c,
+        &Targets::new("").tanstack_query("@tanstack/vue-query"),
+    )
+    .unwrap();
+    let query = files.iter().find(|f| f.name == "query.ts").unwrap();
+    assert!(
+        query
+            .contents
+            .contains(r#"queryOptions as tanstackQueryOptions } from "@tanstack/vue-query";"#),
+        "{}",
+        query.contents
+    );
+    let odd = axum_contract_codegen::generate(&c, &Targets::new("").tanstack_query("a\"b"))
+        .unwrap()
+        .pop()
+        .unwrap();
+    assert!(odd.contents.contains(r#"from "a\"b";"#), "{}", odd.contents);
+}

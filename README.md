@@ -50,6 +50,8 @@ Problem Details like this, and every `type` it can answer with is listed in `con
 - ✅ **Zod and Valibot from your Rust rules.** Opt in to zod 4 and/or valibot 1 schemas that accept
   exactly what the handler accepts, checked against the types with `satisfies` and held to the
   server's verdicts by a differential test.
+- 🔁 **TanStack Query.** Opt in to `query.ts`: `queryOptions` and `mutationOptions` for every
+  route, with the route's problem union as the typed `error`.
 - 🚧 **Breaking changes caught.** Regenerating refuses a contract that breaks clients of the old
   one (a new required field, a tighter rule, a problem type added to a route) unless you allow it;
   point it at main's `contract.json` to check every pull request.
