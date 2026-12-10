@@ -16,6 +16,7 @@ use serde::{Deserialize, Serialize};
 use tower::ServiceExt;
 use wasm_bindgen::prelude::*;
 
+// demo:start (build.sh copies the lines up to demo:end to the page)
 #[derive(Deserialize, JsonSchema, garde::Validate)]
 struct CreateUser {
     #[garde(length(min = 1, max = 50))]
@@ -48,6 +49,7 @@ async fn create_user(
         name: input.name,
     }))
 }
+// demo:end
 
 fn app() -> Router {
     axum_contract::set_problem_base("https://paveg.github.io/axum-contract/problems/")

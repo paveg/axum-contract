@@ -10,8 +10,10 @@ comes from axum and axum-contract themselves.
 
 - `src/lib.rs`: the route (`POST /users`, `Valid<Json<CreateUser>>`) and the exported
   `handle(method, path, body)`, which resolves to `{ status, contentType, body }`.
-- `index.html`: the form and response viewer.
-- `build.sh`: builds the Wasm module and assembles the site in `_site/`.
+- `index.html`: the page: example requests, the request and response side by side, and the
+  route's source with the lines behind the last response highlighted.
+- `build.sh`: builds the Wasm module and assembles the site in `_site/`, copying the route's
+  source (between `// demo:start` and `// demo:end` in `src/lib.rs`) to `handler.rs` for the page.
 
 The crate is its own workspace, so the library's workspace build and tests never see it. Problem
 types resolve against `https://paveg.github.io/axum-contract/problems/`, under the demo's own site; they

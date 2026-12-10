@@ -3,71 +3,236 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>axum-contract demo</title>
-<meta name="description" content="axum and axum-contract running in your browser via WebAssembly: validation errors as RFC 9457 Problem Details.">
+<title>axum-contract: live demo in WebAssembly</title>
+<meta name="description" content="axum and axum-contract compiled to WebAssembly, answering requests in your browser with RFC 9457 Problem Details.">
+<meta name="color-scheme" content="light dark">
 <style>
-  :root { color-scheme: light dark; --fg: #1b1b1f; --muted: #5d5d66; --bg: #fafafa; --card: #fff; --line: #d9d9de; --accent: #b7410e; }
+  :root {
+    --paper: #eef1f5;
+    --ink: #172033;
+    --muted: #556075;
+    --rule: #cfd6e0;
+    --term: #182235;
+    --term-ink: #dbe3ee;
+    --term-dim: #8291a8;
+    --cobalt: #2f5bd3;
+    --ok: #3fae74;
+    --problem: #e2a33c;
+    --key: #8fb4ff;
+    --str: #a9dcb8;
+    --num: #f2c38a;
+    --mark: rgba(226, 163, 60, .16);
+    --mark-ok: rgba(63, 174, 116, .16);
+    --mono: ui-monospace, "SF Mono", "Cascadia Code", "JetBrains Mono", Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
   @media (prefers-color-scheme: dark) {
-    :root { --fg: #ececf0; --muted: #a4a4ae; --bg: #151518; --card: #1e1e22; --line: #34343b; --accent: #f08a5d; }
+    :root { --paper: #10151f; --ink: #e4e9f1; --muted: #9aa6b8; --rule: #273246; --term: #0b111c; --cobalt: #7ea0ff; }
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 16px/1.55 system-ui, sans-serif; color: var(--fg); background: var(--bg); }
-  main { max-width: 44rem; margin: 0 auto; padding: 2rem 1rem 3rem; }
-  h1 { font-size: 1.6rem; margin: 0 0 .5rem; }
-  p { margin: .5rem 0; color: var(--muted); }
-  a { color: var(--accent); }
-  code { font: .9em ui-monospace, SFMono-Regular, Menlo, monospace; }
-  form, .out { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 1rem; margin-top: 1.25rem; }
-  label { display: block; font-weight: 600; margin: .25rem 0; }
-  input { width: 100%; font: inherit; padding: .55rem .7rem; margin-bottom: .75rem; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); }
-  button { font: inherit; font-weight: 600; padding: .6rem 1.1rem; border: 0; border-radius: 6px; background: var(--accent); color: #fff; cursor: pointer; }
-  button:disabled { opacity: .5; cursor: wait; }
-  .req { margin: 0 0 .75rem; }
-  .status { font: 600 1rem ui-monospace, SFMono-Regular, Menlo, monospace; margin: 0 0 .5rem; }
-  pre { margin: 0; overflow-x: auto; font: .875rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.55 var(--sans); }
+  a { color: var(--cobalt); text-underline-offset: .18em; }
+  code { font-family: var(--mono); font-size: .88em; }
+  :focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
+
+  .wrap { max-width: 72rem; margin: 0 auto; padding: 0 1.25rem; }
+  header { padding: 2.5rem 0 1.5rem; display: grid; gap: .75rem; }
+  .brand { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem 1.25rem; }
+  h1 { margin: 0; font: 700 clamp(2rem, 5vw, 3.1rem)/1.05 var(--mono); letter-spacing: -.03em; }
+  .links { display: flex; gap: 1rem; font-size: .95rem; }
+  .lede { margin: 0; max-width: 40em; color: var(--muted); font-size: 1.05rem; }
+
+  .try { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .5rem 0 1rem; }
+  .try span { color: var(--muted); font-size: .95rem; margin-right: .25rem; }
+  .chip { font: 500 .9rem var(--sans); color: var(--ink); background: transparent; border: 1px solid var(--rule); border-radius: 999px; padding: .4rem .85rem; cursor: pointer; }
+  .chip b { font: 600 .85rem var(--mono); margin-left: .35rem; }
+  .chip[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+
+  .exchange { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
+  .pane { background: var(--term); color: var(--term-ink); font: .9rem/1.6 var(--mono); padding: 1.1rem 1.25rem 1.25rem; min-width: 0; }
+  .pane h2 { margin: 0 0 .75rem; font: 500 .85rem var(--sans); color: var(--term-dim); }
+  .line { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .dim { color: var(--term-dim); }
+  .body { margin: .9rem 0 0; }
+  .field { display: flex; align-items: center; gap: .5rem; padding-left: 2ch; }
+  .field input {
+    flex: 1; min-width: 0; font: inherit; color: var(--str); background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.14); border-radius: 5px; padding: .3rem .5rem;
+  }
+  .field input:focus { border-color: var(--key); outline: none; }
+  .send { margin-top: 1.1rem; font: 600 .95rem var(--sans); color: #fff; background: #2f5bd3; border: 0; border-radius: 7px; padding: .6rem 1.1rem; cursor: pointer; }
+  .send:disabled { opacity: .55; cursor: progress; }
+
+  .status { font-weight: 700; }
+  .status.ok { color: var(--ok); }
+  .status.problem { color: var(--problem); }
+  #res-body { margin: .9rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .k { color: var(--key); } .s { color: var(--str); } .n { color: var(--num); } .p { color: var(--term-dim); }
+  .timing { margin: 1rem 0 0; font: .82rem var(--sans); color: var(--term-dim); }
+  #response.fresh { animation: flash .5s ease-out; }
+  @keyframes flash { from { background: #22304a; } to { background: var(--term); } }
+
+  section.source { margin: 2.25rem 0 0; display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); gap: 1.5rem 2.5rem; align-items: start; }
+  .source h2 { margin: 0 0 .5rem; font: 700 1.25rem/1.3 var(--sans); }
+  .source p { margin: 0 0 .75rem; color: var(--muted); font-size: .98rem; }
+  #code { margin: 0; background: var(--term); color: var(--term-ink); border-radius: 10px; padding: 1rem 0; font: .85rem/1.6 var(--mono); overflow-x: auto; }
+  #code div { padding: 0 1.25rem; white-space: pre; border-left: 3px solid transparent; }
+  #code div.hit { background: var(--mark); border-left-color: var(--problem); }
+  #code div.hit.ok { background: var(--mark-ok); border-left-color: var(--ok); }
+  #code .c { color: var(--term-dim); }
+
+  footer { margin: 3rem 0 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: .92rem; }
+  footer p { margin: .25rem 0; max-width: 46em; }
+
+  @media (max-width: 50rem) {
+    .exchange, section.source { grid-template-columns: 1fr; }
+  }
+  /* Code shows `->` and `==` as typed: no programming ligatures. After every `font` shorthand, which resets them. */
+  h1, code, .pane, .pane input, #code { font-variant-ligatures: none; font-feature-settings: "calt" 0, "liga" 0; }
+  @media (prefers-reduced-motion: reduce) { #response.fresh { animation: none; } }
 </style>
 </head>
 <body>
-<main>
-  <h1>axum-contract demo</h1>
-  <p>
-    The response below is produced by the real
-    <a href="https://github.com/paveg/axum-contract">axum-contract</a> and axum, compiled to
-    WebAssembly and running in your browser. There is no server: the form builds an HTTP request
-    and hands it to axum's <code>Router</code> directly.
-  </p>
-  <p>
-    The route is the README's quick start: <code>POST /users</code> with
-    <code>Valid&lt;Json&lt;CreateUser&gt;&gt;</code> (garde: name 1 to 50 characters, a valid email).
-    The email <code>taken@example.com</code> answers 409 <code>email-taken</code>.
-  </p>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1>axum-contract</h1>
+      <nav class="links" aria-label="Project">
+        <a href="https://github.com/paveg/axum-contract">GitHub</a>
+        <a href="https://crates.io/crates/axum-contract">crates.io</a>
+        <a href="https://docs.rs/axum-contract">docs.rs</a>
+      </nav>
+    </div>
+    <p class="lede">
+      This page runs the real axum and axum-contract, compiled to WebAssembly. Send a request and
+      the router in this tab validates it and answers, failures included, as RFC 9457 Problem
+      Details. Nothing leaves your browser.
+    </p>
+  </header>
 
-  <form id="form">
-    <p class="req"><code>POST /users</code> · <code>content-type: application/json</code></p>
-    <label for="email">email</label>
-    <input id="email" name="email" value="not-an-email" autocomplete="off">
-    <label for="name">name</label>
-    <input id="name" name="name" value="" autocomplete="off">
-    <button id="send" type="submit" disabled>Send</button>
-  </form>
+  <main>
+    <div class="try" role="group" aria-label="Example requests">
+      <span>Try</span>
+      <button class="chip" type="button" data-email="not-an-email" data-name="">Invalid fields<b>422</b></button>
+      <button class="chip" type="button" data-email="taken@example.com" data-name="Ada">Email already taken<b>409</b></button>
+      <button class="chip" type="button" data-email="ada@example.com" data-name="Ada">Valid user<b>200</b></button>
+    </div>
 
-  <div class="out" aria-live="polite">
-    <p class="status" id="status">Loading WebAssembly…</p>
-    <pre id="body"></pre>
-  </div>
-</main>
+    <div class="exchange">
+      <form class="pane" id="request" aria-labelledby="req-title">
+        <h2 id="req-title">Request</h2>
+        <div class="line">POST /users HTTP/1.1</div>
+        <div class="line"><span class="dim">content-type:</span> application/json</div>
+        <div class="body">
+          <div class="line p">{</div>
+          <label class="field"><span><span class="k">"email"</span><span class="p">:</span></span>
+            <input id="email" value="not-an-email" autocomplete="off" spellcheck="false" aria-label="email"></label>
+          <label class="field"><span><span class="k">"name"</span><span class="p">:</span>&nbsp;</span>
+            <input id="name" value="" autocomplete="off" spellcheck="false" aria-label="name"></label>
+          <div class="line p">}</div>
+        </div>
+        <button class="send" id="send" type="submit" disabled>Send request</button>
+      </form>
+
+      <div class="pane" id="response" aria-live="polite" aria-labelledby="res-title">
+        <h2 id="res-title">Response</h2>
+        <div class="line" id="res-status"><span class="dim">Loading the WebAssembly module…</span></div>
+        <div class="line" id="res-type"></div>
+        <div id="res-body"></div>
+        <p class="timing" id="timing"></p>
+      </div>
+    </div>
+
+    <section class="source" aria-labelledby="src-title">
+      <div>
+        <h2 id="src-title">The route that answered</h2>
+        <p>
+          The README's quick start, unchanged. The highlighted lines are the ones behind the last
+          response.
+        </p>
+        <p>
+          <code>Valid&lt;Json&lt;T&gt;&gt;</code> runs the garde rules and points each error at
+          the key you sent. <code>#[derive(Problem)]</code> turns the error enum into a problem
+          type.
+        </p>
+      </div>
+      <pre id="code" aria-label="Rust source of the route"></pre>
+    </section>
+  </main>
+
+  <footer>
+    <p>
+      axum's <code>Router</code> is a tower <code>Service</code>, so the page hands it an
+      <code>http::Request</code> directly, with no socket. The crate is built for
+      <code>wasm32-unknown-unknown</code> with wasm-pack;
+      <a href="https://github.com/paveg/axum-contract/tree/main/demo">see the demo's source</a>.
+    </p>
+  </footer>
+</div>
+
 <script type="module">
   import init, { handle } from "./pkg/axum_contract_demo.js";
 
-  const form = document.getElementById("form");
-  const send = document.getElementById("send");
-  const status = document.getElementById("status");
-  const out = document.getElementById("body");
-  const email = document.getElementById("email");
-  const name = document.getElementById("name");
+  const $ = (id) => document.getElementById(id);
+  const form = $("request");
+  const send = $("send");
+  const email = $("email");
+  const name = $("name");
+  const chips = [...document.querySelectorAll(".chip")];
+  const codeLines = [];
 
-  const pretty = (text) => {
-    try { return JSON.stringify(JSON.parse(text), null, 2); } catch { return text; }
+  const reasons = { 200: "OK", 400: "Bad Request", 409: "Conflict", 415: "Unsupported Media Type", 422: "Unprocessable Content" };
+
+  const escape = (text) => text.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+
+  // Colors pretty-printed JSON: keys, strings, numbers and literals.
+  const highlight = (json) =>
+    escape(json).replace(
+      /("(?:\\.|[^"\\])*")(\s*:)?|\b(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|true|false|null)\b|([{}\[\],])/g,
+      (m, str, colon, lit, punct) =>
+        str ? (colon ? `<span class="k">${str}</span><span class="p">${colon}</span>` : `<span class="s">${str}</span>`)
+        : lit ? `<span class="n">${lit}</span>`
+        : `<span class="p">${punct}</span>`,
+    );
+
+  // Which source lines produced a response, found by their text so the page follows lib.rs.
+  const linesFor = (status, body) => {
+    if (status === 200) return ["Ok(Json(User {"];
+    if (status === 409) return ["#[problem(type = \"email-taken\"", "return Err(CreateUserError::EmailTaken"];
+    if (status === 422) {
+      const pointers = (body.errors ?? []).map((e) => e.pointer);
+      const rules = { "#/name": "#[garde(length(", "#/email": "#[garde(email)]" };
+      return ["Valid(Json(input))", ...pointers.map((p) => rules[p]).filter(Boolean)];
+    }
+    return [];
+  };
+
+  const markSource = (needles, ok) => {
+    for (const el of codeLines) {
+      const hit = needles.some((n) => el.textContent.includes(n));
+      el.classList.toggle("hit", hit);
+      el.classList.toggle("ok", hit && ok);
+    }
+  };
+
+  const showResponse = (res, ms) => {
+    const ok = res.status < 400;
+    let parsed = null;
+    try { parsed = JSON.parse(res.body); } catch {}
+    $("res-status").innerHTML = `HTTP/1.1 <span class="status ${ok ? "ok" : "problem"}">${res.status} ${reasons[res.status] ?? ""}</span>`;
+    $("res-type").innerHTML = `<span class="dim">content-type:</span> ${escape(res.contentType)}`;
+    $("res-body").innerHTML = parsed ? highlight(JSON.stringify(parsed, null, 2)) : escape(res.body);
+    $("timing").textContent = `Answered by axum in this tab in ${ms < 1 ? ms.toFixed(2) : ms.toFixed(1)} ms.`;
+    const pane = $("response");
+    pane.classList.remove("fresh"); void pane.offsetWidth; pane.classList.add("fresh");
+    markSource(parsed ? linesFor(res.status, parsed) : [], ok);
+  };
+
+  const syncChips = () => {
+    for (const chip of chips) {
+      chip.setAttribute("aria-pressed", String(chip.dataset.email === email.value && chip.dataset.name === name.value));
+    }
   };
 
   form.addEventListener("submit", async (event) => {
@@ -75,24 +240,49 @@
     send.disabled = true;
     const body = JSON.stringify({ name: name.value, email: email.value });
     try {
+      const start = performance.now();
       const res = await handle("POST", "/users", body);
-      status.textContent = `HTTP ${res.status} ${res.contentType}`;
-      out.textContent = pretty(res.body);
+      showResponse(res, performance.now() - start);
     } catch (error) {
-      status.textContent = "Error";
-      out.textContent = String(error);
+      $("res-status").textContent = "The request could not be sent.";
+      $("res-body").textContent = String(error);
     } finally {
       send.disabled = false;
     }
   });
 
+  for (const chip of chips) {
+    chip.addEventListener("click", () => {
+      email.value = chip.dataset.email;
+      name.value = chip.dataset.name;
+      syncChips();
+      if (!send.disabled) form.requestSubmit();
+    });
+  }
+  email.addEventListener("input", syncChips);
+  name.addEventListener("input", syncChips);
+  syncChips();
+
+  fetch("./handler.rs")
+    .then((r) => (r.ok ? r.text() : Promise.reject(r.status)))
+    .then((src) => {
+      const pre = $("code");
+      for (const text of src.replace(/\n$/, "").split("\n")) {
+        const div = document.createElement("div");
+        div.innerHTML = escape(text).replace(/(\/\/.*)$/, '<span class="c">$1</span>') || " ";
+        pre.append(div);
+        codeLines.push(div);
+      }
+    })
+    .catch(() => { $("code").textContent = "See demo/src/lib.rs in the repository."; });
+
   try {
     await init();
-    status.textContent = "Ready. Press Send.";
+    $("res-status").innerHTML = '<span class="dim">Ready. Press Send request, or pick an example.</span>';
     send.disabled = false;
   } catch (error) {
-    status.textContent = "Could not load the WebAssembly module";
-    out.textContent = String(error);
+    $("res-status").textContent = "The WebAssembly module did not load.";
+    $("res-body").textContent = String(error);
   }
 </script>
 </body>

@@ -18,6 +18,7 @@ Key facts:
 - Breaking changes: `check_or_write` refuses a contract that breaks clients of the base `contract.json` (the file it replaces under `UPDATE_CONTRACT=1`, or `CONTRACT_BASE` / `Targets::base(path)`, such as main's copy in CI) unless `ALLOW_BREAKING=1` / `.allow_breaking(true)`: removed operations, new required inputs, tighter rules, dropped enum values or choices on input; members no longer always sent, new types, enum values or choices on output; problem types added to an operation or a changed problem status. `breaking_changes(&old, &new)` lists them.
 - Cloudflare Workers: builds for `wasm32-unknown-unknown`; `ContractRouter` runs on workers-rs (`worker` 0.9, features `axum` + `http`) as is. Wrap non-`Send` stores (`KvStore`, `D1Database`) in `worker::send::SendWrapper` and put `#[worker::send]` on handlers; build the router once per isolate (`OnceLock`) and call `router.clone().with_state(..).call(req)` in `#[event(fetch)]`. Keep handlers generic over the store so contract tests run natively against an in-memory one.
 - Plain REST routes, not RPC.
+- Live demo: https://paveg.github.io/axum-contract/ runs the README quick start compiled to WebAssembly (source in `demo/`, its own workspace, built with wasm-pack; the page calls the `Router` with `tower::ServiceExt::oneshot`, no server).
 
 ## Docs
 

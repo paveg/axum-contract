@@ -10,6 +10,7 @@ with every error `type` listed in a contract your OpenAPI document and TypeScrip
 [![CI](https://github.com/paveg/axum-contract/actions/workflows/ci.yml/badge.svg)](https://github.com/paveg/axum-contract/actions/workflows/ci.yml)
 [![MSRV](https://img.shields.io/badge/MSRV-1.88-orange.svg)](#msrv-and-versioning)
 [![License](https://img.shields.io/crates/l/axum-contract.svg)](#license)
+[![Live demo](https://img.shields.io/badge/demo-run_it_in_your_browser-2f5bd3)](https://paveg.github.io/axum-contract/)
 
 </div>
 
@@ -31,8 +32,15 @@ Content-Type: application/problem+json
 
 Every failure a route can give, from a malformed body to your own business errors, comes back as
 Problem Details like this, and every `type` it can answer with is listed in `contract.json`.
-[Try it in your browser](https://paveg.github.io/axum-contract/): the quick start below, compiled to
-WebAssembly.
+
+## Try it in your browser
+
+The [live demo](https://paveg.github.io/axum-contract/) runs the [quick start](#quick-start)
+compiled to WebAssembly. The page hands each request to axum's `Router` inside the tab, so the 422,
+409 and 200 you see come from axum-contract itself, with no server behind them. Its source is in
+[`demo/`](https://github.com/paveg/axum-contract/tree/main/demo).
+
+[![The live demo answering an invalid request with a 422 problem](https://raw.githubusercontent.com/paveg/axum-contract/main/docs/assets/demo.png)](https://paveg.github.io/axum-contract/)
 
 ## Features
 
