@@ -196,6 +196,18 @@ impl Walk<'_> {
                     self.report(at, format!("{what}: {}", short(branch)));
                 }
             }
+            // Members beside the choices (a `#[serde(flatten)]` enum next to named fields) hold
+            // for every choice. Types were compared branch by branch above.
+            let (narrow_rest, wide_rest) = (beside_choices(narrow), beside_choices(wide));
+            if narrow_rest.is_some() || wide_rest.is_some() {
+                let empty = json!({});
+                self.fit(
+                    at,
+                    narrow_rest.as_ref().unwrap_or(&empty),
+                    wide_rest.as_ref().unwrap_or(&empty),
+                    dir,
+                );
+            }
             return;
         }
         self.fit(at, narrow, wide, dir);
@@ -269,6 +281,18 @@ impl Walk<'_> {
             && narrow.get("uniqueItems") != Some(&json!(true))
         {
             self.report(at, verb("items may now repeat"));
+        }
+        // A set keeps one of each repeated item, so its `minItems` counts distinct items: a list
+        // that met the minimum with repeats may now fall short.
+        if dir == Dir::Input
+            && wide.get("uniqueItems") == Some(&json!(true))
+            && narrow.get("uniqueItems") != Some(&json!(true))
+            && wide
+                .get("minItems")
+                .and_then(Value::as_f64)
+                .is_some_and(|n| n > 1.0)
+        {
+            self.report(at, verb("`minItems` now counts distinct items"));
         }
         if let (Some(n), Some(w)) = (narrow.get("items"), wide.get("items")) {
             self.pair(&format!("{at}[]"), n, w, dir);
@@ -407,6 +431,15 @@ impl Walk<'_> {
                 _ => {}
             }
         }
+        // A member the wide side names that the narrow side took as an additional one (a
+        // flattened map): its value must still fit.
+        if let Some(extra @ Value::Object(_)) = narrow.get("additionalProperties") {
+            for (key, w) in &wide_props {
+                if !narrow_props.contains_key(key) {
+                    self.pair(&join(at, key), extra, w, dir);
+                }
+            }
+        }
         match (narrow.get("additionalProperties"), wide_extra) {
             (Some(Value::Bool(false)), _) | (_, None | Some(Value::Bool(true))) => {}
             (None | Some(Value::Bool(true)), Some(Value::Bool(false))) => {
@@ -533,6 +566,16 @@ fn resolve<'a>(
         }
         None => (None, Some(schema)),
     }
+}
+
+/// What a schema with choices says besides them (`properties`, `required`, ...), without its
+/// `type`, or `None` when it says nothing else.
+fn beside_choices(schema: &Value) -> Option<Value> {
+    let mut rest = schema.as_object()?.clone();
+    for key in ["oneOf", "anyOf", "type"] {
+        rest.remove(key);
+    }
+    (!rest.is_empty()).then_some(Value::Object(rest))
 }
 
 /// The choices of an `anyOf` / `oneOf`, or the schema itself.

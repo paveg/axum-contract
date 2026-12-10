@@ -1,3381 +1,1012 @@
 [
   {
     "accept": true,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "ann@example.com",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"ann@example.com\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "",
-      "email": "ann@example.com",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"\",\"email\":\"ann@example.com\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": true,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "a",
-      "email": "ann@example.com",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"a\",\"email\":\"ann@example.com\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": true,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "email": "ann@example.com",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"email\":\"ann@example.com\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "email": "ann@example.com",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"email\":\"ann@example.com\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": true,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "ééééééééééééééééééééééééé",
-      "email": "ann@example.com",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"ééééééééééééééééééééééééé\",\"email\":\"ann@example.com\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": true,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "éééééééééééééééééééééééééé",
-      "email": "ann@example.com",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"éééééééééééééééééééééééééé\",\"email\":\"ann@example.com\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": true,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "éééééééééééééééééééééééééééééééééééééééééééééééééé",
-      "email": "ann@example.com",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"éééééééééééééééééééééééééééééééééééééééééééééééééé\",\"email\":\"ann@example.com\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "ééééééééééééééééééééééééééééééééééééééééééééééééééé",
-      "email": "ann@example.com",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"ééééééééééééééééééééééééééééééééééééééééééééééééééé\",\"email\":\"ann@example.com\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": true,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "😀😀😀😀😀😀😀😀😀😀😀😀😀",
-      "email": "ann@example.com",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"😀😀😀😀😀😀😀😀😀😀😀😀😀\",\"email\":\"ann@example.com\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": true,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
-      "email": "ann@example.com",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\",\"email\":\"ann@example.com\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": true,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
-      "email": "ann@example.com",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\",\"email\":\"ann@example.com\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
-      "email": "ann@example.com",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\",\"email\":\"ann@example.com\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": null,
-      "email": "ann@example.com",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":null,\"email\":\"ann@example.com\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": 1,
-      "email": "ann@example.com",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":1,\"email\":\"ann@example.com\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "no-at",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"no-at\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": true,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "a@b",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"a@b\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "a@",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"a@\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "@b.c",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"@b.c\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "a b@c.d",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"a b@c.d\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "a@b..c",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"a@b..c\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": true,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "a.@b.c",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"a.@b.c\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": true,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "a..b@c.d",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"a..b@c.d\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": true,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "ann@[127.0.0.1]",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"ann@[127.0.0.1]\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "ünï@example.com",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"ünï@example.com\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "a@münchen.de",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"a@münchen.de\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": true,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "a+tag@b.co",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"a+tag@b.co\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": true,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@b.c",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@b.c\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@b.c",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@b.c\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": true,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "a@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.c",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"a@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.c\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "a@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.c",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"a@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.c\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": true,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "a@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"a@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "a@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"a@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "\"a b\"@c.d",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"\\\"a b\\\"@c.d\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "a@b@c.d",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"a@b@c.d\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "a@[127.0.0.1",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"a@[127.0.0.1\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "a@[127.0.0.256]",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"a@[127.0.0.256]\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "a@[127.0.0.01]",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"a@[127.0.0.01]\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": true,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "a@[0.0.0.0]",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"a@[0.0.0.0]\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": true,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "a@[::1]",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"a@[::1]\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": true,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "a@[::]",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"a@[::]\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": true,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "a@[1:2:3:4:5:6:7:8]",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"a@[1:2:3:4:5:6:7:8]\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "a@[1:2:3:4:5:6:7:8:9]",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"a@[1:2:3:4:5:6:7:8:9]\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": true,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "a@[1:2:3:4:5:6:7::]",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"a@[1:2:3:4:5:6:7::]\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "a@[1:2:3:4:5:6:7:8::]",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"a@[1:2:3:4:5:6:7:8::]\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": true,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "a@[::ffff:1.2.3.4]",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"a@[::ffff:1.2.3.4]\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": true,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "a@[1:2:3:4:5:6:1.2.3.4]",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"a@[1:2:3:4:5:6:1.2.3.4]\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "a@[1.2.3.4::]",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"a@[1.2.3.4::]\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "a@[1:2:3:4:5:6:7:1.2.3.4]",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"a@[1:2:3:4:5:6:7:1.2.3.4]\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "a@[12345::]",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"a@[12345::]\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "a@[:1::]",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"a@[:1::]\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "a@[1::2:]",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"a@[1::2:]\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "a@[::1%eth0]",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"a@[::1%eth0]\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": true,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "a@127.0.0.1",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"a@127.0.0.1\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "a@b.c-",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"a@b.c-\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "a@-b.c",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"a@-b.c\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "a@b_c.d",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"a@b_c.d\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": true,
-    "schema": "CreateUser",
-    "value": {
-      "age": 0,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "ann@example.com",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":0,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"ann@example.com\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": true,
-    "schema": "CreateUser",
-    "value": {
-      "age": 150,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "ann@example.com",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":150,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"ann@example.com\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 151,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "ann@example.com",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":151,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"ann@example.com\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 255,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "ann@example.com",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":255,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"ann@example.com\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 256,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "ann@example.com",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":256,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"ann@example.com\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": -1,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "ann@example.com",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":-1,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"ann@example.com\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 1.5,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "ann@example.com",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":1.5,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"ann@example.com\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": true,
-    "schema": "CreateUser",
-    "value": {
-      "age": null,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "ann@example.com",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":null,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"ann@example.com\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": "30",
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "ann@example.com",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":\"30\",\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"ann@example.com\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": true,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "ann@example.com",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": []
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"ann@example.com\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "ann@example.com",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": ""
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"ann@example.com\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "ann@example.com",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "ABC"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"ann@example.com\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"ABC\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": true,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "ann@example.com",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "extra": 1,
-          "name": "abc"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"ann@example.com\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"extra\":1,\"name\":\"abc\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "ann@example.com",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {}
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"ann@example.com\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "ann@example.com",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": {}
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"ann@example.com\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":{}}",
+    "schema": "CreateUser"
   },
   {
     "accept": true,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "ann@example.com",
-      "labels": {
-        "a": 1
-      },
-      "role": "member",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"ann@example.com\",\"labels\":{\"a\":1},\"role\":\"member\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "ann@example.com",
-      "labels": {
-        "a": 1
-      },
-      "role": "Admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"ann@example.com\",\"labels\":{\"a\":1},\"role\":\"Admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "ann@example.com",
-      "labels": {
-        "a": 1
-      },
-      "role": "owner",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"ann@example.com\",\"labels\":{\"a\":1},\"role\":\"owner\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "ann@example.com",
-      "labels": {
-        "a": 1
-      },
-      "role": null,
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"ann@example.com\",\"labels\":{\"a\":1},\"role\":null,\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": true,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "ann@example.com",
-      "labels": {},
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"ann@example.com\",\"labels\":{},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "ann@example.com",
-      "labels": {
-        "a": -1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"ann@example.com\",\"labels\":{\"a\":-1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": true,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "ann@example.com",
-      "labels": {
-        "a": 4294967295
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"ann@example.com\",\"labels\":{\"a\":4294967295},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "ann@example.com",
-      "labels": {
-        "a": 4294967296
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"ann@example.com\",\"labels\":{\"a\":4294967296},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "ann@example.com",
-      "labels": {
-        "a": 1.5
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"ann@example.com\",\"labels\":{\"a\":1.5},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "ann@example.com",
-      "labels": {
-        "a": null
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"ann@example.com\",\"labels\":{\"a\":null},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": true,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "kind": "phone",
-        "number": "1"
-      },
-      "displayName": "Ann",
-      "email": "ann@example.com",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"kind\":\"phone\",\"number\":\"1\"},\"displayName\":\"Ann\",\"email\":\"ann@example.com\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": true,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "extension": null,
-        "kind": "phone",
-        "number": "1"
-      },
-      "displayName": "Ann",
-      "email": "ann@example.com",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"extension\":null,\"kind\":\"phone\",\"number\":\"1\"},\"displayName\":\"Ann\",\"email\":\"ann@example.com\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": true,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "extension": "2",
-        "kind": "phone",
-        "number": "1"
-      },
-      "displayName": "Ann",
-      "email": "ann@example.com",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"extension\":\"2\",\"kind\":\"phone\",\"number\":\"1\"},\"displayName\":\"Ann\",\"email\":\"ann@example.com\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "kind": "phone"
-      },
-      "displayName": "Ann",
-      "email": "ann@example.com",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"kind\":\"phone\"},\"displayName\":\"Ann\",\"email\":\"ann@example.com\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": true,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "kind": "none"
-      },
-      "displayName": "Ann",
-      "email": "ann@example.com",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"kind\":\"none\"},\"displayName\":\"Ann\",\"email\":\"ann@example.com\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": true,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "extra": 1,
-        "kind": "none"
-      },
-      "displayName": "Ann",
-      "email": "ann@example.com",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"extra\":1,\"kind\":\"none\"},\"displayName\":\"Ann\",\"email\":\"ann@example.com\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "kind": "fax"
-      },
-      "displayName": "Ann",
-      "email": "ann@example.com",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"kind\":\"fax\"},\"displayName\":\"Ann\",\"email\":\"ann@example.com\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "ann@example.com",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"ann@example.com\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "a@b.c"
-      },
-      "displayName": "Ann",
-      "email": "ann@example.com",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"a@b.c\"},\"displayName\":\"Ann\",\"email\":\"ann@example.com\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": true,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "ann@example.com",
-      "extra": 1,
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"ann@example.com\",\"extra\":1,\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "email": "ann@example.com",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"email\":\"ann@example.com\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": true,
-    "schema": "CreateUser",
-    "value": {
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "ann@example.com",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"ann@example.com\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "ann@example.com",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin"
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"ann@example.com\",\"labels\":{\"a\":1},\"role\":\"admin\"}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "ann@example.com",
-      "labels": {
-        "a": 1
-      },
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"ann@example.com\",\"labels\":{\"a\":1},\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "contact": {
-        "address": "ann@example.com",
-        "kind": "email"
-      },
-      "displayName": "Ann",
-      "email": "ann@example.com",
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"contact\":{\"address\":\"ann@example.com\",\"kind\":\"email\"},\"displayName\":\"Ann\",\"email\":\"ann@example.com\",\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": {
-      "age": 30,
-      "displayName": "Ann",
-      "email": "ann@example.com",
-      "labels": {
-        "a": 1
-      },
-      "role": "admin",
-      "tags": [
-        {
-          "name": "rust"
-        }
-      ]
-    }
+    "body": "{\"age\":30,\"displayName\":\"Ann\",\"email\":\"ann@example.com\",\"labels\":{\"a\":1},\"role\":\"admin\",\"tags\":[{\"name\":\"rust\"}]}",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": null
+    "body": "null",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": []
+    "body": "[]",
+    "schema": "CreateUser"
   },
   {
     "accept": false,
-    "schema": "CreateUser",
-    "value": "x"
+    "body": "\"x\"",
+    "schema": "CreateUser"
   },
   {
     "accept": true,
-    "schema": "Order",
-    "value": {
-      "budget": 10,
-      "codes": [],
-      "express": false,
-      "items": [
-        {
-          "quantity": 1,
-          "sku": "AB-123"
-        }
-      ],
-      "note": null,
-      "payment": {
-        "kind": "cash"
-      },
-      "slots": {}
-    }
+    "body": "{\"budget\":10,\"codes\":[],\"express\":false,\"items\":[{\"quantity\":1,\"sku\":\"AB-123\"}],\"note\":null,\"payment\":{\"kind\":\"cash\"},\"slots\":{}}",
+    "schema": "Order"
   },
   {
     "accept": false,
-    "schema": "Order",
-    "value": {
-      "budget": 10,
-      "codes": [],
-      "express": false,
-      "items": [],
-      "note": null,
-      "payment": {
-        "kind": "cash"
-      },
-      "slots": {}
-    }
+    "body": "{\"budget\":10,\"codes\":[],\"express\":false,\"items\":[],\"note\":null,\"payment\":{\"kind\":\"cash\"},\"slots\":{}}",
+    "schema": "Order"
   },
   {
     "accept": true,
-    "schema": "Order",
-    "value": {
-      "budget": 10,
-      "codes": [],
-      "express": false,
-      "items": [
-        {
-          "quantity": 1,
-          "sku": "AB-123"
-        },
-        {
-          "quantity": 1,
-          "sku": "AB-123"
-        },
-        {
-          "quantity": 1,
-          "sku": "AB-123"
-        }
-      ],
-      "note": null,
-      "payment": {
-        "kind": "cash"
-      },
-      "slots": {}
-    }
+    "body": "{\"budget\":10,\"codes\":[],\"express\":false,\"items\":[{\"quantity\":1,\"sku\":\"AB-123\"},{\"quantity\":1,\"sku\":\"AB-123\"},{\"quantity\":1,\"sku\":\"AB-123\"}],\"note\":null,\"payment\":{\"kind\":\"cash\"},\"slots\":{}}",
+    "schema": "Order"
   },
   {
     "accept": false,
-    "schema": "Order",
-    "value": {
-      "budget": 10,
-      "codes": [],
-      "express": false,
-      "items": [
-        {
-          "quantity": 1,
-          "sku": "AB-123"
-        },
-        {
-          "quantity": 1,
-          "sku": "AB-123"
-        },
-        {
-          "quantity": 1,
-          "sku": "AB-123"
-        },
-        {
-          "quantity": 1,
-          "sku": "AB-123"
-        }
-      ],
-      "note": null,
-      "payment": {
-        "kind": "cash"
-      },
-      "slots": {}
-    }
+    "body": "{\"budget\":10,\"codes\":[],\"express\":false,\"items\":[{\"quantity\":1,\"sku\":\"AB-123\"},{\"quantity\":1,\"sku\":\"AB-123\"},{\"quantity\":1,\"sku\":\"AB-123\"},{\"quantity\":1,\"sku\":\"AB-123\"}],\"note\":null,\"payment\":{\"kind\":\"cash\"},\"slots\":{}}",
+    "schema": "Order"
   },
   {
     "accept": false,
-    "schema": "Order",
-    "value": {
-      "budget": 10,
-      "codes": [],
-      "express": false,
-      "items": [
-        {
-          "quantity": 1,
-          "sku": "ab-123"
-        }
-      ],
-      "note": null,
-      "payment": {
-        "kind": "cash"
-      },
-      "slots": {}
-    }
+    "body": "{\"budget\":10,\"codes\":[],\"express\":false,\"items\":[{\"quantity\":1,\"sku\":\"ab-123\"}],\"note\":null,\"payment\":{\"kind\":\"cash\"},\"slots\":{}}",
+    "schema": "Order"
   },
   {
     "accept": false,
-    "schema": "Order",
-    "value": {
-      "budget": 10,
-      "codes": [],
-      "express": false,
-      "items": [
-        {
-          "quantity": 1,
-          "sku": "AB-1234"
-        }
-      ],
-      "note": null,
-      "payment": {
-        "kind": "cash"
-      },
-      "slots": {}
-    }
+    "body": "{\"budget\":10,\"codes\":[],\"express\":false,\"items\":[{\"quantity\":1,\"sku\":\"AB-1234\"}],\"note\":null,\"payment\":{\"kind\":\"cash\"},\"slots\":{}}",
+    "schema": "Order"
   },
   {
     "accept": false,
-    "schema": "Order",
-    "value": {
-      "budget": 10,
-      "codes": [],
-      "express": false,
-      "items": [
-        {
-          "quantity": 1,
-          "sku": "AB-12"
-        }
-      ],
-      "note": null,
-      "payment": {
-        "kind": "cash"
-      },
-      "slots": {}
-    }
+    "body": "{\"budget\":10,\"codes\":[],\"express\":false,\"items\":[{\"quantity\":1,\"sku\":\"AB-12\"}],\"note\":null,\"payment\":{\"kind\":\"cash\"},\"slots\":{}}",
+    "schema": "Order"
   },
   {
     "accept": false,
-    "schema": "Order",
-    "value": {
-      "budget": 10,
-      "codes": [],
-      "express": false,
-      "items": [
-        {
-          "quantity": 1,
-          "sku": "AB-123\n"
-        }
-      ],
-      "note": null,
-      "payment": {
-        "kind": "cash"
-      },
-      "slots": {}
-    }
+    "body": "{\"budget\":10,\"codes\":[],\"express\":false,\"items\":[{\"quantity\":1,\"sku\":\"AB-123\\n\"}],\"note\":null,\"payment\":{\"kind\":\"cash\"},\"slots\":{}}",
+    "schema": "Order"
   },
   {
     "accept": false,
-    "schema": "Order",
-    "value": {
-      "budget": 10,
-      "codes": [],
-      "express": false,
-      "items": [
-        {
-          "quantity": 1,
-          "sku": "ÅB-123"
-        }
-      ],
-      "note": null,
-      "payment": {
-        "kind": "cash"
-      },
-      "slots": {}
-    }
+    "body": "{\"budget\":10,\"codes\":[],\"express\":false,\"items\":[{\"quantity\":1,\"sku\":\"ÅB-123\"}],\"note\":null,\"payment\":{\"kind\":\"cash\"},\"slots\":{}}",
+    "schema": "Order"
   },
   {
     "accept": false,
-    "schema": "Order",
-    "value": {
-      "budget": 10,
-      "codes": [],
-      "express": false,
-      "items": [
-        {
-          "quantity": 1,
-          "sku": ""
-        }
-      ],
-      "note": null,
-      "payment": {
-        "kind": "cash"
-      },
-      "slots": {}
-    }
+    "body": "{\"budget\":10,\"codes\":[],\"express\":false,\"items\":[{\"quantity\":1,\"sku\":\"\"}],\"note\":null,\"payment\":{\"kind\":\"cash\"},\"slots\":{}}",
+    "schema": "Order"
   },
   {
     "accept": false,
-    "schema": "Order",
-    "value": {
-      "budget": 10,
-      "codes": [],
-      "express": false,
-      "items": [
-        {
-          "quantity": 0,
-          "sku": "AB-123"
-        }
-      ],
-      "note": null,
-      "payment": {
-        "kind": "cash"
-      },
-      "slots": {}
-    }
+    "body": "{\"budget\":10,\"codes\":[],\"express\":false,\"items\":[{\"quantity\":0,\"sku\":\"AB-123\"}],\"note\":null,\"payment\":{\"kind\":\"cash\"},\"slots\":{}}",
+    "schema": "Order"
   },
   {
     "accept": true,
-    "schema": "Order",
-    "value": {
-      "budget": 10,
-      "codes": [],
-      "express": false,
-      "items": [
-        {
-          "quantity": 99,
-          "sku": "AB-123"
-        }
-      ],
-      "note": null,
-      "payment": {
-        "kind": "cash"
-      },
-      "slots": {}
-    }
+    "body": "{\"budget\":10,\"codes\":[],\"express\":false,\"items\":[{\"quantity\":99,\"sku\":\"AB-123\"}],\"note\":null,\"payment\":{\"kind\":\"cash\"},\"slots\":{}}",
+    "schema": "Order"
   },
   {
     "accept": false,
-    "schema": "Order",
-    "value": {
-      "budget": 10,
-      "codes": [],
-      "express": false,
-      "items": [
-        {
-          "quantity": 100,
-          "sku": "AB-123"
-        }
-      ],
-      "note": null,
-      "payment": {
-        "kind": "cash"
-      },
-      "slots": {}
-    }
+    "body": "{\"budget\":10,\"codes\":[],\"express\":false,\"items\":[{\"quantity\":100,\"sku\":\"AB-123\"}],\"note\":null,\"payment\":{\"kind\":\"cash\"},\"slots\":{}}",
+    "schema": "Order"
   },
   {
     "accept": false,
-    "schema": "Order",
-    "value": {
-      "budget": 10,
-      "codes": [],
-      "express": false,
-      "items": [
-        {
-          "quantity": -1,
-          "sku": "AB-123"
-        }
-      ],
-      "note": null,
-      "payment": {
-        "kind": "cash"
-      },
-      "slots": {}
-    }
+    "body": "{\"budget\":10,\"codes\":[],\"express\":false,\"items\":[{\"quantity\":-1,\"sku\":\"AB-123\"}],\"note\":null,\"payment\":{\"kind\":\"cash\"},\"slots\":{}}",
+    "schema": "Order"
   },
   {
     "accept": false,
-    "schema": "Order",
-    "value": {
-      "budget": 10,
-      "codes": [],
-      "express": false,
-      "items": [
-        {
-          "quantity": 2147483648,
-          "sku": "AB-123"
-        }
-      ],
-      "note": null,
-      "payment": {
-        "kind": "cash"
-      },
-      "slots": {}
-    }
+    "body": "{\"budget\":10,\"codes\":[],\"express\":false,\"items\":[{\"quantity\":2147483648,\"sku\":\"AB-123\"}],\"note\":null,\"payment\":{\"kind\":\"cash\"},\"slots\":{}}",
+    "schema": "Order"
   },
   {
     "accept": false,
-    "schema": "Order",
-    "value": {
-      "budget": 10,
-      "codes": [],
-      "express": false,
-      "items": [
-        {
-          "quantity": 1.5,
-          "sku": "AB-123"
-        }
-      ],
-      "note": null,
-      "payment": {
-        "kind": "cash"
-      },
-      "slots": {}
-    }
+    "body": "{\"budget\":10,\"codes\":[],\"express\":false,\"items\":[{\"quantity\":1.5,\"sku\":\"AB-123\"}],\"note\":null,\"payment\":{\"kind\":\"cash\"},\"slots\":{}}",
+    "schema": "Order"
   },
   {
     "accept": false,
-    "schema": "Order",
-    "value": {
-      "budget": 10,
-      "codes": [],
-      "express": false,
-      "items": [
-        {
-          "quantity": "1",
-          "sku": "AB-123"
-        }
-      ],
-      "note": null,
-      "payment": {
-        "kind": "cash"
-      },
-      "slots": {}
-    }
+    "body": "{\"budget\":10,\"codes\":[],\"express\":false,\"items\":[{\"quantity\":\"1\",\"sku\":\"AB-123\"}],\"note\":null,\"payment\":{\"kind\":\"cash\"},\"slots\":{}}",
+    "schema": "Order"
   },
   {
     "accept": true,
-    "schema": "Order",
-    "value": {
-      "budget": 0.5,
-      "codes": [],
-      "express": false,
-      "items": [
-        {
-          "quantity": 1,
-          "sku": "AB-123"
-        }
-      ],
-      "note": null,
-      "payment": {
-        "kind": "cash"
-      },
-      "slots": {}
-    }
+    "body": "{\"budget\":0.5,\"codes\":[],\"express\":false,\"items\":[{\"quantity\":1,\"sku\":\"AB-123\"}],\"note\":null,\"payment\":{\"kind\":\"cash\"},\"slots\":{}}",
+    "schema": "Order"
   },
   {
     "accept": false,
-    "schema": "Order",
-    "value": {
-      "budget": 0.49,
-      "codes": [],
-      "express": false,
-      "items": [
-        {
-          "quantity": 1,
-          "sku": "AB-123"
-        }
-      ],
-      "note": null,
-      "payment": {
-        "kind": "cash"
-      },
-      "slots": {}
-    }
+    "body": "{\"budget\":0.49,\"codes\":[],\"express\":false,\"items\":[{\"quantity\":1,\"sku\":\"AB-123\"}],\"note\":null,\"payment\":{\"kind\":\"cash\"},\"slots\":{}}",
+    "schema": "Order"
   },
   {
     "accept": true,
-    "schema": "Order",
-    "value": {
-      "budget": 1000,
-      "codes": [],
-      "express": false,
-      "items": [
-        {
-          "quantity": 1,
-          "sku": "AB-123"
-        }
-      ],
-      "note": null,
-      "payment": {
-        "kind": "cash"
-      },
-      "slots": {}
-    }
+    "body": "{\"budget\":1000,\"codes\":[],\"express\":false,\"items\":[{\"quantity\":1,\"sku\":\"AB-123\"}],\"note\":null,\"payment\":{\"kind\":\"cash\"},\"slots\":{}}",
+    "schema": "Order"
   },
   {
     "accept": false,
-    "schema": "Order",
-    "value": {
-      "budget": 1000.01,
-      "codes": [],
-      "express": false,
-      "items": [
-        {
-          "quantity": 1,
-          "sku": "AB-123"
-        }
-      ],
-      "note": null,
-      "payment": {
-        "kind": "cash"
-      },
-      "slots": {}
-    }
+    "body": "{\"budget\":1000.01,\"codes\":[],\"express\":false,\"items\":[{\"quantity\":1,\"sku\":\"AB-123\"}],\"note\":null,\"payment\":{\"kind\":\"cash\"},\"slots\":{}}",
+    "schema": "Order"
   },
   {
     "accept": false,
-    "schema": "Order",
-    "value": {
-      "budget": 0,
-      "codes": [],
-      "express": false,
-      "items": [
-        {
-          "quantity": 1,
-          "sku": "AB-123"
-        }
-      ],
-      "note": null,
-      "payment": {
-        "kind": "cash"
-      },
-      "slots": {}
-    }
+    "body": "{\"budget\":0,\"codes\":[],\"express\":false,\"items\":[{\"quantity\":1,\"sku\":\"AB-123\"}],\"note\":null,\"payment\":{\"kind\":\"cash\"},\"slots\":{}}",
+    "schema": "Order"
   },
   {
     "accept": false,
-    "schema": "Order",
-    "value": {
-      "budget": -1,
-      "codes": [],
-      "express": false,
-      "items": [
-        {
-          "quantity": 1,
-          "sku": "AB-123"
-        }
-      ],
-      "note": null,
-      "payment": {
-        "kind": "cash"
-      },
-      "slots": {}
-    }
+    "body": "{\"budget\":-1,\"codes\":[],\"express\":false,\"items\":[{\"quantity\":1,\"sku\":\"AB-123\"}],\"note\":null,\"payment\":{\"kind\":\"cash\"},\"slots\":{}}",
+    "schema": "Order"
   },
   {
     "accept": false,
-    "schema": "Order",
-    "value": {
-      "budget": "10",
-      "codes": [],
-      "express": false,
-      "items": [
-        {
-          "quantity": 1,
-          "sku": "AB-123"
-        }
-      ],
-      "note": null,
-      "payment": {
-        "kind": "cash"
-      },
-      "slots": {}
-    }
+    "body": "{\"budget\":\"10\",\"codes\":[],\"express\":false,\"items\":[{\"quantity\":1,\"sku\":\"AB-123\"}],\"note\":null,\"payment\":{\"kind\":\"cash\"},\"slots\":{}}",
+    "schema": "Order"
   },
   {
     "accept": false,
-    "schema": "Order",
-    "value": {
-      "budget": null,
-      "codes": [],
-      "express": false,
-      "items": [
-        {
-          "quantity": 1,
-          "sku": "AB-123"
-        }
-      ],
-      "note": null,
-      "payment": {
-        "kind": "cash"
-      },
-      "slots": {}
-    }
+    "body": "{\"budget\":null,\"codes\":[],\"express\":false,\"items\":[{\"quantity\":1,\"sku\":\"AB-123\"}],\"note\":null,\"payment\":{\"kind\":\"cash\"},\"slots\":{}}",
+    "schema": "Order"
   },
   {
     "accept": true,
-    "schema": "Order",
-    "value": {
-      "budget": 10,
-      "codes": [],
-      "express": false,
-      "items": [
-        {
-          "quantity": 1,
-          "sku": "AB-123"
-        }
-      ],
-      "note": "",
-      "payment": {
-        "kind": "cash"
-      },
-      "slots": {}
-    }
+    "body": "{\"budget\":10,\"codes\":[],\"express\":false,\"items\":[{\"quantity\":1,\"sku\":\"AB-123\"}],\"note\":\"\",\"payment\":{\"kind\":\"cash\"},\"slots\":{}}",
+    "schema": "Order"
   },
   {
     "accept": true,
-    "schema": "Order",
-    "value": {
-      "budget": 10,
-      "codes": [],
-      "express": false,
-      "items": [
-        {
-          "quantity": 1,
-          "sku": "AB-123"
-        }
-      ],
-      "note": "aaaaaaaaaa",
-      "payment": {
-        "kind": "cash"
-      },
-      "slots": {}
-    }
+    "body": "{\"budget\":10,\"codes\":[],\"express\":false,\"items\":[{\"quantity\":1,\"sku\":\"AB-123\"}],\"note\":\"aaaaaaaaaa\",\"payment\":{\"kind\":\"cash\"},\"slots\":{}}",
+    "schema": "Order"
   },
   {
     "accept": false,
-    "schema": "Order",
-    "value": {
-      "budget": 10,
-      "codes": [],
-      "express": false,
-      "items": [
-        {
-          "quantity": 1,
-          "sku": "AB-123"
-        }
-      ],
-      "note": "aaaaaaaaaaa",
-      "payment": {
-        "kind": "cash"
-      },
-      "slots": {}
-    }
+    "body": "{\"budget\":10,\"codes\":[],\"express\":false,\"items\":[{\"quantity\":1,\"sku\":\"AB-123\"}],\"note\":\"aaaaaaaaaaa\",\"payment\":{\"kind\":\"cash\"},\"slots\":{}}",
+    "schema": "Order"
   },
   {
     "accept": true,
-    "schema": "Order",
-    "value": {
-      "budget": 10,
-      "codes": [],
-      "express": false,
-      "items": [
-        {
-          "quantity": 1,
-          "sku": "AB-123"
-        }
-      ],
-      "note": "éééééééééé",
-      "payment": {
-        "kind": "cash"
-      },
-      "slots": {}
-    }
+    "body": "{\"budget\":10,\"codes\":[],\"express\":false,\"items\":[{\"quantity\":1,\"sku\":\"AB-123\"}],\"note\":\"éééééééééé\",\"payment\":{\"kind\":\"cash\"},\"slots\":{}}",
+    "schema": "Order"
   },
   {
     "accept": false,
-    "schema": "Order",
-    "value": {
-      "budget": 10,
-      "codes": [],
-      "express": false,
-      "items": [
-        {
-          "quantity": 1,
-          "sku": "AB-123"
-        }
-      ],
-      "note": "😀😀😀😀😀😀😀😀😀😀😀",
-      "payment": {
-        "kind": "cash"
-      },
-      "slots": {}
-    }
+    "body": "{\"budget\":10,\"codes\":[],\"express\":false,\"items\":[{\"quantity\":1,\"sku\":\"AB-123\"}],\"note\":\"😀😀😀😀😀😀😀😀😀😀😀\",\"payment\":{\"kind\":\"cash\"},\"slots\":{}}",
+    "schema": "Order"
   },
   {
     "accept": false,
-    "schema": "Order",
-    "value": {
-      "budget": 10,
-      "codes": [],
-      "express": false,
-      "items": [
-        {
-          "quantity": 1,
-          "sku": "AB-123"
-        }
-      ],
-      "note": 1,
-      "payment": {
-        "kind": "cash"
-      },
-      "slots": {}
-    }
+    "body": "{\"budget\":10,\"codes\":[],\"express\":false,\"items\":[{\"quantity\":1,\"sku\":\"AB-123\"}],\"note\":1,\"payment\":{\"kind\":\"cash\"},\"slots\":{}}",
+    "schema": "Order"
   },
   {
     "accept": true,
-    "schema": "Order",
-    "value": {
-      "budget": 10,
-      "codes": [
-        "a",
-        "b"
-      ],
-      "express": false,
-      "items": [
-        {
-          "quantity": 1,
-          "sku": "AB-123"
-        }
-      ],
-      "note": null,
-      "payment": {
-        "kind": "cash"
-      },
-      "slots": {}
-    }
+    "body": "{\"budget\":10,\"codes\":[\"a\",\"b\"],\"express\":false,\"items\":[{\"quantity\":1,\"sku\":\"AB-123\"}],\"note\":null,\"payment\":{\"kind\":\"cash\"},\"slots\":{}}",
+    "schema": "Order"
   },
   {
     "accept": false,
-    "schema": "Order",
-    "value": {
-      "budget": 10,
-      "codes": [
-        "a",
-        "b",
-        "c"
-      ],
-      "express": false,
-      "items": [
-        {
-          "quantity": 1,
-          "sku": "AB-123"
-        }
-      ],
-      "note": null,
-      "payment": {
-        "kind": "cash"
-      },
-      "slots": {}
-    }
+    "body": "{\"budget\":10,\"codes\":[\"a\",\"b\",\"c\"],\"express\":false,\"items\":[{\"quantity\":1,\"sku\":\"AB-123\"}],\"note\":null,\"payment\":{\"kind\":\"cash\"},\"slots\":{}}",
+    "schema": "Order"
   },
   {
     "accept": true,
-    "schema": "Order",
-    "value": {
-      "budget": 10,
-      "codes": [
-        "a",
-        "a"
-      ],
-      "express": false,
-      "items": [
-        {
-          "quantity": 1,
-          "sku": "AB-123"
-        }
-      ],
-      "note": null,
-      "payment": {
-        "kind": "cash"
-      },
-      "slots": {}
-    }
+    "body": "{\"budget\":10,\"codes\":[\"a\",\"a\"],\"express\":false,\"items\":[{\"quantity\":1,\"sku\":\"AB-123\"}],\"note\":null,\"payment\":{\"kind\":\"cash\"},\"slots\":{}}",
+    "schema": "Order"
   },
   {
     "accept": true,
-    "schema": "Order",
-    "value": {
-      "budget": 10,
-      "codes": [
-        "a",
-        "a",
-        "b"
-      ],
-      "express": false,
-      "items": [
-        {
-          "quantity": 1,
-          "sku": "AB-123"
-        }
-      ],
-      "note": null,
-      "payment": {
-        "kind": "cash"
-      },
-      "slots": {}
-    }
+    "body": "{\"budget\":10,\"codes\":[\"a\",\"a\",\"b\"],\"express\":false,\"items\":[{\"quantity\":1,\"sku\":\"AB-123\"}],\"note\":null,\"payment\":{\"kind\":\"cash\"},\"slots\":{}}",
+    "schema": "Order"
   },
   {
     "accept": true,
-    "schema": "Order",
-    "value": {
-      "budget": 10,
-      "codes": [
-        "a",
-        "b",
-        "a",
-        "b",
-        "a"
-      ],
-      "express": false,
-      "items": [
-        {
-          "quantity": 1,
-          "sku": "AB-123"
-        }
-      ],
-      "note": null,
-      "payment": {
-        "kind": "cash"
-      },
-      "slots": {}
-    }
+    "body": "{\"budget\":10,\"codes\":[\"a\",\"b\",\"a\",\"b\",\"a\"],\"express\":false,\"items\":[{\"quantity\":1,\"sku\":\"AB-123\"}],\"note\":null,\"payment\":{\"kind\":\"cash\"},\"slots\":{}}",
+    "schema": "Order"
   },
   {
     "accept": false,
-    "schema": "Order",
-    "value": {
-      "budget": 10,
-      "codes": [
-        1
-      ],
-      "express": false,
-      "items": [
-        {
-          "quantity": 1,
-          "sku": "AB-123"
-        }
-      ],
-      "note": null,
-      "payment": {
-        "kind": "cash"
-      },
-      "slots": {}
-    }
+    "body": "{\"budget\":10,\"codes\":[1],\"express\":false,\"items\":[{\"quantity\":1,\"sku\":\"AB-123\"}],\"note\":null,\"payment\":{\"kind\":\"cash\"},\"slots\":{}}",
+    "schema": "Order"
   },
   {
     "accept": false,
-    "schema": "Order",
-    "value": {
-      "budget": 10,
-      "codes": null,
-      "express": false,
-      "items": [
-        {
-          "quantity": 1,
-          "sku": "AB-123"
-        }
-      ],
-      "note": null,
-      "payment": {
-        "kind": "cash"
-      },
-      "slots": {}
-    }
+    "body": "{\"budget\":10,\"codes\":null,\"express\":false,\"items\":[{\"quantity\":1,\"sku\":\"AB-123\"}],\"note\":null,\"payment\":{\"kind\":\"cash\"},\"slots\":{}}",
+    "schema": "Order"
   },
   {
     "accept": true,
-    "schema": "Order",
-    "value": {
-      "budget": 10,
-      "codes": [],
-      "express": true,
-      "items": [
-        {
-          "quantity": 1,
-          "sku": "AB-123"
-        }
-      ],
-      "note": null,
-      "payment": {
-        "kind": "cash"
-      },
-      "slots": {}
-    }
+    "body": "{\"budget\":10,\"codes\":[],\"express\":true,\"items\":[{\"quantity\":1,\"sku\":\"AB-123\"}],\"note\":null,\"payment\":{\"kind\":\"cash\"},\"slots\":{}}",
+    "schema": "Order"
   },
   {
     "accept": false,
-    "schema": "Order",
-    "value": {
-      "budget": 10,
-      "codes": [],
-      "express": "true",
-      "items": [
-        {
-          "quantity": 1,
-          "sku": "AB-123"
-        }
-      ],
-      "note": null,
-      "payment": {
-        "kind": "cash"
-      },
-      "slots": {}
-    }
+    "body": "{\"budget\":10,\"codes\":[],\"express\":\"true\",\"items\":[{\"quantity\":1,\"sku\":\"AB-123\"}],\"note\":null,\"payment\":{\"kind\":\"cash\"},\"slots\":{}}",
+    "schema": "Order"
   },
   {
     "accept": false,
-    "schema": "Order",
-    "value": {
-      "budget": 10,
-      "codes": [],
-      "express": 0,
-      "items": [
-        {
-          "quantity": 1,
-          "sku": "AB-123"
-        }
-      ],
-      "note": null,
-      "payment": {
-        "kind": "cash"
-      },
-      "slots": {}
-    }
+    "body": "{\"budget\":10,\"codes\":[],\"express\":0,\"items\":[{\"quantity\":1,\"sku\":\"AB-123\"}],\"note\":null,\"payment\":{\"kind\":\"cash\"},\"slots\":{}}",
+    "schema": "Order"
   },
   {
     "accept": true,
-    "schema": "Order",
-    "value": {
-      "budget": 10,
-      "codes": [],
-      "express": false,
-      "items": [
-        {
-          "quantity": 1,
-          "sku": "AB-123"
-        }
-      ],
-      "note": null,
-      "payment": {
-        "kind": "cash"
-      },
-      "slots": {
-        "1": "a",
-        "20": "b"
-      }
-    }
+    "body": "{\"budget\":10,\"codes\":[],\"express\":false,\"items\":[{\"quantity\":1,\"sku\":\"AB-123\"}],\"note\":null,\"payment\":{\"kind\":\"cash\"},\"slots\":{\"1\":\"a\",\"20\":\"b\"}}",
+    "schema": "Order"
   },
   {
     "accept": false,
-    "schema": "Order",
-    "value": {
-      "budget": 10,
-      "codes": [],
-      "express": false,
-      "items": [
-        {
-          "quantity": 1,
-          "sku": "AB-123"
-        }
-      ],
-      "note": null,
-      "payment": {
-        "kind": "cash"
-      },
-      "slots": {
-        "x": "a"
-      }
-    }
+    "body": "{\"budget\":10,\"codes\":[],\"express\":false,\"items\":[{\"quantity\":1,\"sku\":\"AB-123\"}],\"note\":null,\"payment\":{\"kind\":\"cash\"},\"slots\":{\"x\":\"a\"}}",
+    "schema": "Order"
   },
   {
     "accept": false,
-    "schema": "Order",
-    "value": {
-      "budget": 10,
-      "codes": [],
-      "express": false,
-      "items": [
-        {
-          "quantity": 1,
-          "sku": "AB-123"
-        }
-      ],
-      "note": null,
-      "payment": {
-        "kind": "cash"
-      },
-      "slots": {
-        "-1": "a"
-      }
-    }
+    "body": "{\"budget\":10,\"codes\":[],\"express\":false,\"items\":[{\"quantity\":1,\"sku\":\"AB-123\"}],\"note\":null,\"payment\":{\"kind\":\"cash\"},\"slots\":{\"-1\":\"a\"}}",
+    "schema": "Order"
   },
   {
     "accept": false,
-    "schema": "Order",
-    "value": {
-      "budget": 10,
-      "codes": [],
-      "express": false,
-      "items": [
-        {
-          "quantity": 1,
-          "sku": "AB-123"
-        }
-      ],
-      "note": null,
-      "payment": {
-        "kind": "cash"
-      },
-      "slots": {
-        "1": 2
-      }
-    }
+    "body": "{\"budget\":10,\"codes\":[],\"express\":false,\"items\":[{\"quantity\":1,\"sku\":\"AB-123\"}],\"note\":null,\"payment\":{\"kind\":\"cash\"},\"slots\":{\"1\":2}}",
+    "schema": "Order"
   },
   {
     "accept": false,
-    "schema": "Order",
-    "value": {
-      "budget": 10,
-      "codes": [],
-      "express": false,
-      "items": [
-        {
-          "quantity": 1,
-          "sku": "AB-123"
-        }
-      ],
-      "note": null,
-      "payment": {
-        "kind": "cash"
-      },
-      "slots": []
-    }
+    "body": "{\"budget\":10,\"codes\":[],\"express\":false,\"items\":[{\"quantity\":1,\"sku\":\"AB-123\"}],\"note\":null,\"payment\":{\"kind\":\"cash\"},\"slots\":[]}",
+    "schema": "Order"
   },
   {
     "accept": true,
-    "schema": "Order",
-    "value": {
-      "budget": 10,
-      "codes": [],
-      "express": false,
-      "items": [
-        {
-          "quantity": 1,
-          "sku": "AB-123"
-        }
-      ],
-      "note": null,
-      "payment": {
-        "kind": "card",
-        "last4": "4242"
-      },
-      "slots": {}
-    }
+    "body": "{\"budget\":10,\"codes\":[],\"express\":false,\"items\":[{\"quantity\":1,\"sku\":\"AB-123\"}],\"note\":null,\"payment\":{\"kind\":\"card\",\"last4\":\"4242\"},\"slots\":{}}",
+    "schema": "Order"
   },
   {
     "accept": false,
-    "schema": "Order",
-    "value": {
-      "budget": 10,
-      "codes": [],
-      "express": false,
-      "items": [
-        {
-          "quantity": 1,
-          "sku": "AB-123"
-        }
-      ],
-      "note": null,
-      "payment": {
-        "kind": "card"
-      },
-      "slots": {}
-    }
+    "body": "{\"budget\":10,\"codes\":[],\"express\":false,\"items\":[{\"quantity\":1,\"sku\":\"AB-123\"}],\"note\":null,\"payment\":{\"kind\":\"card\"},\"slots\":{}}",
+    "schema": "Order"
   },
   {
     "accept": false,
-    "schema": "Order",
-    "value": {
-      "budget": 10,
-      "codes": [],
-      "express": false,
-      "items": [
-        {
-          "quantity": 1,
-          "sku": "AB-123"
-        }
-      ],
-      "note": null,
-      "payment": {
-        "last4": "4242"
-      },
-      "slots": {}
-    }
+    "body": "{\"budget\":10,\"codes\":[],\"express\":false,\"items\":[{\"quantity\":1,\"sku\":\"AB-123\"}],\"note\":null,\"payment\":{\"last4\":\"4242\"},\"slots\":{}}",
+    "schema": "Order"
   },
   {
     "accept": false,
-    "schema": "Order",
-    "value": {
-      "budget": 10,
-      "codes": [],
-      "express": false,
-      "items": [
-        {
-          "quantity": 1,
-          "sku": "AB-123"
-        }
-      ],
-      "note": null,
-      "payment": {
-        "kind": "cheque"
-      },
-      "slots": {}
-    }
+    "body": "{\"budget\":10,\"codes\":[],\"express\":false,\"items\":[{\"quantity\":1,\"sku\":\"AB-123\"}],\"note\":null,\"payment\":{\"kind\":\"cheque\"},\"slots\":{}}",
+    "schema": "Order"
   },
   {
     "accept": true,
-    "schema": "Order",
-    "value": {
-      "budget": 10,
-      "codes": [],
-      "express": false,
-      "items": [
-        {
-          "quantity": 1,
-          "sku": "AB-123"
-        }
-      ],
-      "note": null,
-      "payment": {
-        "kind": "cash",
-        "last4": "4242"
-      },
-      "slots": {}
-    }
+    "body": "{\"budget\":10,\"codes\":[],\"express\":false,\"items\":[{\"quantity\":1,\"sku\":\"AB-123\"}],\"note\":null,\"payment\":{\"kind\":\"cash\",\"last4\":\"4242\"},\"slots\":{}}",
+    "schema": "Order"
   },
   {
     "accept": false,
-    "schema": "Order",
-    "value": {
-      "budget": 10,
-      "codes": [],
-      "express": false,
-      "extra": 1,
-      "items": [
-        {
-          "quantity": 1,
-          "sku": "AB-123"
-        }
-      ],
-      "note": null,
-      "payment": {
-        "kind": "cash"
-      },
-      "slots": {}
-    }
+    "body": "{\"budget\":10,\"codes\":[],\"express\":false,\"extra\":1,\"items\":[{\"quantity\":1,\"sku\":\"AB-123\"}],\"note\":null,\"payment\":{\"kind\":\"cash\"},\"slots\":{}}",
+    "schema": "Order"
   },
   {
     "accept": false,
-    "schema": "Order",
-    "value": {
-      "budget": 10,
-      "codes": [],
-      "express": false,
-      "note": null,
-      "payment": {
-        "kind": "cash"
-      },
-      "slots": {}
-    }
+    "body": "{\"budget\":10,\"codes\":[],\"express\":false,\"note\":null,\"payment\":{\"kind\":\"cash\"},\"slots\":{}}",
+    "schema": "Order"
   },
   {
     "accept": false,
-    "schema": "Order",
-    "value": {
-      "codes": [],
-      "express": false,
-      "items": [
-        {
-          "quantity": 1,
-          "sku": "AB-123"
-        }
-      ],
-      "note": null,
-      "payment": {
-        "kind": "cash"
-      },
-      "slots": {}
-    }
+    "body": "{\"codes\":[],\"express\":false,\"items\":[{\"quantity\":1,\"sku\":\"AB-123\"}],\"note\":null,\"payment\":{\"kind\":\"cash\"},\"slots\":{}}",
+    "schema": "Order"
   },
   {
     "accept": true,
-    "schema": "Order",
-    "value": {
-      "budget": 10,
-      "codes": [],
-      "express": false,
-      "items": [
-        {
-          "quantity": 1,
-          "sku": "AB-123"
-        }
-      ],
-      "payment": {
-        "kind": "cash"
-      },
-      "slots": {}
-    }
+    "body": "{\"budget\":10,\"codes\":[],\"express\":false,\"items\":[{\"quantity\":1,\"sku\":\"AB-123\"}],\"payment\":{\"kind\":\"cash\"},\"slots\":{}}",
+    "schema": "Order"
   },
   {
     "accept": false,
-    "schema": "Order",
-    "value": {
-      "budget": 10,
-      "express": false,
-      "items": [
-        {
-          "quantity": 1,
-          "sku": "AB-123"
-        }
-      ],
-      "note": null,
-      "payment": {
-        "kind": "cash"
-      },
-      "slots": {}
-    }
+    "body": "{\"budget\":10,\"express\":false,\"items\":[{\"quantity\":1,\"sku\":\"AB-123\"}],\"note\":null,\"payment\":{\"kind\":\"cash\"},\"slots\":{}}",
+    "schema": "Order"
   },
   {
     "accept": false,
-    "schema": "Order",
-    "value": {
-      "budget": 10,
-      "codes": [],
-      "items": [
-        {
-          "quantity": 1,
-          "sku": "AB-123"
-        }
-      ],
-      "note": null,
-      "payment": {
-        "kind": "cash"
-      },
-      "slots": {}
-    }
+    "body": "{\"budget\":10,\"codes\":[],\"items\":[{\"quantity\":1,\"sku\":\"AB-123\"}],\"note\":null,\"payment\":{\"kind\":\"cash\"},\"slots\":{}}",
+    "schema": "Order"
   },
   {
     "accept": false,
-    "schema": "Order",
-    "value": {
-      "budget": 10,
-      "codes": [],
-      "express": false,
-      "items": [
-        {
-          "quantity": 1,
-          "sku": "AB-123"
-        }
-      ],
-      "note": null,
-      "payment": {
-        "kind": "cash"
-      }
-    }
+    "body": "{\"budget\":10,\"codes\":[],\"express\":false,\"items\":[{\"quantity\":1,\"sku\":\"AB-123\"}],\"note\":null,\"payment\":{\"kind\":\"cash\"}}",
+    "schema": "Order"
   },
   {
     "accept": false,
-    "schema": "Order",
-    "value": {
-      "budget": 10,
-      "codes": [],
-      "express": false,
-      "items": [
-        {
-          "quantity": 1,
-          "sku": "AB-123"
-        }
-      ],
-      "note": null,
-      "slots": {}
-    }
+    "body": "{\"budget\":10,\"codes\":[],\"express\":false,\"items\":[{\"quantity\":1,\"sku\":\"AB-123\"}],\"note\":null,\"slots\":{}}",
+    "schema": "Order"
+  },
+  {
+    "accept": true,
+    "body": "{\"ascii_ci\":\"ab\",\"big\":1,\"dot\":\"a\",\"end\":\"abc\",\"keys\":{},\"signed\":-1,\"small\":1.5,\"word\":\"a cat\"}",
+    "schema": "Patterns"
+  },
+  {
+    "accept": true,
+    "body": "{\"ascii_ci\":\"ab\",\"big\":1,\"dot\":\"😀\",\"end\":\"abc\",\"keys\":{},\"signed\":-1,\"small\":1.5,\"word\":\"a cat\"}",
+    "schema": "Patterns"
+  },
+  {
+    "accept": true,
+    "body": "{\"ascii_ci\":\"ab\",\"big\":1,\"dot\":\"😀😀😀\",\"end\":\"abc\",\"keys\":{},\"signed\":-1,\"small\":1.5,\"word\":\"a cat\"}",
+    "schema": "Patterns"
+  },
+  {
+    "accept": true,
+    "body": "{\"ascii_ci\":\"ab\",\"big\":1,\"dot\":\"a\\rb\",\"end\":\"abc\",\"keys\":{},\"signed\":-1,\"small\":1.5,\"word\":\"a cat\"}",
+    "schema": "Patterns"
+  },
+  {
+    "accept": false,
+    "body": "{\"ascii_ci\":\"ab\",\"big\":1,\"dot\":\"a\\nb\",\"end\":\"abc\",\"keys\":{},\"signed\":-1,\"small\":1.5,\"word\":\"a cat\"}",
+    "schema": "Patterns"
+  },
+  {
+    "accept": false,
+    "body": "{\"ascii_ci\":\"ab\",\"big\":1,\"dot\":\"abcd\",\"end\":\"abc\",\"keys\":{},\"signed\":-1,\"small\":1.5,\"word\":\"a cat\"}",
+    "schema": "Patterns"
+  },
+  {
+    "accept": false,
+    "body": "{\"ascii_ci\":\"ab\",\"big\":1,\"dot\":\"\",\"end\":\"abc\",\"keys\":{},\"signed\":-1,\"small\":1.5,\"word\":\"a cat\"}",
+    "schema": "Patterns"
+  },
+  {
+    "accept": false,
+    "body": "{\"ascii_ci\":\"ab\",\"big\":1,\"dot\":\"a\\ud800\",\"end\":\"abc\",\"keys\":{},\"signed\":-1,\"small\":1.5,\"word\":\"a cat\"}",
+    "schema": "Patterns"
+  },
+  {
+    "accept": true,
+    "body": "{\"ascii_ci\":\"AB\",\"big\":1,\"dot\":\"a\",\"end\":\"abc\",\"keys\":{},\"signed\":-1,\"small\":1.5,\"word\":\"a cat\"}",
+    "schema": "Patterns"
+  },
+  {
+    "accept": true,
+    "body": "{\"ascii_ci\":\"aB\",\"big\":1,\"dot\":\"a\",\"end\":\"abc\",\"keys\":{},\"signed\":-1,\"small\":1.5,\"word\":\"a cat\"}",
+    "schema": "Patterns"
+  },
+  {
+    "accept": false,
+    "body": "{\"ascii_ci\":\"ac\",\"big\":1,\"dot\":\"a\",\"end\":\"abc\",\"keys\":{},\"signed\":-1,\"small\":1.5,\"word\":\"a cat\"}",
+    "schema": "Patterns"
+  },
+  {
+    "accept": false,
+    "body": "{\"ascii_ci\":\"ab\\n\",\"big\":1,\"dot\":\"a\",\"end\":\"abc\",\"keys\":{},\"signed\":-1,\"small\":1.5,\"word\":\"a cat\"}",
+    "schema": "Patterns"
+  },
+  {
+    "accept": false,
+    "body": "{\"ascii_ci\":\"ab\",\"big\":1,\"dot\":\"a\",\"end\":\"abc\\n\",\"keys\":{},\"signed\":-1,\"small\":1.5,\"word\":\"a cat\"}",
+    "schema": "Patterns"
+  },
+  {
+    "accept": false,
+    "body": "{\"ascii_ci\":\"ab\",\"big\":1,\"dot\":\"a\",\"end\":\"ABC\",\"keys\":{},\"signed\":-1,\"small\":1.5,\"word\":\"a cat\"}",
+    "schema": "Patterns"
+  },
+  {
+    "accept": false,
+    "body": "{\"ascii_ci\":\"ab\",\"big\":1,\"dot\":\"a\",\"end\":\"é\",\"keys\":{},\"signed\":-1,\"small\":1.5,\"word\":\"a cat\"}",
+    "schema": "Patterns"
+  },
+  {
+    "accept": false,
+    "body": "{\"ascii_ci\":\"ab\",\"big\":1,\"dot\":\"a\",\"end\":\"abc\",\"keys\":{},\"signed\":-1,\"small\":1.5,\"word\":\"concat\"}",
+    "schema": "Patterns"
+  },
+  {
+    "accept": true,
+    "body": "{\"ascii_ci\":\"ab\",\"big\":1,\"dot\":\"a\",\"end\":\"abc\",\"keys\":{},\"signed\":-1,\"small\":1.5,\"word\":\"cat\"}",
+    "schema": "Patterns"
+  },
+  {
+    "accept": true,
+    "body": "{\"ascii_ci\":\"ab\",\"big\":1,\"dot\":\"a\",\"end\":\"abc\",\"keys\":{},\"signed\":-1,\"small\":1.5,\"word\":\"écat\"}",
+    "schema": "Patterns"
+  },
+  {
+    "accept": false,
+    "body": "{\"ascii_ci\":\"ab\",\"big\":1,\"dot\":\"a\",\"end\":\"abc\",\"keys\":{},\"signed\":-1,\"small\":1.5,\"word\":\"cat_\"}",
+    "schema": "Patterns"
+  },
+  {
+    "accept": true,
+    "body": "{\"ascii_ci\":\"ab\",\"big\":1,\"dot\":\"a\",\"end\":\"abc\",\"keys\":{},\"signed\":-1,\"small\":1.5,\"word\":\"cat!\"}",
+    "schema": "Patterns"
+  },
+  {
+    "accept": true,
+    "body": "{\"ascii_ci\":\"ab\",\"big\":9007199254740994,\"dot\":\"a\",\"end\":\"abc\",\"keys\":{},\"signed\":-1,\"small\":1.5,\"word\":\"a cat\"}",
+    "schema": "Patterns"
+  },
+  {
+    "accept": true,
+    "body": "{\"ascii_ci\":\"ab\",\"big\":18446744073709549568,\"dot\":\"a\",\"end\":\"abc\",\"keys\":{},\"signed\":-1,\"small\":1.5,\"word\":\"a cat\"}",
+    "schema": "Patterns"
+  },
+  {
+    "accept": false,
+    "body": "{\"ascii_ci\":\"ab\",\"big\":1.8446744073709552e+19,\"dot\":\"a\",\"end\":\"abc\",\"keys\":{},\"signed\":-1,\"small\":1.5,\"word\":\"a cat\"}",
+    "schema": "Patterns"
+  },
+  {
+    "accept": false,
+    "body": "{\"ascii_ci\":\"ab\",\"big\":1e+300,\"dot\":\"a\",\"end\":\"abc\",\"keys\":{},\"signed\":-1,\"small\":1.5,\"word\":\"a cat\"}",
+    "schema": "Patterns"
+  },
+  {
+    "accept": false,
+    "body": "{\"ascii_ci\":\"ab\",\"big\":-1,\"dot\":\"a\",\"end\":\"abc\",\"keys\":{},\"signed\":-1,\"small\":1.5,\"word\":\"a cat\"}",
+    "schema": "Patterns"
+  },
+  {
+    "accept": true,
+    "body": "{\"ascii_ci\":\"ab\",\"big\":1,\"dot\":\"a\",\"end\":\"abc\",\"keys\":{},\"signed\":-9007199254740994,\"small\":1.5,\"word\":\"a cat\"}",
+    "schema": "Patterns"
+  },
+  {
+    "accept": true,
+    "body": "{\"ascii_ci\":\"ab\",\"big\":1,\"dot\":\"a\",\"end\":\"abc\",\"keys\":{},\"signed\":-9223372036854775808,\"small\":1.5,\"word\":\"a cat\"}",
+    "schema": "Patterns"
+  },
+  {
+    "accept": true,
+    "body": "{\"ascii_ci\":\"ab\",\"big\":1,\"dot\":\"a\",\"end\":\"abc\",\"keys\":{},\"signed\":9223372036854774784,\"small\":1.5,\"word\":\"a cat\"}",
+    "schema": "Patterns"
+  },
+  {
+    "accept": false,
+    "body": "{\"ascii_ci\":\"ab\",\"big\":1,\"dot\":\"a\",\"end\":\"abc\",\"keys\":{},\"signed\":9223372036854775808,\"small\":1.5,\"word\":\"a cat\"}",
+    "schema": "Patterns"
+  },
+  {
+    "accept": false,
+    "body": "{\"ascii_ci\":\"ab\",\"big\":1,\"dot\":\"a\",\"end\":\"abc\",\"keys\":{},\"signed\":1.5,\"small\":1.5,\"word\":\"a cat\"}",
+    "schema": "Patterns"
+  },
+  {
+    "accept": true,
+    "body": "{\"ascii_ci\":\"ab\",\"big\":1,\"dot\":\"a\",\"end\":\"abc\",\"keys\":{},\"signed\":-1,\"small\":3.4028235677973366e+38,\"word\":\"a cat\"}",
+    "schema": "Patterns"
+  },
+  {
+    "accept": false,
+    "body": "{\"ascii_ci\":\"ab\",\"big\":1,\"dot\":\"a\",\"end\":\"abc\",\"keys\":{},\"signed\":-1,\"small\":3.402823567797337e+38,\"word\":\"a cat\"}",
+    "schema": "Patterns"
+  },
+  {
+    "accept": false,
+    "body": "{\"ascii_ci\":\"ab\",\"big\":1,\"dot\":\"a\",\"end\":\"abc\",\"keys\":{},\"signed\":-1,\"small\":1e+39,\"word\":\"a cat\"}",
+    "schema": "Patterns"
+  },
+  {
+    "accept": false,
+    "body": "{\"ascii_ci\":\"ab\",\"big\":1,\"dot\":\"a\",\"end\":\"abc\",\"keys\":{},\"signed\":-1,\"small\":-1e+39,\"word\":\"a cat\"}",
+    "schema": "Patterns"
+  },
+  {
+    "accept": true,
+    "body": "{\"ascii_ci\":\"ab\",\"big\":1,\"dot\":\"a\",\"end\":\"abc\",\"keys\":{\"-1\":\"b\",\"0\":\"a\",\"10\":\"c\"},\"signed\":-1,\"small\":1.5,\"word\":\"a cat\"}",
+    "schema": "Patterns"
+  },
+  {
+    "accept": false,
+    "body": "{\"ascii_ci\":\"ab\",\"big\":1,\"dot\":\"a\",\"end\":\"abc\",\"keys\":{\"01\":\"a\"},\"signed\":-1,\"small\":1.5,\"word\":\"a cat\"}",
+    "schema": "Patterns"
+  },
+  {
+    "accept": false,
+    "body": "{\"ascii_ci\":\"ab\",\"big\":1,\"dot\":\"a\",\"end\":\"abc\",\"keys\":{\"-0\":\"a\"},\"signed\":-1,\"small\":1.5,\"word\":\"a cat\"}",
+    "schema": "Patterns"
+  },
+  {
+    "accept": false,
+    "body": "{\"ascii_ci\":\"ab\",\"big\":1,\"dot\":\"a\",\"end\":\"abc\",\"keys\":{\"-01\":\"a\"},\"signed\":-1,\"small\":1.5,\"word\":\"a cat\"}",
+    "schema": "Patterns"
+  },
+  {
+    "accept": false,
+    "body": "{\"ascii_ci\":\"ab\",\"big\":1,\"dot\":\"a\",\"end\":\"abc\",\"keys\":{\"+1\":\"a\"},\"signed\":-1,\"small\":1.5,\"word\":\"a cat\"}",
+    "schema": "Patterns"
+  },
+  {
+    "accept": false,
+    "body": "{\"ascii_ci\":\"ab\",\"big\":1,\"dot\":\"a\",\"end\":\"abc\",\"keys\":{\"x\":\"a\"},\"signed\":-1,\"small\":1.5,\"word\":\"a cat\"}",
+    "schema": "Patterns"
+  },
+  {
+    "accept": false,
+    "body": "{\"ascii_ci\":\"ab\",\"big\":1,\"dot\":\"a\",\"end\":\"abc\",\"keys\":{\"\\ud800\":\"a\"},\"signed\":-1,\"small\":1.5,\"word\":\"a cat\"}",
+    "schema": "Patterns"
   }
 ]

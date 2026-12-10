@@ -10,8 +10,9 @@
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
     "erasableSyntaxOnly": true,
+    "skipLibCheck": true,
     "types": ["node"],
     "lib": ["es2022", "dom"]
   },
-  "include": ["*.ts", "generated/*.ts", "generated/bare/*.ts"]
+  "include": ["*.ts", "generated/*.ts", "generated/bare/*.ts", "generated/vue/*.ts"]
 }

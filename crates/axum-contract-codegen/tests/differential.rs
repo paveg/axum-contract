@@ -306,12 +306,102 @@ fn order_bodies() -> Vec<Value> {
     out
 }
 
+/// Bodies at the edges of patterns written in Rust's regex syntax and of wide numbers. A body
+/// is JSON text, as a JavaScript client sends it: numbers as `JSON.stringify` writes them, and
+/// `LONE` stands for a lone surrogate escape (`\ud800`), which a `Value` cannot hold.
+fn pattern_bodies() -> Vec<String> {
+    let base = json!({
+        "dot": "a",
+        "ascii_ci": "ab",
+        "end": "abc",
+        "word": "a cat",
+        "big": 1,
+        "signed": -1,
+        "small": 1.5,
+        "keys": {},
+    });
+    let mut out = vec![base.to_string()];
+    let mut set = |key: &str, values: Vec<Value>| {
+        out.extend(
+            values
+                .into_iter()
+                .map(|v| with(&base, &[key], Some(v)).to_string()),
+        );
+    };
+    set(
+        "dot",
+        ["😀", "😀😀😀", "a\rb", "a\nb", "abcd", "", "aLONE"]
+            .map(Value::from)
+            .to_vec(),
+    );
+    set(
+        "ascii_ci",
+        ["AB", "aB", "ac", "ab\n"].map(Value::from).to_vec(),
+    );
+    set("end", ["abc\n", "ABC", "é"].map(Value::from).to_vec());
+    set(
+        "word",
+        ["concat", "cat", "écat", "cat_", "cat!"]
+            .map(Value::from)
+            .to_vec(),
+    );
+    let numbers = |raw: &[&str]| -> Vec<Value> {
+        raw.iter()
+            .map(|n| serde_json::from_str(n).expect("a number"))
+            .collect()
+    };
+    set(
+        "big",
+        numbers(&[
+            "9007199254740994",
+            "18446744073709549568",
+            "18446744073709551616",
+            "1e300",
+            "-1",
+        ]),
+    );
+    set(
+        "signed",
+        numbers(&[
+            "-9007199254740994",
+            "-9223372036854775808",
+            "9223372036854774784",
+            "9223372036854775808",
+            "1.5",
+        ]),
+    );
+    set(
+        "small",
+        numbers(&[
+            "3.4028235677973366e38",
+            "3.402823567797337e38",
+            "1e39",
+            "-1e39",
+        ]),
+    );
+    set(
+        "keys",
+        vec![
+            json!({ "0": "a", "-1": "b", "10": "c" }),
+            json!({ "01": "a" }),
+            json!({ "-0": "a" }),
+            json!({ "-01": "a" }),
+            json!({ "+1": "a" }),
+            json!({ "x": "a" }),
+            json!({ "LONE": "a" }),
+        ],
+    );
+    out.into_iter()
+        .map(|text| text.replace("LONE", r"\ud800"))
+        .collect()
+}
+
 /// Whether the fixture app accepts `body` at `path`: its handler ran, so the status is not
 /// one of the rejections (400 malformed, 422 invalid).
-async fn accepts(app: &axum::Router, path: &str, body: &Value) -> bool {
+async fn accepts(app: &axum::Router, path: &str, body: &str) -> bool {
     let request = Request::post(path)
         .header("content-type", "application/json")
-        .body(Body::from(body.to_string()))
+        .body(Body::from(body.to_owned()))
         .unwrap();
     let status = app.clone().oneshot(request).await.unwrap().status();
     assert!(
@@ -335,13 +425,15 @@ async fn accepts(app: &axum::Router, path: &str, body: &Value) -> bool {
 async fn pl6_corpus_records_the_server_verdicts() {
     let (app, _) = common::app();
     let mut corpus = Vec::new();
+    let text = |bodies: Vec<Value>| bodies.iter().map(Value::to_string).collect::<Vec<_>>();
     for (schema, path, bodies) in [
-        ("CreateUser", "/users", create_user_bodies()),
-        ("Order", "/orders", order_bodies()),
+        ("CreateUser", "/users", text(create_user_bodies())),
+        ("Order", "/orders", text(order_bodies())),
+        ("Patterns", "/patterns", pattern_bodies()),
     ] {
-        for value in bodies {
-            let accept = accepts(&app, path, &value).await;
-            corpus.push(json!({ "schema": schema, "value": value, "accept": accept }));
+        for body in bodies {
+            let accept = accepts(&app, path, &body).await;
+            corpus.push(json!({ "schema": schema, "body": body, "accept": accept }));
         }
     }
     // Calibration: the corpus holds verdicts both ways for each schema.

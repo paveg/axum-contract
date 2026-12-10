@@ -49,14 +49,14 @@ Both are one-off costs: `split` runs once when the app starts, `generate` in a `
 
 ## Generated TypeScript
 
-Minified and gzipped by esbuild, for the test fixture's 11 routes
+Minified and gzipped by esbuild, for the test fixture's 12 routes
 (`crates/axum-contract-codegen/tests/ts/generated`). `types.ts` is types only and adds 0 bytes.
 
 | File | own code | with its library |
 | --- | ---: | ---: |
 | client.ts | 1.2 KB | (no library) |
-| zod.ts | 1.6 KB | 91.6 KB |
-| valibot.ts | 1.7 KB | 4.5 KB |
+| zod.ts | 1.8 KB | 91.9 KB |
+| valibot.ts | 1.9 KB | 4.7 KB |
 
 zod 4's `z` namespace does not tree-shake, so a bundle that uses zod.ts carries most of zod.
 Where bundle size matters (a Worker, a page budget), pick valibot.

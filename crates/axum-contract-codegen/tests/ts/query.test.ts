@@ -92,3 +92,9 @@ test("TQ4: a mutation sends its input and reports a declared problem as its erro
   assert.ok(isProblemError(error));
   assert.deepEqual(error.problem, taken);
 });
+
+test("TQ5: an operation without a success body resolves to null, which TanStack Query accepts", async () => {
+  const { queries, client } = setup(() => new Response(null, { status: 200 }));
+  assert.equal(await client.fetchQuery(queries.queryOptions("HEAD /ping", {})), null);
+  assert.equal(client.getQueryState(["HEAD /ping", {}])?.status, "success");
+});

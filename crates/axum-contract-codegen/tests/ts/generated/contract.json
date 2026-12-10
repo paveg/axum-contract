@@ -90,6 +90,22 @@
       ]
     },
     {
+      "method": "POST",
+      "path": "/patterns",
+      "body": {
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/Patterns"
+        }
+      },
+      "problems": [
+        "https://api.example.com/problems/malformed-request",
+        "https://api.example.com/problems/payload-too-large",
+        "https://api.example.com/problems/unsupported-media-type",
+        "https://api.example.com/problems/validation-failed"
+      ]
+    },
+    {
       "method": "HEAD",
       "path": "/ping",
       "response": {
@@ -718,6 +734,64 @@
       },
       "required": [
         "page"
+      ],
+      "type": "object"
+    },
+    "Patterns": {
+      "description": "Patterns in Rust's regex syntax and wide numbers, for the differential test.",
+      "properties": {
+        "ascii_ci": {
+          "description": "Case-insensitive, ASCII-only: a group JavaScript has no syntax for.",
+          "pattern": "(?i-u)^ab$",
+          "type": "string"
+        },
+        "big": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "dot": {
+          "description": "`.` is any character but `\\n`, emoji included.",
+          "pattern": "^.{1,3}$",
+          "type": "string"
+        },
+        "end": {
+          "description": "`\\z`: the very end, no trailing newline.",
+          "pattern": "^[a-z]+\\z",
+          "type": "string"
+        },
+        "keys": {
+          "additionalProperties": false,
+          "patternProperties": {
+            "^-?\\d+$": {
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "signed": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "small": {
+          "format": "float",
+          "type": "number"
+        },
+        "word": {
+          "description": "An ASCII word boundary (garde's regex build has no Unicode `\\b`).",
+          "pattern": "(?-u:\\b)cat(?-u:\\b)",
+          "type": "string"
+        }
+      },
+      "required": [
+        "dot",
+        "ascii_ci",
+        "end",
+        "word",
+        "big",
+        "signed",
+        "small",
+        "keys"
       ],
       "type": "object"
     },

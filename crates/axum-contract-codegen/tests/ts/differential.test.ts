@@ -7,22 +7,23 @@ import * as v from "valibot";
 import * as zod from "./generated/zod.ts";
 import * as valibot from "./generated/valibot.ts";
 
-type Entry = { schema: "CreateUser" | "Order"; value: unknown; accept: boolean };
+// `body` is the JSON text sent to the server; the schemas see what JSON.parse makes of it.
+type Entry = { schema: "CreateUser" | "Order" | "Patterns"; body: string; accept: boolean };
 
 const corpus: Entry[] = JSON.parse(
 	readFileSync(new URL("./generated/corpus.json", import.meta.url), "utf8"),
 );
 
 const verdicts = {
-	zod: (e: Entry) => zod[e.schema].safeParse(e.value).success,
-	valibot: (e: Entry) => v.safeParse(valibot[e.schema], e.value).success,
+	zod: (e: Entry) => zod[e.schema].safeParse(JSON.parse(e.body)).success,
+	valibot: (e: Entry) => v.safeParse(valibot[e.schema], JSON.parse(e.body)).success,
 };
 
 for (const [lib, verdict] of Object.entries(verdicts)) {
 	test(`PL6 ${lib} agrees with the server`, () => {
 		const mismatches = corpus
 			.filter((e) => verdict(e) !== e.accept)
-			.map((e) => `${e.schema} ${JSON.stringify(e.value)}: server ${e.accept ? "accepts" : "rejects"}`);
+			.map((e) => `${e.schema} ${e.body}: server ${e.accept ? "accepts" : "rejects"}`);
 		assert.deepEqual(mismatches, []);
 	});
 }

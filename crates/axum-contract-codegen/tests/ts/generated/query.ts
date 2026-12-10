@@ -36,20 +36,35 @@ const unwrap = async <K extends keyof Operations>(
   });
 };
 
+/**
+ * Operations that can be queries: their input fits in a query key. TanStack Query hashes keys as
+ * JSON, where every `ArrayBuffer` is `{}`, so an operation with a binary body is a mutation only.
+ */
+export type QueryOperation = {
+  [K in keyof Operations]: Operations[K]["input"] extends { body: ArrayBuffer } ? never : K;
+}[keyof Operations];
+
+/** A query's data: the success body, or `null` for an operation without one (TanStack Query refuses `undefined`). */
+export type QueryData<K extends keyof Operations> = [Operations[K]["response"]] extends [undefined]
+  ? null
+  : Operations[K]["response"];
+
 /** The query key of `operation` with `input`. `[operation]` alone matches every input, as in `invalidateQueries`. */
-export const queryKey = <K extends keyof Operations>(operation: K, input: Operations[K]["input"]) =>
+export const queryKey = <K extends QueryOperation>(operation: K, input: Operations[K]["input"]) =>
   [operation, input] as const;
 
 /** Query and mutation options for every operation, sent through `client`. */
 export const createQueries = (client: ReturnType<typeof createClient>) => ({
   /**
    * Options for `useQuery`, `useSuspenseQuery`, `fetchQuery` and the like: `data` is the success
-   * body and `error` a `QueryError`. A declared problem rejects the query.
+   * body (`null` when the operation has none) and `error` a `QueryError`. A declared problem
+   * rejects the query.
    */
-  queryOptions: <K extends keyof Operations>(operation: K, input: Operations[K]["input"]) =>
-    tanstackQueryOptions<Operations[K]["response"], QueryError<K>, Operations[K]["response"], readonly [K, Operations[K]["input"]]>({
+  queryOptions: <K extends QueryOperation>(operation: K, input: Operations[K]["input"]) =>
+    tanstackQueryOptions<QueryData<K>, QueryError<K>, QueryData<K>, readonly [K, Operations[K]["input"]]>({
       queryKey: queryKey(operation, input),
-      queryFn: ({ signal }) => unwrap(operation, client.request(operation, input, { signal })),
+      queryFn: async ({ signal }: { signal: AbortSignal }) =>
+        ((await unwrap(operation, client.request(operation, input, { signal }))) ?? null) as QueryData<K>,
     }),
 
   /** Options for `useMutation`: `mutate(input)` sends `operation`, and `error` is a `QueryError`. */

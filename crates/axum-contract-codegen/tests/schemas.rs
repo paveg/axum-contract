@@ -61,55 +61,55 @@ fn zv1_forms() {
         (json!(true), "z.unknown()", "v.unknown()"),
         (json!(false), "z.never()", "v.never()"),
         (json!({ "description": "x" }), "z.unknown()", "v.unknown()"),
-        (json!({ "type": "string" }), "z.string()", "v.string()"),
+        (json!({ "type": "string" }), "text()", "text()"),
         (
             json!({ "type": "string", "minLength": 1, "maxLength": 5, "pattern": "^a\"$" }),
-            "z.string().min(1).max(5).regex(new RegExp(\"^a\\\"$\"))",
-            "v.pipe(v.string(), v.check((s) => chars(s) >= 1, \"too few characters\"), v.check((s) => chars(s) <= 5, \"too many characters\"), v.regex(new RegExp(\"^a\\\"$\")))",
+            "text().min(1).max(5).regex(new RegExp(\"^a\\\"$\", \"u\"))",
+            "v.pipe(text(), v.check((s) => chars(s) >= 1, \"too few characters\"), v.check((s) => chars(s) <= 5, \"too many characters\"), v.regex(new RegExp(\"^a\\\"$\", \"u\")))",
         ),
         (
             json!({ "type": "string", "format": "email", "maxLength": 9 }),
-            "z.string().max(9).refine(isEmail, \"Invalid email address\")",
-            "v.pipe(v.string(), v.check((s) => chars(s) <= 9, \"too many characters\"), v.check(isEmail, \"Invalid email address\"))",
+            "text().max(9).refine(isEmail, \"Invalid email address\")",
+            "v.pipe(text(), v.check((s) => chars(s) <= 9, \"too many characters\"), v.check(isEmail, \"Invalid email address\"))",
         ),
         (
             json!({ "type": "string", "format": "uri" }),
-            "z.url()",
-            "v.pipe(v.string(), v.url())",
+            "z.url().refine(wellFormed, \"Invalid string: lone surrogate\")",
+            "v.pipe(text(), v.url())",
         ),
         (
             json!({ "type": "string", "format": "url" }),
-            "z.url()",
-            "v.pipe(v.string(), v.url())",
+            "z.url().refine(wellFormed, \"Invalid string: lone surrogate\")",
+            "v.pipe(text(), v.url())",
         ),
         (
             json!({ "type": "string", "format": "uuid" }),
-            "z.uuid()",
-            "v.pipe(v.string(), v.uuid())",
+            "z.uuid().refine(wellFormed, \"Invalid string: lone surrogate\")",
+            "v.pipe(text(), v.uuid())",
         ),
         (
             json!({ "type": "string", "format": "date-time" }),
-            "z.iso.datetime({ offset: true })",
-            "v.pipe(v.string(), v.isoTimestamp())",
+            "z.iso.datetime({ offset: true }).refine(wellFormed, \"Invalid string: lone surrogate\")",
+            "v.pipe(text(), v.isoTimestamp())",
         ),
         (
             json!({ "type": "string", "format": "date" }),
-            "z.iso.date()",
-            "v.pipe(v.string(), v.isoDate())",
+            "z.iso.date().refine(wellFormed, \"Invalid string: lone surrogate\")",
+            "v.pipe(text(), v.isoDate())",
         ),
         (
             json!({ "type": "string", "format": "ipv4" }),
-            "z.ipv4()",
-            "v.pipe(v.string(), v.ipv4())",
+            "z.ipv4().refine(wellFormed, \"Invalid string: lone surrogate\")",
+            "v.pipe(text(), v.ipv4())",
         ),
         (
             json!({ "type": "string", "format": "ipv6" }),
-            "z.ipv6()",
-            "v.pipe(v.string(), v.ipv6())",
+            "z.ipv6().refine(wellFormed, \"Invalid string: lone surrogate\")",
+            "v.pipe(text(), v.ipv6())",
         ),
         (
             json!({ "type": "integer" }),
-            "z.int()",
+            "z.number().refine(Number.isInteger, \"Invalid input: expected int\")",
             "v.pipe(v.number(), v.integer())",
         ),
         (json!({ "type": "number" }), "z.number()", "v.number()"),
@@ -117,14 +117,14 @@ fn zv1_forms() {
         (json!({ "type": "null" }), "z.null()", "v.null()"),
         (
             json!({ "type": ["string", "null"] }),
-            "z.nullable(z.string())",
-            "v.nullable(v.string())",
+            "z.nullable(text())",
+            "v.nullable(text())",
         ),
         (json!({ "type": ["null"] }), "z.null()", "v.null()"),
         (
             json!({ "type": ["string", "boolean"] }),
-            "z.union([z.string(), z.boolean()])",
-            "v.union([v.string(), v.boolean()])",
+            "z.union([text(), z.boolean()])",
+            "v.union([text(), v.boolean()])",
         ),
         (
             json!({ "const": "a" }),
@@ -152,18 +152,18 @@ fn zv1_forms() {
         (json!({ "anyOf": [] }), "z.never()", "v.never()"),
         (
             json!({ "anyOf": [{ "type": "string" }, { "type": "null" }] }),
-            "z.union([z.string(), z.null()])",
-            "v.union([v.string(), v.null()])",
+            "z.union([text(), z.null()])",
+            "v.union([text(), v.null()])",
         ),
         (
             json!({ "allOf": [{ "type": "string" }, { "minLength": 1 }, true] }),
-            "z.intersection(z.intersection(z.string(), z.unknown()), z.unknown())",
-            "v.intersect([v.string(), v.unknown(), v.unknown()])",
+            "z.intersection(z.intersection(text(), z.unknown()), z.unknown())",
+            "v.intersect([text(), v.unknown(), v.unknown()])",
         ),
         (
             json!({ "type": "string", "oneOf": [{ "type": "string" }, { "type": "null" }] }),
-            "z.intersection(z.string(), z.union([z.string(), z.null()]))",
-            "v.intersect([v.string(), v.union([v.string(), v.null()])])",
+            "z.intersection(text(), z.union([text(), z.null()]))",
+            "v.intersect([text(), v.union([text(), v.null()])])",
         ),
     ];
     for (schema, zod, valibot) in cases {
@@ -211,13 +211,13 @@ fn zv2_numbers() {
         ),
         (
             json!({ "type": "integer", "format": "int64" }),
-            "z.int()",
-            "v.pipe(v.number(), v.integer())",
+            "z.number().refine(Number.isInteger, \"Invalid input: expected int\").gte(-9223372036854776000).lte(9223372036854775000)",
+            "v.pipe(v.number(), v.integer(), v.minValue(-9223372036854776000), v.maxValue(9223372036854775000))",
         ),
         (
             json!({ "type": "integer", "format": "uint64", "minimum": 0 }),
-            "z.int().gte(0)",
-            "v.pipe(v.number(), v.integer(), v.minValue(0))",
+            "z.number().refine(Number.isInteger, \"Invalid input: expected int\").gte(0).lte(18446744073709550000)",
+            "v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(18446744073709550000))",
         ),
         // The tighter of the rule and the type wins, on each side.
         // On a tie the rule's own spelling is kept.
@@ -282,13 +282,13 @@ fn zv3_arrays() {
         ),
         (
             json!({ "type": "array", "items": { "type": "string" }, "minItems": 1, "maxItems": 2 }),
-            "z.array(z.string()).min(1).max(2)",
-            "v.pipe(v.array(v.string()), v.minLength(1), v.maxLength(2))",
+            "z.array(text()).min(1).max(2)",
+            "v.pipe(v.array(text()), v.minLength(1), v.maxLength(2))",
         ),
         (
             json!({ "type": "array", "items": { "type": "string" }, "uniqueItems": true, "minItems": 1, "maxItems": 2 }),
-            "z.array(z.string()).refine((a) => distinct(a) >= 1, \"too few distinct items\").refine((a) => distinct(a) <= 2, \"too many distinct items\")",
-            "v.pipe(v.array(v.string()), v.check((a) => distinct(a) >= 1, \"too few distinct items\"), v.check((a) => distinct(a) <= 2, \"too many distinct items\"))",
+            "z.array(text()).refine((a) => distinct(a) >= 1, \"too few distinct items\").refine((a) => distinct(a) <= 2, \"too many distinct items\")",
+            "v.pipe(v.array(text()), v.check((a) => distinct(a) >= 1, \"too few distinct items\"), v.check((a) => distinct(a) <= 2, \"too many distinct items\"))",
         ),
         (
             json!({ "type": "array", "uniqueItems": true }),
@@ -302,23 +302,23 @@ fn zv3_arrays() {
         ),
         (
             json!({ "type": "array", "prefixItems": [{ "type": "string" }, { "type": "boolean" }], "minItems": 2, "maxItems": 2 }),
-            "z.tuple([z.string(), z.boolean()])",
-            "v.strictTuple([v.string(), v.boolean()])",
+            "z.tuple([text(), z.boolean()])",
+            "v.strictTuple([text(), v.boolean()])",
         ),
         (
             json!({ "type": "array", "prefixItems": [{ "type": "string" }], "items": { "type": "null" }, "minItems": 1 }),
-            "z.tuple([z.string()], z.null())",
-            "v.tupleWithRest([v.string()], v.null())",
+            "z.tuple([text()], z.null())",
+            "v.tupleWithRest([text()], v.null())",
         ),
         (
             json!({ "type": "array", "prefixItems": [{ "type": "string" }], "minItems": 1, "maxItems": 3 }),
-            "z.tuple([z.string()], z.unknown())",
-            "v.tupleWithRest([v.string()], v.unknown())",
+            "z.tuple([text()], z.unknown())",
+            "v.tupleWithRest([text()], v.unknown())",
         ),
         (
             json!({ "type": "array", "prefixItems": [{ "type": "string" }], "items": false, "uniqueItems": true }),
-            "z.tuple([z.string()])",
-            "v.strictTuple([v.string()])",
+            "z.tuple([text()])",
+            "v.strictTuple([text()])",
         ),
     ];
     for (schema, zod, valibot) in cases {
@@ -344,8 +344,8 @@ fn zv4_objects() {
     let cases = [
         (
             json!({ "type": "object", "properties": { "a": { "type": "string" }, "b-c": { "type": "boolean" } }, "required": ["a"] }),
-            "z.object({ a: z.string(), \"b-c\": z.boolean().exactOptional() })",
-            "v.object({ a: v.string(), \"b-c\": v.exactOptional(v.boolean()) })",
+            "z.object({ a: text(), \"b-c\": z.boolean().exactOptional() })",
+            "v.object({ a: text(), \"b-c\": v.exactOptional(v.boolean()) })",
         ),
         (
             json!({ "properties": { "a": true }, "additionalProperties": true }),
@@ -364,18 +364,18 @@ fn zv4_objects() {
         ),
         (
             json!({ "type": "object" }),
-            "z.record(z.string(), z.unknown())",
-            "noArray(v.record(v.string(), v.unknown()))",
+            "z.record(text(), z.unknown())",
+            "noArray(v.record(text(), v.unknown()))",
         ),
         (
             json!({ "type": "object", "additionalProperties": false }),
-            "z.record(z.string(), z.never())",
-            "noArray(v.record(v.string(), v.never()))",
+            "z.record(text(), z.never())",
+            "noArray(v.record(text(), v.never()))",
         ),
         (
             json!({ "type": "object", "additionalProperties": { "type": "null" } }),
-            "z.record(z.string(), z.null())",
-            "noArray(v.record(v.string(), v.null()))",
+            "z.record(text(), z.null())",
+            "noArray(v.record(text(), v.null()))",
         ),
         (
             json!({ "oneOf": [branch("a", json!({})), branch("b", json!({ "x": { "type": "null" } }))] }),
@@ -403,8 +403,8 @@ fn zv4_objects() {
         ),
         (
             json!({ "anyOf": [{ "type": "string" }, { "type": "null" }] }),
-            "z.union([z.string(), z.null()])",
-            "v.union([v.string(), v.null()])",
+            "z.union([text(), z.null()])",
+            "v.union([text(), v.null()])",
         ),
     ];
     for (schema, zod, valibot) in cases {
@@ -599,8 +599,8 @@ fn zv8_wire_shapes() {
     let cases = [
         (
             json!({ "type": ["object", "null"], "properties": {}, "oneOf": [{ "type": "string" }] }),
-            "z.nullable(z.intersection(z.object({  }), z.string()))",
-            "v.nullable(v.intersect([noArray(v.object({  })), v.string()]))",
+            "z.nullable(z.intersection(z.object({  }), text()))",
+            "v.nullable(v.intersect([noArray(v.object({  })), text()]))",
         ),
         (json!({ "type": ["null"] }), "z.null()", "v.null()"),
         (
@@ -615,23 +615,23 @@ fn zv8_wire_shapes() {
         ),
         (
             json!({ "type": "object", "patternProperties": { "^\\d+$": { "type": "string" } } }),
-            "z.record(z.string().regex(new RegExp(\"^\\\\d+$\")), z.string())",
-            "noArray(v.record(v.pipe(v.string(), v.regex(new RegExp(\"^\\\\d+$\"))), v.string()))",
+            "z.record(text().regex(/^(?:0|[1-9][0-9]*)$/), text())",
+            "noArray(v.record(v.pipe(text(), v.regex(/^(?:0|[1-9][0-9]*)$/)), text()))",
         ),
         (
             json!({ "type": "object", "patternProperties": { "^a$": { "type": "string" }, "^b$": { "type": "null" } } }),
-            "z.record(z.string(), z.union([z.string(), z.null()]))",
-            "noArray(v.record(v.string(), v.union([v.string(), v.null()])))",
+            "z.record(text(), z.union([text(), z.null()]))",
+            "noArray(v.record(text(), v.union([text(), v.null()])))",
         ),
         (
             json!({ "type": "object", "patternProperties": { "^a$": { "type": "string" } }, "additionalProperties": { "type": "null" } }),
-            "z.record(z.string(), z.union([z.string(), z.null()]))",
-            "noArray(v.record(v.string(), v.union([v.string(), v.null()])))",
+            "z.record(text(), z.union([text(), z.null()]))",
+            "noArray(v.record(text(), v.union([text(), v.null()])))",
         ),
         (
             json!({ "type": "object", "properties": { "n": true }, "required": ["n"], "patternProperties": { "^a$": { "type": "string" } }, "additionalProperties": false }),
-            "z.object({ n: z.unknown() }).catchall(z.string())",
-            "v.objectWithRest({ n: v.unknown() }, v.string())",
+            "z.object({ n: z.unknown() }).catchall(text())",
+            "v.objectWithRest({ n: v.unknown() }, text())",
         ),
     ];
     for (schema, zod, valibot) in cases {

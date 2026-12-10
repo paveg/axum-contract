@@ -524,3 +524,62 @@ fn bc9_tuples_extra_members_and_whole_numbers() {
         ["POST /x body.a: the server now accepts less: type integer became string"]
     );
 }
+
+/// BC10: members beside a `oneOf` (a flattened enum next to named fields), a list that became a
+/// set under the same `minItems`, and a member newly named beside a flattened map.
+#[test]
+fn bc10_members_beside_choices_sets_and_flattened_maps() {
+    let choices = json!([
+        { "type": "object", "properties": { "kind": { "const": "cash" } }, "required": ["kind"] },
+        { "type": "object", "properties": { "kind": { "const": "card" } }, "required": ["kind"] },
+    ]);
+    let flat = json!({ "type": "object", "oneOf": choices });
+    let with_customer = json!({
+        "type": "object",
+        "oneOf": choices,
+        "properties": { "customer": { "type": "string" } },
+        "required": ["customer"],
+    });
+    assert_eq!(
+        input(&flat, &with_customer),
+        ["POST /x body.customer: a new required member"]
+    );
+    assert_eq!(
+        output(&with_customer, &flat),
+        ["POST /x response.customer: no longer always sent"]
+    );
+    let optional = json!({
+        "type": "object",
+        "oneOf": choices,
+        "properties": { "customer": { "type": "string" } },
+    });
+    assert_eq!(input(&flat, &optional), Vec::<String>::new());
+    assert_eq!(input(&with_customer, &with_customer), Vec::<String>::new());
+
+    let list = json!({ "type": "array", "items": { "type": "string" }, "minItems": 2 });
+    let set = json!({ "type": "array", "items": { "type": "string" }, "minItems": 2, "uniqueItems": true });
+    assert_eq!(
+        input(&list, &set),
+        ["POST /x body: the server now accepts less: `minItems` now counts distinct items"]
+    );
+    let one = json!({ "type": "array", "items": { "type": "string" }, "minItems": 1 });
+    let one_set = json!({ "type": "array", "items": { "type": "string" }, "minItems": 1, "uniqueItems": true });
+    assert_eq!(input(&one, &one_set), Vec::<String>::new());
+
+    let map = json!({ "type": "object", "additionalProperties": { "type": "string" } });
+    let typed = json!({
+        "type": "object",
+        "properties": { "level": { "type": ["integer", "null"] } },
+        "additionalProperties": { "type": "string" },
+    });
+    assert_eq!(
+        input(&map, &typed),
+        ["POST /x body.level: the server now accepts less: type string became integer | null"]
+    );
+    let same = json!({
+        "type": "object",
+        "properties": { "level": { "type": "string" } },
+        "additionalProperties": { "type": "string" },
+    });
+    assert_eq!(input(&map, &same), Vec::<String>::new());
+}

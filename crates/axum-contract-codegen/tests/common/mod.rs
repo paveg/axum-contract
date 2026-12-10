@@ -224,6 +224,31 @@ struct Item {
     quantity: i32,
 }
 
+/// Patterns in Rust's regex syntax and wide numbers, for the differential test.
+#[derive(Deserialize, JsonSchema, garde::Validate)]
+pub struct Patterns {
+    /// `.` is any character but `\n`, emoji included.
+    #[garde(pattern(r"^.{1,3}$"))]
+    dot: String,
+    /// Case-insensitive, ASCII-only: a group JavaScript has no syntax for.
+    #[garde(pattern(r"(?i-u)^ab$"))]
+    ascii_ci: String,
+    /// `\z`: the very end, no trailing newline.
+    #[garde(pattern(r"^[a-z]+\z"))]
+    end: String,
+    /// An ASCII word boundary (garde's regex build has no Unicode `\b`).
+    #[garde(pattern(r"(?-u:\b)cat(?-u:\b)"))]
+    word: String,
+    #[garde(skip)]
+    big: u64,
+    #[garde(skip)]
+    signed: i64,
+    #[garde(skip)]
+    small: f32,
+    #[garde(skip)]
+    keys: BTreeMap<i32, String>,
+}
+
 #[derive(Deserialize, JsonSchema, garde::Validate)]
 struct Login {
     #[garde(length(min = 1))]
@@ -270,6 +295,10 @@ async fn create_order(Valid(Json(_)): Valid<Json<Order>>) -> StatusCode {
     StatusCode::CREATED
 }
 
+async fn create_patterns(Valid(Json(_)): Valid<Json<Patterns>>) -> StatusCode {
+    StatusCode::CREATED
+}
+
 async fn health() -> &'static str {
     "ok"
 }
@@ -284,6 +313,7 @@ pub fn app() -> (axum::Router, Contract) {
         .route("/files/{owner}/{*rest}", routing::get(read_file))
         .route("/login", routing::post(login))
         .route("/orders", routing::post(create_order))
+        .route("/patterns", routing::post(create_patterns))
         .route("/health", routing::get(health))
         .route("/reports", routing::get(report))
         .route("/blobs", routing::put(put_blob))

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Minified + gzipped size of the TypeScript files codegen writes for the test fixture (11 routes),
+# Minified + gzipped size of the TypeScript files codegen writes for the test fixture (12 routes),
 # bundled by esbuild. "own" leaves zod and valibot out; "with library" bundles what the file uses.
 # Needs `npm ci` in crates/axum-contract-codegen/tests/ts first (zod, valibot). Results: docs/performance.md.
 set -euo pipefail

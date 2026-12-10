@@ -24,6 +24,7 @@ mod breaking;
 mod client;
 mod names;
 mod query;
+mod regex;
 mod schema;
 mod ts;
 
@@ -46,6 +47,15 @@ pub mod __private {
     pub use crate::names::{doc_comment, identifier, problem_name, property_key, string_literal};
     pub use crate::schema::{Lib, Writer};
     pub use crate::ts::parenthesize;
+
+    /// A Rust `regex` pattern as a JavaScript `RegExp` source for the `u` flag.
+    ///
+    /// # Errors
+    ///
+    /// Why the pattern has no JavaScript form.
+    pub fn regex_to_js(pattern: &str) -> Result<String, String> {
+        crate::regex::to_js(pattern)
+    }
 
     /// Whether an `UPDATE_CONTRACT` value asks for rewriting: set, and neither empty nor `0`.
     #[must_use]
@@ -282,8 +292,8 @@ impl Targets {
 
     /// Also write `query.ts`: query and mutation options for every operation, whose `error` is
     /// the operation's problem union. `module` is the package that `query.ts` imports
-    /// `queryOptions` and `mutationOptions` from: a TanStack Query 5 adapter such as
-    /// `@tanstack/react-query` or `@tanstack/vue-query`.
+    /// `queryOptions` and `mutationOptions` from: a TanStack Query 5 adapter that exports both,
+    /// such as `@tanstack/react-query`, `@tanstack/vue-query` or `@tanstack/svelte-query` 6.
     #[must_use]
     pub fn tanstack_query(mut self, module: impl Into<String>) -> Self {
         self.tanstack_query = Some(module.into());
@@ -678,6 +688,9 @@ fn schemas_ts(contract: &Contract, lib: Lib) -> Result<String, CodegenError> {
         );
     }
     let mut helpers = String::new();
+    if body.contains("text()") || body.contains("wellFormed") {
+        helpers.push_str(schema::text_helper(lib));
+    }
     for (used, helper) in schema::HELPERS {
         if body.contains(used) {
             helpers.push_str(helper);
