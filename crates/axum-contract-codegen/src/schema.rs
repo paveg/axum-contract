@@ -61,6 +61,28 @@ const KNOWN: &[&str] = &[
     "uniqueItems",
 ];
 
+/// The string schema: JSON text cannot carry a lone UTF-16 surrogate (half of an emoji, say),
+/// so the server refuses one. Emitted, per library, when `text()` is used.
+pub(crate) fn text_helper(lib: Lib) -> &'static str {
+    // `wellFormed` is its own name because zod's format schemas (`z.url()`) refine with it.
+    match lib {
+        Lib::Zod => {
+            r#"
+/** Whether a string has no lone UTF-16 surrogate (half of an emoji), which JSON text cannot carry. */
+const wellFormed = (s: string): boolean => !/\p{Cs}/u.test(s);
+const text = () => z.string().refine(wellFormed, "Invalid string: lone surrogate");
+"#
+        }
+        Lib::Valibot => {
+            r#"
+/** Whether a string has no lone UTF-16 surrogate (half of an emoji), which JSON text cannot carry. */
+const wellFormed = (s: string): boolean => !/\p{Cs}/u.test(s);
+const text = () => v.pipe(v.string(), v.check(wellFormed, "Invalid string: lone surrogate"));
+"#
+        }
+    }
+}
+
 /// Functions the generated schemas call, each emitted only when its name is used.
 pub(crate) const HELPERS: &[(&str, &str)] = &[
     (
@@ -380,19 +402,21 @@ impl Writer<'_> {
             }
         }
         if let Some(p) = object.get("pattern").and_then(Value::as_str) {
-            checks.push(self.check(
-                "regex",
-                "regex",
-                &format!("new RegExp({})", string_literal(p)),
-            ));
+            checks.push(self.check("regex", "regex", &regex(p, at)?));
         }
         if format == Some("email") {
             checks.push(self.refine("isEmail", "Invalid email address"));
         }
         Ok(match self.lib {
-            Lib::Zod => base.unwrap_or_else(|| "z.string()".to_owned()) + &checks.concat(),
+            Lib::Zod => match base {
+                Some(base) => {
+                    base + &self.refine("wellFormed", "Invalid string: lone surrogate")
+                        + &checks.concat()
+                }
+                None => "text()".to_owned() + &checks.concat(),
+            },
             Lib::Valibot => pipe(
-                "v.string()",
+                "text()",
                 &base.into_iter().chain(checks).collect::<Vec<_>>(),
             ),
         })
@@ -424,22 +448,43 @@ impl Writer<'_> {
         if integer && self.lib == Lib::Valibot {
             checks.push("v.integer()".to_owned());
         }
-        // A fixed-width integer's own range, which serde enforces even without a rule.
+        // zod's `z.int()` stops at `Number.MAX_SAFE_INTEGER`; a 64-bit integer goes past it.
+        let wide = integer
+            && object
+                .get("format")
+                .and_then(Value::as_str)
+                .is_none_or(|f| type_range(f).is_none_or(|(_, max)| max > 9_007_199_254_740_991.0));
+        if wide && self.lib == Lib::Zod {
+            checks.push(self.refine("Number.isInteger", "Invalid input: expected int"));
+        }
+        // A fixed-width number's own range, which serde enforces even without a rule.
         let (type_min, type_max) = object
             .get("format")
             .and_then(Value::as_str)
-            .and_then(integer_range)
+            .and_then(type_range)
             .map_or((None, None), |(min, max)| (Some(min), Some(max)));
-        let bound = |keyword: &str, own: Option<f64>, tighter: fn(f64, f64) -> bool| {
-            let explicit = object.get(keyword).and_then(Value::as_f64);
-            match (explicit, own) {
-                (Some(e), Some(o)) if tighter(o, e) => Some(o.to_string()),
-                (Some(_), _) => object.get(keyword).map(Value::to_string),
-                (None, own) => own.map(|o| o.to_string()),
-            }
-        };
-        let min = bound("minimum", type_min, |own, explicit| own > explicit);
-        let max = bound("maximum", type_max, |own, explicit| own < explicit);
+        let bound =
+            |keyword: &str, exclusive: &str, own: Option<f64>, tighter: fn(f64, f64) -> bool| {
+                let explicit = object.get(keyword).and_then(Value::as_f64);
+                // An exclusive bound at least as tight makes the type's own range redundant.
+                let own = own.filter(|&o| {
+                    object
+                        .get(exclusive)
+                        .and_then(Value::as_f64)
+                        .is_none_or(|x| tighter(o, x))
+                });
+                match (explicit, own) {
+                    (Some(e), Some(o)) if tighter(o, e) => Some(o.to_string()),
+                    (Some(_), _) => object.get(keyword).map(Value::to_string),
+                    (None, own) => own.map(|o| o.to_string()),
+                }
+            };
+        let min = bound("minimum", "exclusiveMinimum", type_min, |own, other| {
+            own > other
+        });
+        let max = bound("maximum", "exclusiveMaximum", type_max, |own, other| {
+            own < other
+        });
         for (value, zod, valibot) in [(min, "gte", "minValue"), (max, "lte", "maxValue")] {
             if let Some(value) = value {
                 checks.push(self.check(zod, valibot, &value));
@@ -456,7 +501,13 @@ impl Writer<'_> {
         }
         Ok(match self.lib {
             Lib::Zod => {
-                (if integer { "z.int()" } else { "z.number()" }).to_owned() + &checks.concat()
+                (if integer && !wide {
+                    "z.int()"
+                } else {
+                    "z.number()"
+                })
+                .to_owned()
+                    + &checks.concat()
             }
             Lib::Valibot => pipe("v.number()", &checks),
         })
@@ -579,17 +630,10 @@ impl Writer<'_> {
                 Some(Some(schema)) => schema.clone(),
             };
             // A single pattern also checks the keys, as the server's parse of them does.
-            let key = match (only_pattern, self.lib) {
-                (None, _) => self.call("string", ""),
-                (Some(p), Lib::Zod) => {
-                    format!("z.string().regex(new RegExp({}))", string_literal(&p))
-                }
-                (Some(p), Lib::Valibot) => {
-                    format!(
-                        "v.pipe(v.string(), v.regex(new RegExp({})))",
-                        string_literal(&p)
-                    )
-                }
+            let key = match (only_pattern.as_deref().map(key_pattern), self.lib) {
+                (None, _) => "text()".to_owned(),
+                (Some(p), Lib::Zod) => format!("text().regex({})", p?),
+                (Some(p), Lib::Valibot) => format!("v.pipe(text(), v.regex({}))", p?),
             };
             return Ok(self.objects_only(self.call("record", &format!("{key}, {value}"))));
         };
@@ -638,9 +682,11 @@ impl Writer<'_> {
     }
 }
 
-/// The range of a fixed-width integer `format` up to 32 bits. Wider ones exceed what a
-/// JavaScript number holds exactly, so they get no implicit bound.
-fn integer_range(format: &str) -> Option<(f64, f64)> {
+/// The range of a fixed-width number `format`, as the largest and smallest `f64` that serde
+/// still reads as that type. 64-bit integers stop one `f64` short of 2^63 / 2^64, the last values
+/// whose JSON text fits; an `f32` stops where `serde_json` (with `float_roundtrip`) says "number
+/// out of range".
+fn type_range(format: &str) -> Option<(f64, f64)> {
     Some(match format {
         "int8" => (i8::MIN.into(), i8::MAX.into()),
         "int16" => (i16::MIN.into(), i16::MAX.into()),
@@ -648,7 +694,32 @@ fn integer_range(format: &str) -> Option<(f64, f64)> {
         "uint8" => (0.0, u8::MAX.into()),
         "uint16" => (0.0, u16::MAX.into()),
         "uint32" => (0.0, u32::MAX.into()),
+        "int64" | "int" => (-9_223_372_036_854_775_808.0, 9_223_372_036_854_774_784.0),
+        "uint64" | "uint" => (0.0, 18_446_744_073_709_549_568.0),
+        "float" => (-3.402_823_567_797_336_6e38, 3.402_823_567_797_336_6e38),
         _ => return None,
+    })
+}
+
+/// `new RegExp(source, "u")` for a garde / validator `pattern`, or an error naming it.
+fn regex(pattern: &str, at: &str) -> Result<String, CodegenError> {
+    crate::regex::to_js(pattern)
+        .map(|js| format!("new RegExp({}, \"u\")", string_literal(&js)))
+        .map_err(|why| {
+            CodegenError::unsupported(
+                &format!("{at}/pattern"),
+                &format!("pattern {pattern}: {why}"),
+            )
+        })
+}
+
+/// The check on a map's keys. schemars marks integer keys `^\d+$` / `^-?\d+$`; `serde_json`
+/// reads them as JSON numbers, which refuse leading zeros (and `-0` for a signed key).
+fn key_pattern(pattern: &str) -> Result<String, CodegenError> {
+    Ok(match pattern {
+        r"^\d+$" => r"/^(?:0|[1-9][0-9]*)$/".to_owned(),
+        r"^-?\d+$" => r"/^(?:0|-?[1-9][0-9]*)$/".to_owned(),
+        other => regex(other, "/patternProperties")?,
     })
 }
 

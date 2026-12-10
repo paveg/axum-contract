@@ -219,10 +219,19 @@ the library's own check:
   client.
 - **Sets** (`BTreeSet`, `HashSet`): serde drops repeated items without an error, so repeats are
   allowed and `minItems`/`maxItems` count distinct items.
-- **Integers** narrower than 64 bits get their type's range (`u8` is 0 to 255) even without a
-  rule. 64-bit ones do not, since a JavaScript number cannot hold them exactly.
-- **Map keys** of an integer type (`BTreeMap<u32, _>`) are checked as digits only, not against
-  the type's range, so a key past `u32::MAX` passes the client and fails the server.
+- **Numbers** get their type's range even without a rule: `u8` is 0 to 255, an `f32` stops at
+  its largest value. A 64-bit integer stops at the last number whose JSON text still fits
+  (2^63 - 1024 for `i64`), since a JavaScript number past 2^53 is rounded; zod's `z.int()`, which
+  stops at 2^53, is not used for them.
+- **Patterns** are read as the `regex` crate reads them and written for JavaScript's `u` flag:
+  `.` is any character but `\n` (an emoji is one character), `(?i)` and `\d` become the classes
+  they stand for, `\z` and `$` are the very end, and a Unicode `\b` is spelled out. A pattern
+  JavaScript cannot express (`\b{start}`, CRLF mode) is an error naming it.
+- **Strings** refuse a lone UTF-16 surrogate (half of an emoji, as `slice` can leave), which
+  JSON text cannot carry and the server refuses.
+- **Map keys** of an integer type (`BTreeMap<u32, _>`) are checked as JSON reads them (no
+  leading zeros, no `-0`), but not against the type's range, so a key past `u32::MAX` passes
+  the client and fails the server.
 - **Objects** refuse arrays in valibot too (its object and record schemas take them).
 
 Rules JSON Schema cannot express (custom validators, rules across fields) are checked only by

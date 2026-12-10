@@ -17,6 +17,8 @@ exclude = ["tests/ts/*.ts", "tests/ts/*.json", "tests/ts/.gitignore", "tests/ts/
 axum-contract = { version = "=0.2.0", path = "../axum-contract" }
 # float_roundtrip: a contract.json read back gives the same floats (schema defaults, bounds).
 serde_json = { version = "1.0.157", features = ["float_roundtrip"] }
+# Reads garde / validator `pattern`s as the regex crate does, to write them for JavaScript.
+regex-syntax = "0.8.12"
 
 [dev-dependencies]
 axum = "0.8.9"
@@ -24,6 +26,7 @@ bytes = "1"
 axum-contract = { version = "=0.2.0", path = "../axum-contract", features = ["garde", "testing"] }
 garde = { version = "0.23.0", features = ["derive", "email"] }
 proptest = "1.12.0"
+regex = "1.13.2"
 schemars = "1.2.3"
 serde = { version = "1.0.230", features = ["derive"] }
 thiserror = "2.0.21"

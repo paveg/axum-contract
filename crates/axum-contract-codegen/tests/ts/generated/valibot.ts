@@ -6,6 +6,10 @@ import * as v from "valibot";
 
 import type * as T from "./types.js";
 
+/** Whether a string has no lone UTF-16 surrogate (half of an emoji), which JSON text cannot carry. */
+const wellFormed = (s: string): boolean => !/\p{Cs}/u.test(s);
+const text = () => v.pipe(v.string(), v.check(wellFormed, "Invalid string: lone surrogate"));
+
 /** A string's length in characters (code points), as JSON Schema counts it. */
 const chars = (s: string): number => [...s].length;
 
@@ -55,46 +59,48 @@ const isEmail = (s: string): boolean => {
   return ip !== undefined && (IPV4.test(ip) || isIpv6(ip));
 };
 
-export const Card = v.object({ last4: v.string() }) satisfies v.GenericSchema<T.Card>;
+export const Card = v.object({ last4: text() }) satisfies v.GenericSchema<T.Card>;
 
-export const Contact = v.variant("kind", [v.object({ address: v.string(), kind: v.literal("email") }), v.object({ extension: v.exactOptional(v.nullable(v.string())), kind: v.literal("phone"), number: v.string() }), v.object({ kind: v.literal("none") })]) satisfies v.GenericSchema<T.Contact>;
+export const Contact = v.variant("kind", [v.object({ address: text(), kind: v.literal("email") }), v.object({ extension: v.exactOptional(v.nullable(text())), kind: v.literal("phone"), number: text() }), v.object({ kind: v.literal("none") })]) satisfies v.GenericSchema<T.Contact>;
 
 export const Role = v.picklist(["admin", "member"]) satisfies v.GenericSchema<T.Role>;
 
-export const Tag = v.object({ name: v.pipe(v.string(), v.regex(new RegExp("^[a-z]+$"))) }) satisfies v.GenericSchema<T.Tag>;
+export const Tag = v.object({ name: v.pipe(text(), v.regex(new RegExp("^[a-z]+$", "u"))) }) satisfies v.GenericSchema<T.Tag>;
 
-export const CreateUser = v.object({ age: v.exactOptional(v.nullable(v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(150)))), contact: Contact, displayName: v.pipe(v.string(), v.check((s) => chars(s) >= 1, "too few characters"), v.check((s) => chars(s) <= 50, "too many characters")), email: v.pipe(v.string(), v.check(isEmail, "Invalid email address")), labels: noArray(v.record(v.string(), v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(4294967295)))), role: Role, tags: v.array(Tag) }) satisfies v.GenericSchema<T.CreateUser>;
+export const CreateUser = v.object({ age: v.exactOptional(v.nullable(v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(150)))), contact: Contact, displayName: v.pipe(text(), v.check((s) => chars(s) >= 1, "too few characters"), v.check((s) => chars(s) <= 50, "too many characters")), email: v.pipe(text(), v.check(isEmail, "Invalid email address")), labels: noArray(v.record(text(), v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(4294967295)))), role: Role, tags: v.array(Tag) }) satisfies v.GenericSchema<T.CreateUser>;
 
-export const FieldError = v.object({ code: v.exactOptional(v.nullable(v.string())), detail: v.string(), parameter: v.exactOptional(v.nullable(v.string())), pointer: v.exactOptional(v.nullable(v.string())) }) satisfies v.GenericSchema<T.FieldError>;
+export const FieldError = v.object({ code: v.exactOptional(v.nullable(text())), detail: text(), parameter: v.exactOptional(v.nullable(text())), pointer: v.exactOptional(v.nullable(text())) }) satisfies v.GenericSchema<T.FieldError>;
 
-export const FilePath = v.object({ owner: v.string(), rest: v.pipe(v.string(), v.check((s) => chars(s) >= 1, "too few characters")) }) satisfies v.GenericSchema<T.FilePath>;
+export const FilePath = v.object({ owner: text(), rest: v.pipe(text(), v.check((s) => chars(s) >= 1, "too few characters")) }) satisfies v.GenericSchema<T.FilePath>;
 
-export const Item = v.object({ quantity: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(99)), sku: v.pipe(v.string(), v.regex(new RegExp("^[A-Z]{2}-[0-9]{3}$"))) }) satisfies v.GenericSchema<T.Item>;
+export const Item = v.object({ quantity: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(99)), sku: v.pipe(text(), v.regex(new RegExp("^[A-Z]{2}-[0-9]{3}$", "u"))) }) satisfies v.GenericSchema<T.Item>;
 
-export const Login = v.object({ user: v.pipe(v.string(), v.check((s) => chars(s) >= 1, "too few characters")) }) satisfies v.GenericSchema<T.Login>;
+export const Login = v.object({ user: v.pipe(text(), v.check((s) => chars(s) >= 1, "too few characters")) }) satisfies v.GenericSchema<T.Login>;
 
 export const Payment = v.union([v.intersect([Card, v.object({ kind: v.literal("card") })]), v.object({ kind: v.literal("cash") })]) satisfies v.GenericSchema<T.Payment>;
 
-export const Order = v.strictObject({ budget: v.pipe(v.number(), v.minValue(0.5), v.maxValue(1000.0)), codes: v.pipe(v.array(v.string()), v.check((a) => distinct(a) <= 2, "too many distinct items")), express: v.boolean(), items: v.pipe(v.array(Item), v.minLength(1), v.maxLength(3)), note: v.exactOptional(v.nullable(v.pipe(v.string(), v.check((s) => chars(s) <= 10, "too many characters")))), payment: Payment, slots: noArray(v.record(v.pipe(v.string(), v.regex(new RegExp("^\\d+$"))), v.string())) }) satisfies v.GenericSchema<T.Order>;
+export const Order = v.strictObject({ budget: v.pipe(v.number(), v.minValue(0.5), v.maxValue(1000.0)), codes: v.pipe(v.array(text()), v.check((a) => distinct(a) <= 2, "too many distinct items")), express: v.boolean(), items: v.pipe(v.array(Item), v.minLength(1), v.maxLength(3)), note: v.exactOptional(v.nullable(v.pipe(text(), v.check((s) => chars(s) <= 10, "too many characters")))), payment: Payment, slots: noArray(v.record(v.pipe(text(), v.regex(/^(?:0|[1-9][0-9]*)$/)), text())) }) satisfies v.GenericSchema<T.Order>;
 
-export const Page = v.object({ page: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(4294967295)), q: v.exactOptional(v.nullable(v.string())), rate: v.exactOptional(v.number()) }) satisfies v.GenericSchema<T.Page>;
+export const Page = v.object({ page: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(4294967295)), q: v.exactOptional(v.nullable(text())), rate: v.exactOptional(v.pipe(v.number(), v.minValue(-340282356779733660000000000000000000000), v.maxValue(340282356779733660000000000000000000000))) }) satisfies v.GenericSchema<T.Page>;
 
-export const User: v.GenericSchema<T.User> = v.object({ display_name: v.string(), id: v.pipe(v.number(), v.integer(), v.minValue(0)), meta: v.unknown(), pair: v.strictTuple([v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(255)), v.string()]), role: Role, score: v.nullable(v.number()), tags: v.array(Tag), "x-trace": v.union([v.lazy(() => User), v.null()]) });
+export const Patterns = v.object({ ascii_ci: v.pipe(text(), v.regex(new RegExp("^[Aa][Bb]$", "u"))), big: v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(18446744073709550000)), dot: v.pipe(text(), v.regex(new RegExp("^[\\u{0}-\\u{9}\\u{B}-\\u{10FFFF}]{1,3}$", "u"))), end: v.pipe(text(), v.regex(new RegExp("^[a-z]+$", "u"))), keys: noArray(v.record(v.pipe(text(), v.regex(/^(?:0|-?[1-9][0-9]*)$/)), text())), signed: v.pipe(v.number(), v.integer(), v.minValue(-9223372036854776000), v.maxValue(9223372036854775000)), small: v.pipe(v.number(), v.minValue(-340282356779733660000000000000000000000), v.maxValue(340282356779733660000000000000000000000)), word: v.pipe(text(), v.regex(new RegExp("\\bcat\\b", "u"))) }) satisfies v.GenericSchema<T.Patterns>;
 
-export const UserId = v.object({ id: v.pipe(v.number(), v.integer(), v.minValue(0)) }) satisfies v.GenericSchema<T.UserId>;
+export const User: v.GenericSchema<T.User> = v.object({ display_name: text(), id: v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(18446744073709550000)), meta: v.unknown(), pair: v.strictTuple([v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(255)), text()]), role: Role, score: v.nullable(v.number()), tags: v.array(Tag), "x-trace": v.union([v.lazy(() => User), v.null()]) });
 
-export const EmailTakenProblem = v.object({ detail: v.exactOptional(v.string()), email: v.string(), instance: v.exactOptional(v.string()), status: v.literal(409), title: v.literal("Email already registered"), type: v.literal("https://api.example.com/problems/email-taken") }) satisfies v.GenericSchema<T.EmailTakenProblem>;
+export const UserId = v.object({ id: v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(18446744073709550000)) }) satisfies v.GenericSchema<T.UserId>;
 
-export const MalformedRequestProblem = v.object({ detail: v.exactOptional(v.string()), instance: v.exactOptional(v.string()), status: v.literal(400), title: v.literal("Malformed request"), type: v.literal("https://api.example.com/problems/malformed-request") }) satisfies v.GenericSchema<T.MalformedRequestProblem>;
+export const EmailTakenProblem = v.object({ detail: v.exactOptional(text()), email: text(), instance: v.exactOptional(text()), status: v.literal(409), title: v.literal("Email already registered"), type: v.literal("https://api.example.com/problems/email-taken") }) satisfies v.GenericSchema<T.EmailTakenProblem>;
 
-export const PayloadTooLargeProblem = v.object({ detail: v.exactOptional(v.string()), instance: v.exactOptional(v.string()), status: v.literal(413), title: v.literal("Payload too large"), type: v.literal("https://api.example.com/problems/payload-too-large") }) satisfies v.GenericSchema<T.PayloadTooLargeProblem>;
+export const MalformedRequestProblem = v.object({ detail: v.exactOptional(text()), instance: v.exactOptional(text()), status: v.literal(400), title: v.literal("Malformed request"), type: v.literal("https://api.example.com/problems/malformed-request") }) satisfies v.GenericSchema<T.MalformedRequestProblem>;
 
-export const ServerMisconfiguredProblem = v.object({ instance: v.exactOptional(v.string()), status: v.literal(500), title: v.literal("Server misconfigured"), type: v.literal("https://api.example.com/problems/server-misconfigured") }) satisfies v.GenericSchema<T.ServerMisconfiguredProblem>;
+export const PayloadTooLargeProblem = v.object({ detail: v.exactOptional(text()), instance: v.exactOptional(text()), status: v.literal(413), title: v.literal("Payload too large"), type: v.literal("https://api.example.com/problems/payload-too-large") }) satisfies v.GenericSchema<T.PayloadTooLargeProblem>;
 
-export const UnsupportedMediaTypeProblem = v.object({ detail: v.exactOptional(v.string()), instance: v.exactOptional(v.string()), status: v.literal(415), title: v.literal("Unsupported media type"), type: v.literal("https://api.example.com/problems/unsupported-media-type") }) satisfies v.GenericSchema<T.UnsupportedMediaTypeProblem>;
+export const ServerMisconfiguredProblem = v.object({ instance: v.exactOptional(text()), status: v.literal(500), title: v.literal("Server misconfigured"), type: v.literal("https://api.example.com/problems/server-misconfigured") }) satisfies v.GenericSchema<T.ServerMisconfiguredProblem>;
 
-export const UserNotFoundProblem = v.object({ detail: v.exactOptional(v.string()), id: v.pipe(v.number(), v.integer(), v.minValue(0)), instance: v.exactOptional(v.string()), status: v.literal(404), title: v.literal("User not found"), type: v.literal("https://api.example.com/problems/user-not-found") }) satisfies v.GenericSchema<T.UserNotFoundProblem>;
+export const UnsupportedMediaTypeProblem = v.object({ detail: v.exactOptional(text()), instance: v.exactOptional(text()), status: v.literal(415), title: v.literal("Unsupported media type"), type: v.literal("https://api.example.com/problems/unsupported-media-type") }) satisfies v.GenericSchema<T.UnsupportedMediaTypeProblem>;
 
-export const ValidationFailedProblem = v.object({ detail: v.exactOptional(v.string()), errors: v.array(FieldError), instance: v.exactOptional(v.string()), status: v.literal(422), title: v.literal("Request validation failed"), type: v.literal("https://api.example.com/problems/validation-failed") }) satisfies v.GenericSchema<T.ValidationFailedProblem>;
+export const UserNotFoundProblem = v.object({ detail: v.exactOptional(text()), id: v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(18446744073709550000)), instance: v.exactOptional(text()), status: v.literal(404), title: v.literal("User not found"), type: v.literal("https://api.example.com/problems/user-not-found") }) satisfies v.GenericSchema<T.UserNotFoundProblem>;
+
+export const ValidationFailedProblem = v.object({ detail: v.exactOptional(text()), errors: v.array(FieldError), instance: v.exactOptional(text()), status: v.literal(422), title: v.literal("Request validation failed"), type: v.literal("https://api.example.com/problems/validation-failed") }) satisfies v.GenericSchema<T.ValidationFailedProblem>;
 
 export const AnyProblem = v.variant("type", [EmailTakenProblem, MalformedRequestProblem, PayloadTooLargeProblem, ServerMisconfiguredProblem, UnsupportedMediaTypeProblem, UserNotFoundProblem, ValidationFailedProblem]) satisfies v.GenericSchema<T.AnyProblem>;

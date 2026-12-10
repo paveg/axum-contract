@@ -6,6 +6,10 @@ import { z } from "zod";
 
 import type * as T from "./types.js";
 
+/** Whether a string has no lone UTF-16 surrogate (half of an emoji), which JSON text cannot carry. */
+const wellFormed = (s: string): boolean => !/\p{Cs}/u.test(s);
+const text = () => z.string().refine(wellFormed, "Invalid string: lone surrogate");
+
 /** How many different items an array holds: what the server keeps of a set. */
 const distinct = (items: readonly unknown[]): number =>
   new Set(items.map((item) => JSON.stringify(item))).size;
@@ -44,46 +48,48 @@ const isEmail = (s: string): boolean => {
   return ip !== undefined && (IPV4.test(ip) || isIpv6(ip));
 };
 
-export const Card = z.object({ last4: z.string() }) satisfies z.ZodType<T.Card>;
+export const Card = z.object({ last4: text() }) satisfies z.ZodType<T.Card>;
 
-export const Contact = z.discriminatedUnion("kind", [z.object({ address: z.string(), kind: z.literal("email") }), z.object({ extension: z.nullable(z.string()).exactOptional(), kind: z.literal("phone"), number: z.string() }), z.object({ kind: z.literal("none") })]) satisfies z.ZodType<T.Contact>;
+export const Contact = z.discriminatedUnion("kind", [z.object({ address: text(), kind: z.literal("email") }), z.object({ extension: z.nullable(text()).exactOptional(), kind: z.literal("phone"), number: text() }), z.object({ kind: z.literal("none") })]) satisfies z.ZodType<T.Contact>;
 
 export const Role = z.enum(["admin", "member"]) satisfies z.ZodType<T.Role>;
 
-export const Tag = z.object({ name: z.string().regex(new RegExp("^[a-z]+$")) }) satisfies z.ZodType<T.Tag>;
+export const Tag = z.object({ name: text().regex(new RegExp("^[a-z]+$", "u")) }) satisfies z.ZodType<T.Tag>;
 
-export const CreateUser = z.object({ age: z.nullable(z.int().gte(0).lte(150)).exactOptional(), contact: Contact, displayName: z.string().min(1).max(50), email: z.string().refine(isEmail, "Invalid email address"), labels: z.record(z.string(), z.int().gte(0).lte(4294967295)), role: Role, tags: z.array(Tag) }) satisfies z.ZodType<T.CreateUser>;
+export const CreateUser = z.object({ age: z.nullable(z.int().gte(0).lte(150)).exactOptional(), contact: Contact, displayName: text().min(1).max(50), email: text().refine(isEmail, "Invalid email address"), labels: z.record(text(), z.int().gte(0).lte(4294967295)), role: Role, tags: z.array(Tag) }) satisfies z.ZodType<T.CreateUser>;
 
-export const FieldError = z.object({ code: z.nullable(z.string()).exactOptional(), detail: z.string(), parameter: z.nullable(z.string()).exactOptional(), pointer: z.nullable(z.string()).exactOptional() }) satisfies z.ZodType<T.FieldError>;
+export const FieldError = z.object({ code: z.nullable(text()).exactOptional(), detail: text(), parameter: z.nullable(text()).exactOptional(), pointer: z.nullable(text()).exactOptional() }) satisfies z.ZodType<T.FieldError>;
 
-export const FilePath = z.object({ owner: z.string(), rest: z.string().min(1) }) satisfies z.ZodType<T.FilePath>;
+export const FilePath = z.object({ owner: text(), rest: text().min(1) }) satisfies z.ZodType<T.FilePath>;
 
-export const Item = z.object({ quantity: z.int().gte(1).lte(99), sku: z.string().regex(new RegExp("^[A-Z]{2}-[0-9]{3}$")) }) satisfies z.ZodType<T.Item>;
+export const Item = z.object({ quantity: z.int().gte(1).lte(99), sku: text().regex(new RegExp("^[A-Z]{2}-[0-9]{3}$", "u")) }) satisfies z.ZodType<T.Item>;
 
-export const Login = z.object({ user: z.string().min(1) }) satisfies z.ZodType<T.Login>;
+export const Login = z.object({ user: text().min(1) }) satisfies z.ZodType<T.Login>;
 
 export const Payment = z.union([z.intersection(Card, z.object({ kind: z.literal("card") })), z.object({ kind: z.literal("cash") })]) satisfies z.ZodType<T.Payment>;
 
-export const Order = z.strictObject({ budget: z.number().gte(0.5).lte(1000.0), codes: z.array(z.string()).refine((a) => distinct(a) <= 2, "too many distinct items"), express: z.boolean(), items: z.array(Item).min(1).max(3), note: z.nullable(z.string().max(10)).exactOptional(), payment: Payment, slots: z.record(z.string().regex(new RegExp("^\\d+$")), z.string()) }) satisfies z.ZodType<T.Order>;
+export const Order = z.strictObject({ budget: z.number().gte(0.5).lte(1000.0), codes: z.array(text()).refine((a) => distinct(a) <= 2, "too many distinct items"), express: z.boolean(), items: z.array(Item).min(1).max(3), note: z.nullable(text().max(10)).exactOptional(), payment: Payment, slots: z.record(text().regex(/^(?:0|[1-9][0-9]*)$/), text()) }) satisfies z.ZodType<T.Order>;
 
-export const Page = z.object({ page: z.int().gte(1).lte(4294967295), q: z.nullable(z.string()).exactOptional(), rate: z.number().exactOptional() }) satisfies z.ZodType<T.Page>;
+export const Page = z.object({ page: z.int().gte(1).lte(4294967295), q: z.nullable(text()).exactOptional(), rate: z.number().gte(-340282356779733660000000000000000000000).lte(340282356779733660000000000000000000000).exactOptional() }) satisfies z.ZodType<T.Page>;
 
-export const User: z.ZodType<T.User> = z.object({ display_name: z.string(), id: z.int().gte(0), meta: z.unknown(), pair: z.tuple([z.int().gte(0).lte(255), z.string()]), role: Role, score: z.nullable(z.number()), tags: z.array(Tag), "x-trace": z.union([z.lazy(() => User), z.null()]) });
+export const Patterns = z.object({ ascii_ci: text().regex(new RegExp("^[Aa][Bb]$", "u")), big: z.number().refine(Number.isInteger, "Invalid input: expected int").gte(0).lte(18446744073709550000), dot: text().regex(new RegExp("^[\\u{0}-\\u{9}\\u{B}-\\u{10FFFF}]{1,3}$", "u")), end: text().regex(new RegExp("^[a-z]+$", "u")), keys: z.record(text().regex(/^(?:0|-?[1-9][0-9]*)$/), text()), signed: z.number().refine(Number.isInteger, "Invalid input: expected int").gte(-9223372036854776000).lte(9223372036854775000), small: z.number().gte(-340282356779733660000000000000000000000).lte(340282356779733660000000000000000000000), word: text().regex(new RegExp("\\bcat\\b", "u")) }) satisfies z.ZodType<T.Patterns>;
 
-export const UserId = z.object({ id: z.int().gte(0) }) satisfies z.ZodType<T.UserId>;
+export const User: z.ZodType<T.User> = z.object({ display_name: text(), id: z.number().refine(Number.isInteger, "Invalid input: expected int").gte(0).lte(18446744073709550000), meta: z.unknown(), pair: z.tuple([z.int().gte(0).lte(255), text()]), role: Role, score: z.nullable(z.number()), tags: z.array(Tag), "x-trace": z.union([z.lazy(() => User), z.null()]) });
 
-export const EmailTakenProblem = z.object({ detail: z.string().exactOptional(), email: z.string(), instance: z.string().exactOptional(), status: z.literal(409), title: z.literal("Email already registered"), type: z.literal("https://api.example.com/problems/email-taken") }) satisfies z.ZodType<T.EmailTakenProblem>;
+export const UserId = z.object({ id: z.number().refine(Number.isInteger, "Invalid input: expected int").gte(0).lte(18446744073709550000) }) satisfies z.ZodType<T.UserId>;
 
-export const MalformedRequestProblem = z.object({ detail: z.string().exactOptional(), instance: z.string().exactOptional(), status: z.literal(400), title: z.literal("Malformed request"), type: z.literal("https://api.example.com/problems/malformed-request") }) satisfies z.ZodType<T.MalformedRequestProblem>;
+export const EmailTakenProblem = z.object({ detail: text().exactOptional(), email: text(), instance: text().exactOptional(), status: z.literal(409), title: z.literal("Email already registered"), type: z.literal("https://api.example.com/problems/email-taken") }) satisfies z.ZodType<T.EmailTakenProblem>;
 
-export const PayloadTooLargeProblem = z.object({ detail: z.string().exactOptional(), instance: z.string().exactOptional(), status: z.literal(413), title: z.literal("Payload too large"), type: z.literal("https://api.example.com/problems/payload-too-large") }) satisfies z.ZodType<T.PayloadTooLargeProblem>;
+export const MalformedRequestProblem = z.object({ detail: text().exactOptional(), instance: text().exactOptional(), status: z.literal(400), title: z.literal("Malformed request"), type: z.literal("https://api.example.com/problems/malformed-request") }) satisfies z.ZodType<T.MalformedRequestProblem>;
 
-export const ServerMisconfiguredProblem = z.object({ instance: z.string().exactOptional(), status: z.literal(500), title: z.literal("Server misconfigured"), type: z.literal("https://api.example.com/problems/server-misconfigured") }) satisfies z.ZodType<T.ServerMisconfiguredProblem>;
+export const PayloadTooLargeProblem = z.object({ detail: text().exactOptional(), instance: text().exactOptional(), status: z.literal(413), title: z.literal("Payload too large"), type: z.literal("https://api.example.com/problems/payload-too-large") }) satisfies z.ZodType<T.PayloadTooLargeProblem>;
 
-export const UnsupportedMediaTypeProblem = z.object({ detail: z.string().exactOptional(), instance: z.string().exactOptional(), status: z.literal(415), title: z.literal("Unsupported media type"), type: z.literal("https://api.example.com/problems/unsupported-media-type") }) satisfies z.ZodType<T.UnsupportedMediaTypeProblem>;
+export const ServerMisconfiguredProblem = z.object({ instance: text().exactOptional(), status: z.literal(500), title: z.literal("Server misconfigured"), type: z.literal("https://api.example.com/problems/server-misconfigured") }) satisfies z.ZodType<T.ServerMisconfiguredProblem>;
 
-export const UserNotFoundProblem = z.object({ detail: z.string().exactOptional(), id: z.int().gte(0), instance: z.string().exactOptional(), status: z.literal(404), title: z.literal("User not found"), type: z.literal("https://api.example.com/problems/user-not-found") }) satisfies z.ZodType<T.UserNotFoundProblem>;
+export const UnsupportedMediaTypeProblem = z.object({ detail: text().exactOptional(), instance: text().exactOptional(), status: z.literal(415), title: z.literal("Unsupported media type"), type: z.literal("https://api.example.com/problems/unsupported-media-type") }) satisfies z.ZodType<T.UnsupportedMediaTypeProblem>;
 
-export const ValidationFailedProblem = z.object({ detail: z.string().exactOptional(), errors: z.array(FieldError), instance: z.string().exactOptional(), status: z.literal(422), title: z.literal("Request validation failed"), type: z.literal("https://api.example.com/problems/validation-failed") }) satisfies z.ZodType<T.ValidationFailedProblem>;
+export const UserNotFoundProblem = z.object({ detail: text().exactOptional(), id: z.number().refine(Number.isInteger, "Invalid input: expected int").gte(0).lte(18446744073709550000), instance: text().exactOptional(), status: z.literal(404), title: z.literal("User not found"), type: z.literal("https://api.example.com/problems/user-not-found") }) satisfies z.ZodType<T.UserNotFoundProblem>;
+
+export const ValidationFailedProblem = z.object({ detail: text().exactOptional(), errors: z.array(FieldError), instance: text().exactOptional(), status: z.literal(422), title: z.literal("Request validation failed"), type: z.literal("https://api.example.com/problems/validation-failed") }) satisfies z.ZodType<T.ValidationFailedProblem>;
 
 export const AnyProblem = z.discriminatedUnion("type", [EmailTakenProblem, MalformedRequestProblem, PayloadTooLargeProblem, ServerMisconfiguredProblem, UnsupportedMediaTypeProblem, UserNotFoundProblem, ValidationFailedProblem]) satisfies z.ZodType<T.AnyProblem>;

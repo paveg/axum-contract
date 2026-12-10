@@ -79,6 +79,22 @@ export type Page = {
   rate?: number;
 };
 
+/** Patterns in Rust's regex syntax and wide numbers, for the differential test. */
+export type Patterns = {
+  /** Case-insensitive, ASCII-only: a group JavaScript has no syntax for. */
+  ascii_ci: string;
+  big: number;
+  /** `.` is any character but `\n`, emoji included. */
+  dot: string;
+  /** `\z`: the very end, no trailing newline. */
+  end: string;
+  keys: { [key: string]: string };
+  signed: number;
+  small: number;
+  /** An ASCII word boundary (garde's regex build has no Unicode `\b`). */
+  word: string;
+};
+
 /** An internally tagged enum with a newtype variant: the tag sits next to a `$ref`. */
 export type Payment = Card & {
   kind: "card";
@@ -206,6 +222,13 @@ export type Operations = {
   "POST /orders": {
     input: {
       body: Order;
+    };
+    response: undefined;
+    problem: MalformedRequestProblem | PayloadTooLargeProblem | UnsupportedMediaTypeProblem | ValidationFailedProblem;
+  };
+  "POST /patterns": {
+    input: {
+      body: Patterns;
     };
     response: undefined;
     problem: MalformedRequestProblem | PayloadTooLargeProblem | UnsupportedMediaTypeProblem | ValidationFailedProblem;
