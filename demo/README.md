@@ -1,14 +1,16 @@
-# axum-contract demo site
+# axum-contract demo
 
-A small Cloudflare Workers site that demonstrates the RFC 9457 Problem
-Details responses axum-contract produces, and the shape its generated
-TypeScript client switches on.
+A small axum server using axum-contract, deployed on Northflank.
+It serves a form at `/` and `POST /users`, which answers validation
+failures as RFC 9457 Problem Details.
 
-The Worker answers `POST /api/signup` with the same problem shape as the
-Rust server; it does not run axum itself.
-
-## Deploy
+## Run locally
 
 ```sh
-npx wrangler deploy
+cargo run --manifest-path demo/Cargo.toml
 ```
+
+## Deploy (Northflank)
+
+Create a service from this repository with the Dockerfile build method,
+Dockerfile path `demo/Dockerfile`, and public port 8080.
