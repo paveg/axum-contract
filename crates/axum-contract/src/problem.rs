@@ -181,7 +181,7 @@ impl IntoResponse for ProblemDetails {
                 "masked problem details",
             );
         }
-        let body = self.to_response_body().to_string();
+        let body = serde_json::to_vec(&self).unwrap_or_default();
         let mut response = (self.0.status, body).into_response();
         response.headers_mut().insert(
             header::CONTENT_TYPE,
