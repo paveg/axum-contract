@@ -15,9 +15,11 @@
 //! ```
 //!
 //! `UPDATE_CONTRACT=1 cargo test` writes the files; a plain `cargo test` fails when they differ
-//! from what the contract generates.
+//! from what the contract generates. Rewriting refuses a contract that breaks clients of the one
+//! it replaces (see [`breaking_changes`] and [`Targets::base`]) unless `ALLOW_BREAKING=1`.
 #![forbid(unsafe_code)]
 
+mod breaking;
 mod client;
 mod names;
 mod schema;
@@ -31,6 +33,7 @@ use std::path::{Path, PathBuf};
 use axum_contract::{Contract, Operation};
 use serde_json::Value;
 
+pub use crate::breaking::{BreakingChange, breaking_changes};
 use crate::names::{doc_comment, identifier, problem_name, string_literal};
 use crate::schema::{Lib, Writer};
 use crate::ts::Emitter;
@@ -90,6 +93,20 @@ pub enum CodegenError {
         /// The files that differ or are missing.
         files: Vec<PathBuf>,
     },
+    /// The contract breaks clients of the base contract, and breaking changes are not allowed.
+    Breaking {
+        /// The base `contract.json`.
+        base: PathBuf,
+        /// What breaks.
+        changes: Vec<BreakingChange>,
+    },
+    /// The base `contract.json` is not a contract.
+    InvalidBase {
+        /// The file.
+        path: PathBuf,
+        /// Why it does not read.
+        message: String,
+    },
 }
 
 impl CodegenError {
@@ -123,6 +140,21 @@ impl fmt::Display for CodegenError {
                 "problem type `{type_uri}` has no word in its last segment to name a TypeScript type after"
             ),
             Self::Io { path, source } => write!(f, "{}: {source}", path.display()),
+            Self::Breaking { base, changes } => {
+                writeln!(
+                    f,
+                    "the contract breaks clients of {} in {} place(s); set ALLOW_BREAKING=1 if that is intended:",
+                    base.display(),
+                    changes.len()
+                )?;
+                for change in changes {
+                    writeln!(f, "- {change}")?;
+                }
+                Ok(())
+            }
+            Self::InvalidBase { path, message } => {
+                write!(f, "{} is not a contract.json: {message}", path.display())
+            }
             Self::Stale { files } => {
                 let files: Vec<String> = files.iter().map(|p| p.display().to_string()).collect();
                 write!(
@@ -193,21 +225,31 @@ pub fn generate(contract: &Contract, targets: &Targets) -> Result<Vec<File>, Cod
 
 /// Where [`check_or_write`] puts the files, and whether it rewrites them.
 #[derive(Debug, Clone)]
+#[allow(clippy::struct_excessive_bools)] // independent switches, each with its own setter
 pub struct Targets {
     out_dir: PathBuf,
     update: bool,
+    base: Option<PathBuf>,
+    allow_breaking: bool,
     zod: bool,
     valibot: bool,
 }
 
 impl Targets {
     /// Files go to `out_dir`. They are rewritten when the `UPDATE_CONTRACT` environment variable
-    /// is set to anything but empty or `0`, and checked otherwise.
+    /// is set to anything but empty or `0`, and checked otherwise. The `CONTRACT_BASE` and
+    /// `ALLOW_BREAKING` variables set [`base`](Self::base) and
+    /// [`allow_breaking`](Self::allow_breaking).
     pub fn new(out_dir: impl Into<PathBuf>) -> Self {
-        let update = __private::update_requested(std::env::var("UPDATE_CONTRACT").ok().as_deref());
+        let var = |name: &str| std::env::var(name).ok();
+        let update = __private::update_requested(var("UPDATE_CONTRACT").as_deref());
         Self {
             out_dir: out_dir.into(),
             update,
+            base: var("CONTRACT_BASE")
+                .filter(|v| !v.is_empty())
+                .map(PathBuf::from),
+            allow_breaking: __private::update_requested(var("ALLOW_BREAKING").as_deref()),
             zod: false,
             valibot: false,
         }
@@ -228,6 +270,22 @@ impl Targets {
         self
     }
 
+    /// The `contract.json` that clients were written against, such as main's copy in CI. A change
+    /// that breaks them fails [`check_or_write`]. Without one, rewriting compares with the
+    /// `contract.json` it replaces. A base that does not exist or is empty is skipped.
+    #[must_use]
+    pub fn base(mut self, base: impl Into<PathBuf>) -> Self {
+        self.base = Some(base.into());
+        self
+    }
+
+    /// Let [`check_or_write`] pass a contract that breaks clients of the base.
+    #[must_use]
+    pub fn allow_breaking(mut self, allow: bool) -> Self {
+        self.allow_breaking = allow;
+        self
+    }
+
     /// Rewrite (`true`) or check (`false`), whatever `UPDATE_CONTRACT` says.
     #[must_use]
     pub fn update(mut self, update: bool) -> Self {
@@ -241,14 +299,38 @@ impl Targets {
 ///
 /// # Errors
 ///
-/// [`CodegenError::Stale`] when checking finds a file missing or different, [`CodegenError::Io`]
-/// when a file cannot be read or written, and any error of [`generate`].
+/// [`CodegenError::Breaking`] when the contract breaks clients of the base (see
+/// [`Targets::base`]), [`CodegenError::Stale`] when checking finds a file missing or different,
+/// [`CodegenError::Io`] when a file cannot be read or written, and any error of [`generate`].
 pub fn check_or_write(contract: &Contract, targets: &Targets) -> Result<(), CodegenError> {
     let files = generate(contract, targets)?;
     let io = |path: &Path| {
         let path = path.to_owned();
         move |source| CodegenError::Io { path, source }
     };
+    let base = targets.base.clone().or_else(|| {
+        targets
+            .update
+            .then(|| targets.out_dir.join("contract.json"))
+    });
+    // A base that is not there yet (a first write, a new project) has no clients to break.
+    if let Some(base) = base
+        && !targets.allow_breaking
+        && base.is_file()
+    {
+        let text = std::fs::read_to_string(&base).map_err(io(&base))?;
+        if !text.trim().is_empty() {
+            let old: Contract =
+                serde_json::from_str(&text).map_err(|e| CodegenError::InvalidBase {
+                    path: base.clone(),
+                    message: e.to_string(),
+                })?;
+            let changes = breaking_changes(&old, contract);
+            if !changes.is_empty() {
+                return Err(CodegenError::Breaking { base, changes });
+            }
+        }
+    }
     if targets.update {
         std::fs::create_dir_all(&targets.out_dir).map_err(io(&targets.out_dir))?;
         for file in &files {

@@ -216,6 +216,41 @@ and valibot) a string `format` other than `email`, `uri`, `url`, `uuid`, `date-t
 `ipv4` and `ipv6`. The error names the place in `contract.json` and the fix.
 
 
+## Breaking changes
+
+`check_or_write` also refuses a contract that breaks clients of an older one. When it rewrites
+the files (`UPDATE_CONTRACT=1`), it compares with the `contract.json` it is about to replace;
+set a base with `Targets::base(path)` or the `CONTRACT_BASE` variable to compare with another
+copy, such as the one on main, in CI too. `ALLOW_BREAKING=1` (or `.allow_breaking(true)`) lets
+an intended break through. A base that does not exist or is empty is skipped, so the first run
+passes. These changes break a client:
+
+- an operation removed, or a body added to one that had none;
+- a request the server no longer accepts: a new required member or query or path parameter, a
+  tighter rule (`maxLength` down, `minimum` up, a new `pattern` or `format`), an enum value or a
+  type dropped, a choice of a `oneOf` dropped, unknown members newly refused;
+- a response the client does not expect: a member no longer always sent, a type or an enum
+  value added (`null` included), a choice of a `oneOf` added, a set that may now repeat items,
+  the success body removed;
+- a problem type added to an operation, which breaks an exhaustive `switch`, or a problem's
+  status changed;
+- a media type changed, and any change to a keyword the check does not compare.
+
+Adding an operation, an optional request member or a response member, loosening a rule, and
+dropping a problem type are not breaking. `breaking_changes(&old, &new)` returns the list for
+other uses.
+
+In CI, compare with the base branch:
+
+```yaml
+- run: git show origin/main:web/src/api/contract.json > base.json || true
+- run: cargo test
+  env:
+    CONTRACT_BASE: base.json
+    # Let a pull request labelled breaking-change through.
+    ALLOW_BREAKING: ${{ contains(github.event.pull_request.labels.*.name, 'breaking-change') && '1' || '0' }}
+```
+
 ## Contract tests
 
 The `testing` feature checks that the app answers the way its contract says. Give one valid
