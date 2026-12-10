@@ -58,7 +58,7 @@ dependencies = [
 
 [[package]]
 name = "axum-contract"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "axum",
  "axum-contract-codegen",
@@ -85,7 +85,7 @@ dependencies = [
 
 [[package]]
 name = "axum-contract-codegen"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "axum",
  "axum-contract",
@@ -102,7 +102,7 @@ dependencies = [
 
 [[package]]
 name = "axum-contract-derive"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "proc-macro2",
  "quote",
