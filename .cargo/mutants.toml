@@ -4,5 +4,7 @@ profile = "mutants"
 # The derive macro is tested through axum-contract's tests.
 test_workspace = true
 # compile_fail (trybuild) compiles its cases from scratch in each new build directory, which
-# takes about 20s on a CI runner; the auto-set timeout comes from the warm baseline and is shorter.
-minimum_test_timeout = 120
+# takes about 20s on an idle CI runner; the auto-set timeout comes from the warm baseline and is
+# shorter. With --jobs 4 the first four mutants pay for it together while other builds run on the
+# same four cores, and that took past 120s (PR #12), so allow 300s.
+minimum_test_timeout = 300
