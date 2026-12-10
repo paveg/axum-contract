@@ -14,7 +14,8 @@ comes from axum and axum-contract themselves.
 - `build.sh`: builds the Wasm module and assembles the site in `_site/`.
 
 The crate is its own workspace, so the library's workspace build and tests never see it. Problem
-types resolve against `https://axum-contract.dev/problems/`.
+types resolve against `https://paveg.github.io/axum-contract/problems/`, under the demo's own site; they
+identify the types and are never fetched.
 
 ## Build and run locally
 

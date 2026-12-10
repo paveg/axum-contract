@@ -50,7 +50,7 @@ async fn create_user(
 }
 
 fn app() -> Router {
-    axum_contract::set_problem_base("https://axum-contract.dev/problems/")
+    axum_contract::set_problem_base("https://paveg.github.io/axum-contract/problems/")
         .expect("the base is set once, before any problem is resolved");
     ContractRouter::new()
         .route("/users", routing::post(create_user))
