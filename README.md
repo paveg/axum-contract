@@ -146,6 +146,7 @@ agents, [llms.txt](https://github.com/paveg/axum-contract/blob/main/llms.txt) su
 - [OpenAPI export](https://github.com/paveg/axum-contract/blob/main/docs/guide.md#openapi-export): plain JSON and utoipa
 - [TypeScript](https://github.com/paveg/axum-contract/blob/main/docs/guide.md#typescript): generated types, problem unions and the typed client
 - [Breaking changes](https://github.com/paveg/axum-contract/blob/main/docs/guide.md#breaking-changes): what counts, and the CI step
+- [Performance](https://github.com/paveg/axum-contract/blob/main/docs/performance.md): request-time cost next to plain axum and axum-valid, and generated bundle sizes
 - [Contract tests](https://github.com/paveg/axum-contract/blob/main/docs/guide.md#contract-tests): boundary values from the schemas, sent through the app
 - [Cloudflare Workers](https://github.com/paveg/axum-contract/blob/main/docs/guide.md#cloudflare-workers): `ContractRouter` on workers-rs, without `Send`
 

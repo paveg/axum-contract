@@ -2,3 +2,4 @@
 /mutants.out*
 /examples/worker/target
 /examples/worker/build
+/bench/target
