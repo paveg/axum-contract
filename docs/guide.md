@@ -215,3 +215,56 @@ reject every value), two schemas or problem types that map to one TypeScript nam
 and valibot) a string `format` other than `email`, `uri`, `url`, `uuid`, `date-time`, `date`,
 `ipv4` and `ipv6`. The error names the place in `contract.json` and the fix.
 
+
+## Contract tests
+
+The `testing` feature checks that the app answers the way its contract says. Give one valid
+request per operation; `ContractTest` sends it, then sends it changed in one place at a time:
+
+- each number at the edge of its range (`minimum`, `exclusiveMaximum`, a `u8`'s 255) and one step
+  past it,
+- each string at `minLength` and `maxLength` (the longest one in two-byte characters) and one
+  character past them, and a value outside a listed `enum` or a checked `format`,
+- each list at `minItems` and `maxItems` and one item past them,
+- each required member left out, a member a `deny_unknown_fields` struct does not list, and a
+  value of the wrong type.
+
+It fails, listing every case, when the sample is not accepted, when a value past a rule is
+accepted or answered with anything but a declared 4xx problem with the catalog's status, when a
+`validation-failed` answer has no error at the changed place, or when a value on the edge is
+refused as `validation-failed` or `malformed-request`: the schema promises the client more than
+the validator allows (garde's plain `length` counting bytes is the usual cause). Any other
+answer must be a problem the operation declares.
+
+```toml
+[dev-dependencies]
+axum-contract = { version = "0.1", features = ["garde", "testing"] }
+tokio = { version = "1", features = ["macros", "rt"] }
+```
+
+```rust,no_run
+# fn app() -> axum_contract::ContractRouter { axum_contract::ContractRouter::new() }
+use axum_contract::testing::{ContractTest, Sample};
+use serde_json::json;
+
+#[tokio::test]
+async fn the_app_keeps_its_contract() {
+    let (router, contract) = app().split().unwrap();
+    ContractTest::new(router, contract)
+        .sample("POST /users", Sample::new().body(json!({ "name": "Ann" })))
+        .sample(
+            "GET /users/{id}",
+            Sample::new().path(json!({ "id": 1 })).query(json!({ "fields": "name" })),
+        )
+        .run()
+        .await
+        .unwrap();
+}
+```
+
+Every operation with a body, path parameters or a required query parameter needs a sample, and
+a sample for an operation the contract does not have is a failure too, so the test keeps up
+with the routes. Samples run against the router as is: give the router its state and fakes for
+anything slow or shared before `split`. Bodies other than JSON and forms are sent as given,
+without cases. Values inside a choice between several schemas (`oneOf` over an enum's
+variants) and strings with a `pattern` get no cases of their own.

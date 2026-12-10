@@ -50,6 +50,9 @@ Problem Details like this, and every `type` it can answer with is listed in `con
 - ✅ **Zod and Valibot from your Rust rules.** Opt in to zod 4 and/or valibot 1 schemas that accept
   exactly what the handler accepts, checked against the types with `satisfies` and held to the
   server's verdicts by a differential test.
+- 🧪 **Contract tests.** The `testing` feature sends boundary values from every schema through
+  the app and fails when it accepts what the schema refuses, refuses what the schema allows, or
+  answers with a problem type the route does not declare.
 - 🪶 **Plain axum.** Keep your REST routes and handlers, and adopt it one handler at a time.
 
 ## Install
@@ -68,6 +71,7 @@ cargo add --dev axum-contract-codegen   # optional: TypeScript types, client, zo
 | `validator` | `axum_contract::validator::Valid` |
 | `utoipa` | `Contract::to_utoipa` for [utoipa](https://crates.io/crates/utoipa) 6 |
 | `tracing` | logs the hidden detail of masked 5xx problems |
+| `testing` | `axum_contract::testing`: contract tests (dev-dependency use) |
 
 Features are additive: `garde` and `validator` can be on together.
 
@@ -138,6 +142,7 @@ agents, [llms.txt](https://github.com/paveg/axum-contract/blob/main/llms.txt) su
 - [`ContractRouter` and `contract.json`](https://github.com/paveg/axum-contract/blob/main/docs/guide.md#contractrouter-and-contractjson): what a tracked route must name
 - [OpenAPI export](https://github.com/paveg/axum-contract/blob/main/docs/guide.md#openapi-export): plain JSON and utoipa
 - [TypeScript](https://github.com/paveg/axum-contract/blob/main/docs/guide.md#typescript): generated types, problem unions and the typed client
+- [Contract tests](https://github.com/paveg/axum-contract/blob/main/docs/guide.md#contract-tests): boundary values from the schemas, sent through the app
 
 ## Compared with
 
@@ -155,11 +160,10 @@ agents, [llms.txt](https://github.com/paveg/axum-contract/blob/main/llms.txt) su
 
 Phase 1 (validation, Problem Details, `ContractRouter`, OpenAPI) shipped in 0.1. Phase 2 so far:
 TypeScript types, per-route problem unions, the typed client, and zod / valibot schemas
-(`axum-contract-codegen`). Next:
+(`axum-contract-codegen`), and contract tests (feature `testing`). Next:
 
-1. **Contract tests.** Generate boundary values from each schema (`minLength - 1`, `maximum + 1`, bad formats) and assert in `cargo test` that the handler answers with a declared problem type.
-2. **Breaking-change check.** Fail CI when the OpenAPI document or the problem catalog changes incompatibly, including "a new problem type was added to an endpoint", which breaks exhaustive client `switch`es.
-3. **Cloudflare Workers adapter** (workers-rs, no `Send`).
+1. **Breaking-change check.** Fail CI when the OpenAPI document or the problem catalog changes incompatibly, including "a new problem type was added to an endpoint", which breaks exhaustive client `switch`es.
+2. **Cloudflare Workers adapter** (workers-rs, no `Send`).
 
 ## MSRV and versioning
 

@@ -2,7 +2,7 @@
 
 > axum-contract adds typed request validation and RFC 9457 Problem Details to axum (Rust, MIT OR Apache-2.0). Every failure a route can give, from malformed JSON and validation errors to your own business errors, answers with `application/problem+json`, and `ContractRouter` records every route's inputs, success body and problem `type`s into a deterministic `contract.json` that exports to OpenAPI 3.1.
 
-Install with `cargo add axum-contract --features garde` (or `--features validator`), plus `schemars` and `serde`. Needs Rust 1.88+ and axum 0.8. Features: `garde`, `validator`, `utoipa` (`Contract::to_utoipa` for utoipa 6), `tracing` (logs masked 5xx details).
+Install with `cargo add axum-contract --features garde` (or `--features validator`), plus `schemars` and `serde`. Needs Rust 1.88+ and axum 0.8. Features: `garde`, `validator`, `utoipa` (`Contract::to_utoipa` for utoipa 6), `tracing` (logs masked 5xx details), `testing` (contract tests).
 
 Key facts:
 
@@ -14,7 +14,8 @@ Key facts:
 - `ContractRouter::new().route(path, axum_contract::routing::post(handler))`, then `.split()` gives `(axum::Router, Contract)` (inputs described as serde reads them, responses and problems as it writes them: a type that differs gets a second `<Name>Output` schema, and floats sent may be `null`); it fails when two error types declare one `type` with different status, title or members. Tracked handlers compile only if every extractor implements `ContractInput` (axum's plain `Json`/`Query`/`Path`/`Form` do not) and the return type implements `ContractOutput` (`Json<T>`, `String`, `StatusCode`, `(StatusCode, T)`, a derived problem enum, `Result<T, E>` with `E` derived).
 - `contract.to_openapi(title, version)` returns an OpenAPI 3.1 `serde_json::Value`; problem responses are a `oneOf` with `type` as a `const`, which openapi-typescript turns into a union. `contract.to_utoipa(...)` returns a `utoipa::openapi::OpenApi`, or an error when utoipa would drop part of a schema.
 - `axum-contract-codegen` (dev-dependency): `check_or_write(&contract, &Targets::new(dir))` in a test writes (with `UPDATE_CONTRACT=1`) or checks `contract.json`, `types.ts` (schemas, `<Name>Problem` per problem type, `AnyProblem`, `Operations["METHOD /path"]` with `input`/`response`/`problem`) and `client.ts` (`createClient({ baseUrl }).request("POST /users", { body })` resolves to `{ ok, data }` or `{ ok: false, problem }`, rejects on undeclared problems). JSON Schema it cannot type exactly is an error, not `unknown`. `Targets::new(dir).zod(true).valibot(true)` adds `zod.ts` (zod 4.6+) and `valibot.ts` (valibot 1.6+), each schema `satisfies` its type; they accept exactly what the server accepts (lengths in characters, so use garde `length(chars, ...)`; garde/validator e-mail rule; sets bound distinct items; narrow integers get their type's range).
-- Plain REST routes, not RPC. Not yet: contract tests, breaking-change check, Workers adapter (Phase 2).
+- Feature `testing`: `ContractTest::new(router, contract).sample("POST /users", Sample::new().body(json!({...})).query(..).path(..)).run().await` sends each sample, then boundary cases from the schemas (edges and one past `minimum`/`maximum`, `minLength`/`maxLength` in two-byte characters, `minItems`/`maxItems`, enums, formats, missing required members, unknown members, wrong types), and returns `Failures` listing every case where the app accepts what the schema refuses, refuses an edge value as `validation-failed`, answers an undeclared problem or the wrong status, or locates the error elsewhere. Operations with inputs need a sample.
+- Plain REST routes, not RPC. Not yet: breaking-change check, Workers adapter (Phase 2).
 
 ## Docs
 
