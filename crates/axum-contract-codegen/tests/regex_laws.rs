@@ -117,6 +117,9 @@ fn pl16_refuses_what_javascript_lacks() {
             .contains("JavaScript lacks")
     );
     assert_eq!(regex_to_js(r"(?m)^a$").unwrap(), r"(?<![^\n])a(?![^\n])");
+    // A quantifier on one character needs no group; on more it does.
+    assert_eq!(regex_to_js("ab+").unwrap(), "ab+");
+    assert_eq!(regex_to_js("(?:ab)+").unwrap(), "(?:ab)+");
     // A Unicode word boundary is built from the regex crate's `\w`: `é` counts as a word character.
     let js = regex_to_js(r"\bcat").unwrap();
     assert!(js.starts_with("(?:(?<=[0-9A-Z_a-z") && js.contains(r"\u{D8}-\u{F6}"));

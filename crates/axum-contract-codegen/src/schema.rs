@@ -448,12 +448,13 @@ impl Writer<'_> {
         if integer && self.lib == Lib::Valibot {
             checks.push("v.integer()".to_owned());
         }
-        // zod's `z.int()` stops at `Number.MAX_SAFE_INTEGER`; a 64-bit integer goes past it.
+        // zod's `z.int()` stops at `Number.MAX_SAFE_INTEGER`, which a 64-bit integer (any range
+        // past `u32`'s) goes beyond.
         let wide = integer
             && object
                 .get("format")
                 .and_then(Value::as_str)
-                .is_none_or(|f| type_range(f).is_none_or(|(_, max)| max > 9_007_199_254_740_991.0));
+                .is_none_or(|f| type_range(f).is_none_or(|(_, max)| max > f64::from(u32::MAX)));
         if wide && self.lib == Lib::Zod {
             checks.push(self.refine("Number.isInteger", "Invalid input: expected int"));
         }
