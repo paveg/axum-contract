@@ -127,10 +127,35 @@ jobs:
       - run: npm run typecheck
       - run: npm test
 
+  # The library builds for wasm32, and the Worker example (its own workspace: workers-rs needs
+  # Rust 1.91) builds for it too, with its contract test run natively.
+  worker:
+    name: worker (wasm32)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable branch, 2026-11-30
+        with:
+          toolchain: stable
+          targets: wasm32-unknown-unknown
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: |
+            . -> target
+            examples/worker -> target
+      - run: cargo build -p axum-contract --target wasm32-unknown-unknown --features garde,validator,tracing,utoipa,testing --locked
+      - working-directory: examples/worker
+        run: |
+          cargo fmt --check
+          cargo clippy --all-targets --locked
+          cargo clippy --target wasm32-unknown-unknown --locked
+          cargo test --locked
+
   ci-pass:
     name: ci-pass
     if: always()
-    needs: [lint, test, mutants, typescript]
+    needs: [lint, test, mutants, typescript, worker]
     runs-on: ubuntu-latest
     steps:
       - name: Fail unless every job passed

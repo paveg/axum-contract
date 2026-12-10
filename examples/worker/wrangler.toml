@@ -1,0 +1,10 @@
+name = "axum-contract-example"
+main = "build/worker/shim.mjs"
+compatibility_date = "2026-12-01"
+
+[build]
+command = "cargo install -q worker-build && worker-build --release"
+
+[[kv_namespaces]]
+binding = "NOTES"
+id = "<your KV namespace id>"

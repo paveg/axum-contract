@@ -16,6 +16,22 @@ updates:
           - "minor"
           - "patch"
 
+  # The Worker example is its own workspace.
+  - package-ecosystem: "cargo"
+    directory: "/examples/worker"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "Asia/Tokyo"
+    labels:
+      - "dependencies"
+    groups:
+      cargo:
+        update-types:
+          - "minor"
+          - "patch"
+
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
