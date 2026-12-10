@@ -5,6 +5,20 @@ All notable changes to this crate are listed here. The format follows
 [Semantic Versioning](https://semver.org/) (before 1.0, breaking changes bump the minor version).
 Entries after 0.1.0 are written by release-plz.
 
+## [0.2.1](https://github.com/paveg/axum-contract/compare/axum-contract-v0.2.0...axum-contract-v0.2.1) - 2026-12-10
+
+### Added
+
+- *(codegen)* TanStack Query options with typed problem errors ([#16](https://github.com/paveg/axum-contract/pull/16))
+
+### Fixed
+
+- two query/path extractors, renamed-struct locations, 422 for unholdable values, ContractTest in enums and maps ([#19](https://github.com/paveg/axum-contract/pull/19))
+
+### Other
+
+- measure request-time cost, codegen time and bundle sizes ([#15](https://github.com/paveg/axum-contract/pull/15))
+
 ## [0.2.0](https://github.com/paveg/axum-contract/compare/axum-contract-v0.1.1...axum-contract-v0.2.0) - 2026-12-10
 
 ### Added
