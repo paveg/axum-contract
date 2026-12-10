@@ -1,0 +1,33 @@
+# A Cloudflare Worker built on axum-contract. Not published; CI builds it for wasm32 and runs its
+# contract test natively. It is its own workspace because workers-rs needs a newer Rust than the
+# library's MSRV.
+[package]
+name = "axum-contract-example-worker"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.91"
+publish = false
+license = "MIT OR Apache-2.0"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+axum = { version = "0.8.9", default-features = false, features = ["json"] }
+axum-contract = { path = "../../crates/axum-contract", features = ["garde"] }
+garde = { version = "0.23.0", features = ["derive"] }
+schemars = "1.2.3"
+serde = { version = "1.0.230", features = ["derive"] }
+thiserror = "2.0.21"
+tower-service = "0.3.3"
+worker = { version = "0.9.0", features = ["axum", "http"] }
+
+[dev-dependencies]
+axum-contract = { path = "../../crates/axum-contract", features = ["garde", "testing"] }
+serde_json = "1.0.157"
+tokio = { version = "1.54.1", features = ["macros", "rt"] }
+
+[workspace]
+
+[lints.rust]
+unsafe_code = "forbid"

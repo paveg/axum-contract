@@ -147,6 +147,7 @@ agents, [llms.txt](https://github.com/paveg/axum-contract/blob/main/llms.txt) su
 - [TypeScript](https://github.com/paveg/axum-contract/blob/main/docs/guide.md#typescript): generated types, problem unions and the typed client
 - [Breaking changes](https://github.com/paveg/axum-contract/blob/main/docs/guide.md#breaking-changes): what counts, and the CI step
 - [Contract tests](https://github.com/paveg/axum-contract/blob/main/docs/guide.md#contract-tests): boundary values from the schemas, sent through the app
+- [Cloudflare Workers](https://github.com/paveg/axum-contract/blob/main/docs/guide.md#cloudflare-workers): `ContractRouter` on workers-rs, without `Send`
 
 ## Compared with
 
@@ -162,12 +163,10 @@ agents, [llms.txt](https://github.com/paveg/axum-contract/blob/main/llms.txt) su
 
 ## Roadmap
 
-Phase 1 (validation, Problem Details, `ContractRouter`, OpenAPI) shipped in 0.1. Phase 2 so far:
+Phase 1 (validation, Problem Details, `ContractRouter`, OpenAPI) shipped in 0.1. Phase 2 added
 TypeScript types, per-route problem unions, the typed client, and zod / valibot schemas
-(`axum-contract-codegen`), contract tests (feature `testing`), and the breaking-change check.
-Next:
-
-1. **Cloudflare Workers adapter** (workers-rs, no `Send`).
+(`axum-contract-codegen`), contract tests (feature `testing`), the breaking-change check, and
+Cloudflare Workers support (a CI-built example on workers-rs).
 
 ## MSRV and versioning
 

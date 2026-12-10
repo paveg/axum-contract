@@ -303,3 +303,47 @@ with the routes. Samples run against the router as is: give the router its state
 anything slow or shared before `split`. Bodies other than JSON and forms are sent as given,
 without cases. Values inside a choice between several schemas (`oneOf` over an enum's
 variants) and strings with a `pattern` get no cases of their own.
+
+## Cloudflare Workers
+
+axum-contract builds for `wasm32-unknown-unknown` with every feature, and `ContractRouter` runs
+on [workers-rs](https://github.com/cloudflare/workers-rs) (`worker` 0.9, features `axum` and
+`http`, Rust 1.91+) without changes. Workers run one thread, so JavaScript-backed values such as
+`KvStore` or `D1Database` are not `Send`, while axum wants `Send` handlers. Two helpers from
+`worker::send` bridge that:
+
+- wrap the store in `SendWrapper` before it goes into the router's state, and
+- put `#[worker::send]` on each handler that holds one across an `.await`. Without it, the
+  compiler says the function is not an axum `Handler`.
+
+```rust,ignore
+#[derive(Clone)]
+struct KvNotes(SendWrapper<worker::kv::KvStore>);
+
+#[worker::send]
+async fn read(
+    State(notes): State<KvNotes>,
+    Valid(Path(NoteId { id })): Valid<Path<NoteId>>,
+) -> Result<Json<Note>, NoteError> {
+    // ...
+}
+
+#[worker::event(fetch)]
+async fn fetch(req: HttpRequest, env: Env, _ctx: Context) -> worker::Result<Response<Body>> {
+    // An isolate serves many requests: build the router and check its problem types once.
+    static ROUTER: OnceLock<axum::Router<KvNotes>> = OnceLock::new();
+    let router = ROUTER.get_or_init(|| {
+        axum_contract::set_problem_base("https://notes.example.com/problems/").unwrap();
+        app().split().expect("problem types agree").0
+    });
+    let notes = KvNotes(SendWrapper::new(env.kv("NOTES")?));
+    Ok(router.clone().with_state(notes).call(req).await?)
+}
+```
+
+`contract.json`, the TypeScript and the contract tests come from native `cargo test` runs, as
+for any other app. A KV or D1 call cannot run outside a Worker, so keep the handlers generic
+over the store and test them with an in-memory one. The
+[example Worker](https://github.com/paveg/axum-contract/tree/main/examples/worker) does this:
+a notes API on KV whose contract test runs against `MemoryNotes`, built for `wasm32` in CI.
+Deploy it with `npx wrangler deploy` after setting the KV namespace id in `wrangler.toml`.
