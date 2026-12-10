@@ -1,4 +1,4 @@
-//! The cases `axum_contract::testing::cases` writes for each keyword (CT6, CT7, CT9).
+//! The cases `axum_contract::testing::cases` writes for each keyword (CT6, CT7, CT9, CT10).
 #![cfg(feature = "testing")]
 
 use std::collections::BTreeMap;
@@ -193,4 +193,68 @@ fn ct9_a_reference_cycle_gets_no_cases() {
     ]);
     let schema = json!({ "$ref": "#/components/schemas/A" });
     assert_eq!(cases(&schema, &defs, &json!({}), Wire::Json), Vec::new());
+}
+
+#[test]
+fn ct10_tagged_variants_and_map_values_get_their_cases() {
+    let n = json!({ "type": "integer", "minimum": 1, "maximum": 3 });
+    let internal = json!({ "oneOf": [
+        { "type": "object", "properties": { "kind": { "type": "string", "const": "dot" } }, "required": ["kind"] },
+        { "type": "object", "properties": { "kind": { "type": "string", "const": "circle" }, "n": n }, "required": ["kind", "n"] },
+    ] });
+    let external = json!({ "oneOf": [
+        { "type": "string", "const": "Dot" },
+        { "type": "object", "properties": { "Circle": { "$ref": "#/components/schemas/Inner" } }, "required": ["Circle"], "additionalProperties": false },
+        { "type": "object", "properties": { "Square": { "$ref": "#/components/schemas/Inner" } }, "required": ["Square"], "additionalProperties": false },
+    ] });
+    let untagged = json!({ "anyOf": [
+        { "type": "object", "properties": { "n": n }, "required": ["n"] },
+        { "type": "object", "properties": { "m": n }, "required": ["m"] },
+    ] });
+    let schema = json!({
+        "type": "object",
+        "properties": {
+            "internal": internal,
+            "external": external,
+            "untagged": untagged,
+            "map": { "type": "object", "additionalProperties": { "$ref": "#/components/schemas/Inner" } },
+        },
+    });
+    let sample = json!({
+        "internal": { "kind": "circle", "n": 2 },
+        "external": { "Circle": { "x": 2 } },
+        "untagged": { "n": 2 },
+        "map": { "a": { "x": 2 } },
+    });
+    assert_eq!(
+        listing(&schema, &defs(), &sample, Wire::Json),
+        r#"#/external Reject true where object is expected = true
+#/external/Circle Reject a required member left out = -
+#/external/Circle Reject true where object is expected = true
+#/external/Circle/x Reject a required member left out = -
+#/external/Circle/x Reject true where integer is expected = true
+#/external/Circle/x Accept 1 (on the edge: minimum 1) = 1
+#/external/Circle/x Reject 0 (below the minimum: minimum 1) = 0
+#/external/Circle/x Accept 3 (on the edge: maximum 3) = 3
+#/external/Circle/x Reject 4 (above the maximum: maximum 3) = 4
+#/external/unexpectedMember Reject a member the schema does not list = 1
+#/internal Reject true where object is expected = true
+#/internal/kind Reject a required member left out = -
+#/internal/kind Reject a value not listed in the schema = "__not_listed__"
+#/internal/n Reject a required member left out = -
+#/internal/n Reject true where integer is expected = true
+#/internal/n Accept 1 (on the edge: minimum 1) = 1
+#/internal/n Reject 0 (below the minimum: minimum 1) = 0
+#/internal/n Accept 3 (on the edge: maximum 3) = 3
+#/internal/n Reject 4 (above the maximum: maximum 3) = 4
+#/map Reject true where object is expected = true
+#/map/a Reject true where object is expected = true
+#/map/a/x Reject a required member left out = -
+#/map/a/x Reject true where integer is expected = true
+#/map/a/x Accept 1 (on the edge: minimum 1) = 1
+#/map/a/x Reject 0 (below the minimum: minimum 1) = 0
+#/map/a/x Accept 3 (on the edge: maximum 3) = 3
+#/map/a/x Reject 4 (above the maximum: maximum 3) = 4
+"#
+    );
 }

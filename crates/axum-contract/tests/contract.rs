@@ -830,3 +830,95 @@ fn pl13_calibration_catches_a_merge_that_does_not_follow_references() {
         .is_err();
     assert!(found);
 }
+
+#[derive(Deserialize, JsonSchema, garde::Validate)]
+struct Filter {
+    #[garde(length(min = 1))]
+    q: String,
+    #[garde(range(max = 50))]
+    page: Option<u32>,
+}
+
+#[derive(Deserialize, JsonSchema, garde::Validate)]
+struct OrgPath {
+    #[garde(range(min = 1))]
+    org: u32,
+}
+
+#[derive(Deserialize, JsonSchema, garde::Validate)]
+struct MemberPath {
+    #[garde(range(min = 1))]
+    user: u32,
+}
+
+#[tokio::test]
+async fn cr11_two_extractors_of_one_kind_both_reach_the_contract() {
+    async fn list(_: Valid<Query<Paging>>, _: Valid<Query<Filter>>) {}
+    async fn member(_: Valid<Path<OrgPath>>, _: Valid<Path<MemberPath>>) {}
+
+    let (router, contract) = ContractRouter::<()>::new()
+        .route("/items", routing::get(list))
+        .route("/orgs/{org}/users/{user}", routing::get(member))
+        .split()
+        .unwrap();
+    let page = &contract.schemas["Paging"]["properties"]["page"];
+    let filter_page = &contract.schemas["Filter"]["properties"]["page"];
+    assert_eq!(
+        contract.operations[0].query,
+        Some(json!({
+            "type": "object",
+            "properties": {
+                "page": { "allOf": [page, filter_page] },
+                "q": contract.schemas["Filter"]["properties"]["q"],
+            },
+            "required": ["page", "q"],
+        }))
+    );
+    assert_eq!(
+        contract.operations[1].path_params,
+        Some(json!({
+            "type": "object",
+            "properties": {
+                "org": contract.schemas["OrgPath"]["properties"]["org"],
+                "user": contract.schemas["MemberPath"]["properties"]["user"],
+            },
+            "required": ["org", "user"],
+        }))
+    );
+    for (uri, status) in [
+        ("/items?page=2&q=x", StatusCode::OK),
+        ("/items?page=2", StatusCode::UNPROCESSABLE_ENTITY),
+        ("/orgs/1/users/2", StatusCode::OK),
+        ("/orgs/1/users/0", StatusCode::UNPROCESSABLE_ENTITY),
+    ] {
+        let request = Request::get(uri).body(Body::empty()).unwrap();
+        let response = router.clone().oneshot(request).await.unwrap();
+        assert_eq!(response.status(), status, "{uri}");
+    }
+}
+
+#[test]
+fn cr11b_parameters_that_are_not_plain_objects_are_joined_with_all_of() {
+    #[derive(Deserialize, JsonSchema, garde::Validate)]
+    #[serde(untagged)]
+    enum Either {
+        Id(#[garde(skip)] UserIdOnly),
+    }
+    #[derive(Deserialize, JsonSchema)]
+    struct UserIdOnly {
+        id: u64,
+    }
+    async fn list(_: Valid<Query<Paging>>, _: Valid<Query<Either>>) {}
+
+    let (_, contract) = ContractRouter::<()>::new()
+        .route("/items", routing::get(list))
+        .split()
+        .unwrap();
+    assert_eq!(
+        contract.operations[0].query,
+        Some(json!({ "allOf": [
+            { "$ref": "#/components/schemas/Paging" },
+            { "$ref": "#/components/schemas/Either" },
+        ] }))
+    );
+}

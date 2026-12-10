@@ -21,9 +21,10 @@ Content-Type: application/problem+json
   "type": "https://api.example.com/problems/validation-failed",
   "title": "Request validation failed",
   "status": 422,
+  "detail": "2 field(s) failed validation",
   "errors": [
-    { "pointer": "#/name", "detail": "length is lower than 1" },
-    { "pointer": "#/email", "detail": "not a valid email address" }
+    { "pointer": "#/email", "detail": "not a valid email: value is missing `@`" },
+    { "pointer": "#/name", "detail": "length is lower than 1" }
   ]
 }
 ```

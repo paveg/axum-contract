@@ -826,3 +826,40 @@ async fn va17_validator_errors_are_sorted_by_location() {
     let got: Vec<String> = locations(&reply.body).into_iter().map(|(_, p)| p).collect();
     assert_eq!(got, ["#/a", "#/b", "#/c", "#/d", "#/e", "#/f"]);
 }
+
+// Fields exist to be deserialized.
+#[allow(dead_code)]
+#[derive(Deserialize, ::garde::Validate)]
+struct Shapes {
+    #[garde(skip)]
+    #[serde(default)]
+    f: f32,
+    #[garde(skip)]
+    #[serde(default)]
+    pair: Option<(u8, String)>,
+    #[garde(skip)]
+    #[serde(default)]
+    by_id: BTreeMap<u32, String>,
+    #[garde(skip)]
+    #[serde(default)]
+    n: u8,
+}
+
+#[tokio::test]
+async fn va18_well_formed_json_with_a_value_the_type_cannot_hold_is_422() {
+    let app = Router::new().route("/shapes", post(|_: garde::Valid<Json<Shapes>>| async {}));
+    for (body, pointer) in [
+        (r#"{"f": 1e39}"#, "#/f"),
+        (r#"{"pair": [1, "a", 2]}"#, "#/pair"),
+        (r#"{"by_id": {"01": "a"}}"#, "#/by_id"),
+        (r#"{"by_id": {"x": "a"}}"#, "#/by_id"),
+        (r#"{"n": 1e999}"#, "#/n"),
+    ] {
+        let reply = send(app.clone(), post_json("/shapes", body)).await;
+        assert_eq!(reply.status, StatusCode::UNPROCESSABLE_ENTITY, "{body}");
+        assert_eq!(reply.body["type"], "validation-failed", "{body}");
+        assert_eq!(locations(&reply.body), [("pointer".into(), pointer.into())]);
+    }
+    let reply = send(app, post_json("/shapes", r#"{"n": 1e999"#)).await;
+    assert_eq!(reply.status, StatusCode::BAD_REQUEST);
+}

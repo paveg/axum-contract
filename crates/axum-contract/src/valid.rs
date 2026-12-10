@@ -22,7 +22,7 @@ macro_rules! valid_extractor {
                 state: &S,
             ) -> Result<Self, Self::Rejection> {
                 let (value, source) = crate::extract::json(req, state).await?;
-                $check(&value).map_err(|errors| crate::extract::rule_errors(&source, errors))?;
+                $check(&value).map_err(|errors| crate::extract::rule_errors::<T>(&source, errors))?;
                 Ok(Self(axum::Json(value)))
             }
         }
@@ -39,7 +39,7 @@ macro_rules! valid_extractor {
                 state: &S,
             ) -> Result<Self, Self::Rejection> {
                 let (value, source) = crate::extract::form(req, state).await?;
-                $check(&value).map_err(|errors| crate::extract::rule_errors(&source, errors))?;
+                $check(&value).map_err(|errors| crate::extract::rule_errors::<T>(&source, errors))?;
                 Ok(Self(axum::Form(value)))
             }
         }
@@ -56,7 +56,7 @@ macro_rules! valid_extractor {
                 _state: &S,
             ) -> impl std::future::Future<Output = Result<Self, Self::Rejection>> + Send {
                 let result = crate::extract::query::<T>(parts).and_then(|(value, source)| {
-                    $check(&value).map_err(|errors| crate::extract::rule_errors(&source, errors))?;
+                    $check(&value).map_err(|errors| crate::extract::rule_errors::<T>(&source, errors))?;
                     Ok(Self(axum::extract::Query(value)))
                 });
                 std::future::ready(result)
@@ -75,7 +75,7 @@ macro_rules! valid_extractor {
                 state: &S,
             ) -> Result<Self, Self::Rejection> {
                 let (value, source) = crate::extract::path(parts, state).await?;
-                $check(&value).map_err(|errors| crate::extract::rule_errors(&source, errors))?;
+                $check(&value).map_err(|errors| crate::extract::rule_errors::<T>(&source, errors))?;
                 Ok(Self(axum::extract::Path(value)))
             }
         }

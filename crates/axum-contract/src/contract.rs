@@ -79,8 +79,8 @@ pub struct ProblemEntry {
 pub struct OperationSpec {
     pub(crate) method: Method,
     pub(crate) body: Option<Body>,
-    pub(crate) query: Option<Value>,
-    pub(crate) path_params: Option<Value>,
+    pub(crate) query: Vec<Value>,
+    pub(crate) path_params: Vec<Value>,
     pub(crate) response: Option<Body>,
     pub(crate) problems: Vec<PendingProblems>,
 }
@@ -131,14 +131,15 @@ impl OperationSpec {
         });
     }
 
-    /// Records the query parameters.
+    /// Records query parameters. Two extractors that both read the query (`Valid<Query<A>>` and
+    /// `Valid<Query<B>>`) each add theirs: the contract lists the keys of both.
     pub fn set_query(&mut self, schema: Value) {
-        self.query = Some(schema);
+        self.query.push(schema);
     }
 
-    /// Records the path parameters.
+    /// Records path parameters. Like [`set_query`](Self::set_query), each extractor adds its own.
     pub fn set_path_params(&mut self, schema: Value) {
-        self.path_params = Some(schema);
+        self.path_params.push(schema);
     }
 
     /// Records the success response body.
@@ -353,8 +354,8 @@ pub(crate) fn assemble(
             method: spec.method.as_str().to_owned(),
             path,
             body: spec.body,
-            query: spec.query,
-            path_params: spec.path_params,
+            query: combine(&schemas, spec.query),
+            path_params: combine(&schemas, spec.path_params),
             response: spec.response.map(|body| Body {
                 schema: fix(body.schema),
                 ..body
@@ -367,6 +368,63 @@ pub(crate) fn assemble(
         problems: problems.into_values().collect(),
         schemas,
     })
+}
+
+/// The parameters that one or more extractors read, as one schema: the only one as it is, or an
+/// object with the properties and required keys of all of them. A key that two of them read must
+/// satisfy both. Parts that are not plain objects (an enum, say) are joined with `allOf`.
+fn combine(schemas: &BTreeMap<String, Value>, parts: Vec<Value>) -> Option<Value> {
+    if parts.len() < 2 {
+        return parts.into_iter().next();
+    }
+    let mut properties = Map::new();
+    let mut required: Vec<Value> = Vec::new();
+    for part in &parts {
+        let object = part
+            .get("$ref")
+            .and_then(Value::as_str)
+            .and_then(|r| r.strip_prefix("#/components/schemas/"))
+            .and_then(|name| schemas.get(name))
+            .unwrap_or(part);
+        let plain = ["oneOf", "anyOf", "allOf", "$ref"]
+            .iter()
+            .all(|keyword| object.get(keyword).is_none());
+        let Some(own) = object
+            .get("properties")
+            .and_then(Value::as_object)
+            .filter(|_| plain)
+        else {
+            return Some(serde_json::json!({ "allOf": parts }));
+        };
+        for (key, schema) in own {
+            match properties.entry(key.clone()) {
+                serde_json::map::Entry::Vacant(entry) => {
+                    entry.insert(schema.clone());
+                }
+                serde_json::map::Entry::Occupied(mut entry) => {
+                    if entry.get() != schema {
+                        let both = serde_json::json!({ "allOf": [entry.get(), schema] });
+                        entry.insert(both);
+                    }
+                }
+            }
+        }
+        for key in object
+            .get("required")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+        {
+            if !required.contains(key) {
+                required.push(key.clone());
+            }
+        }
+    }
+    let mut object = serde_json::json!({ "type": "object", "properties": properties });
+    if !required.is_empty() {
+        object["required"] = Value::Array(required);
+    }
+    Some(object)
 }
 
 /// One set of named schemas from the read side (`input`) and the send side (`output`). A type
