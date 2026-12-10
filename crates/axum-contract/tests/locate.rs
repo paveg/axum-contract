@@ -114,6 +114,66 @@ enum Order {
     Asc,
 }
 
+#[derive(Deserialize, ::garde::Validate)]
+struct Billed {
+    #[garde(skip)]
+    city: String,
+    #[serde(rename = "billing")]
+    #[garde(dive)]
+    bill_addr: Addr,
+}
+
+#[derive(Default, Deserialize, ::garde::Validate)]
+struct Addr {
+    #[garde(length(min = 3))]
+    city: String,
+}
+
+#[derive(Deserialize, ::garde::Validate)]
+struct Shipped {
+    #[serde(flatten)]
+    #[garde(dive)]
+    home: Addr,
+    #[garde(dive)]
+    shipping: Addr,
+}
+
+#[derive(Deserialize, ::garde::Validate)]
+struct MaybeBilled {
+    #[garde(skip)]
+    city: String,
+    #[serde(rename = "billing", default)]
+    #[garde(dive)]
+    bill_addr: Addr,
+}
+
+// serde_json reads members in key order, so `kind` and `mode` come before `order`.
+#[derive(Deserialize, ::garde::Validate)]
+struct AfterEnums {
+    #[garde(skip)]
+    mode: Mode,
+    #[garde(skip)]
+    kind: Kind,
+    #[garde(dive)]
+    order: Billed,
+}
+
+#[derive(Deserialize)]
+enum Mode {
+    Fast,
+}
+
+#[derive(Deserialize)]
+enum Kind {
+    Circle { r: u32 },
+}
+
+#[derive(Deserialize, ::garde::Validate)]
+struct Batch {
+    #[garde(dive)]
+    items: Vec<Billed>,
+}
+
 fn app() -> Router {
     Router::new()
         .route(
@@ -149,6 +209,17 @@ fn app() -> Router {
         .route("/drawing", post(|_: garde::Valid<Json<Drawing>>| async {}))
         .route("/aged", post(|_: garde::Valid<Json<Aged>>| async {}))
         .route("/sorted", get(|_: garde::Valid<Query<Sorted>>| async {}))
+        .route("/billed", post(|_: garde::Valid<Json<Billed>>| async {}))
+        .route("/shipped", post(|_: garde::Valid<Json<Shipped>>| async {}))
+        .route("/batch", post(|_: garde::Valid<Json<Batch>>| async {}))
+        .route(
+            "/maybe-billed",
+            post(|_: garde::Valid<Json<MaybeBilled>>| async {}),
+        )
+        .route(
+            "/after-enums",
+            post(|_: garde::Valid<Json<AfterEnums>>| async {}),
+        )
 }
 
 async fn errors(request: Request<Body>) -> Value {
@@ -207,6 +278,38 @@ async fn vl2_a_flattened_field_points_at_its_own_key() {
             "{uri}"
         );
     }
+}
+
+#[tokio::test]
+async fn vl8_a_renamed_struct_is_told_from_a_flattened_one() {
+    // `billing` is `bill_addr` renamed; the top-level `city` is the struct's own field.
+    let billed = r#"{"city":"Springfield","billing":{"city":"X"}}"#;
+    assert_eq!(
+        errors(post_json("/billed", billed)).await,
+        json!([{ "pointer": "#/billing/city" }])
+    );
+    // Here the top-level `city` is the flattened `home`, and `shipping` holds its own.
+    let shipped = r#"{"city":"X","shipping":{"city":"Paris"}}"#;
+    assert_eq!(
+        errors(post_json("/shipped", shipped)).await,
+        json!([{ "pointer": "#/city" }])
+    );
+    let batch = format!(r#"{{"items":[{billed}]}}"#);
+    assert_eq!(
+        errors(post_json("/batch", &batch)).await,
+        json!([{ "pointer": "#/items/0/billing/city" }])
+    );
+    // A plain struct has no flattened field: a field it cannot find keeps its Rust name, even
+    // when the next one is at the same level.
+    assert_eq!(
+        errors(post_json("/maybe-billed", r#"{"city":"Springfield"}"#)).await,
+        json!([{ "pointer": "#/bill_addr/city" }])
+    );
+    let after = format!(r#"{{"kind":{{"Circle":{{"r":1}}}},"mode":"Fast","order":{billed}}}"#);
+    assert_eq!(
+        errors(post_json("/after-enums", &after)).await,
+        json!([{ "pointer": "#/order/billing/city" }])
+    );
 }
 
 #[tokio::test]

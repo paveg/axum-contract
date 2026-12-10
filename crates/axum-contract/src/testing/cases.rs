@@ -77,9 +77,10 @@ enum Step {
 }
 
 impl<'a> Walk<'a> {
-    /// The schema behind `$ref`s, and the one branch of an `Option`'s `anyOf` that is not
-    /// `null`. `None` for a choice between several schemas.
-    fn resolve(&self, mut schema: &'a Value) -> Option<&'a Value> {
+    /// The schema behind `$ref`s, the one branch of an `Option`'s `anyOf` that is not `null`,
+    /// and the variant of a tagged enum that `value` is (see [`Walk::tagged`]). `None` for any
+    /// other choice between several schemas.
+    fn resolve(&self, mut schema: &'a Value, value: Option<&Value>) -> Option<&'a Value> {
         // A chain of references that comes back to a schema describes no value.
         let mut seen = BTreeSet::new();
         loop {
@@ -104,8 +105,39 @@ impl<'a> Walk<'a> {
             let mut others = branches.iter().filter(|b| !is_null_schema(b));
             match (others.next(), others.next()) {
                 (Some(only), None) => schema = only,
+                (Some(_), Some(_)) => {
+                    let mut fits = branches.iter().filter(|b| self.tagged(b, value));
+                    match (fits.next(), fits.next()) {
+                        (Some(variant), None) => schema = variant,
+                        _ => return None,
+                    }
+                }
                 _ => return None,
             }
+        }
+    }
+
+    /// Whether `value` is the variant `branch` of a tagged enum, as serde picks it: by a tag
+    /// member that the branch holds as a `const` (`#[serde(tag = ...)]`), or by the one key of
+    /// an externally tagged variant's closed object. Untagged variants are not told apart.
+    fn tagged(&self, branch: &'a Value, value: Option<&Value>) -> bool {
+        let (Some(branch), Some(Value::Object(object))) = (self.resolve(branch, None), value)
+        else {
+            return false;
+        };
+        let Some(properties) = branch.get("properties").and_then(Value::as_object) else {
+            return false;
+        };
+        let tags: Vec<(&String, &Value)> = properties
+            .iter()
+            .filter_map(|(key, property)| Some((key, property.get("const")?)))
+            .collect();
+        if tags.is_empty() {
+            branch.get("additionalProperties") == Some(&Value::Bool(false))
+                && object.len() == 1
+                && object.keys().all(|key| properties.contains_key(key))
+        } else {
+            tags.iter().all(|(key, tag)| object.get(*key) == Some(*tag))
         }
     }
 
@@ -134,7 +166,7 @@ impl<'a> Walk<'a> {
         at: &Location,
         value: Option<&'a Value>,
     ) {
-        let Some(schema) = self.resolve(schema) else {
+        let Some(schema) = self.resolve(schema, value) else {
             return;
         };
         let types = types(schema);
@@ -343,14 +375,16 @@ impl<'a> Walk<'a> {
         path: &mut Vec<Step>,
         at: &Location,
     ) {
+        static EMPTY: std::sync::LazyLock<Map<String, Value>> = std::sync::LazyLock::new(Map::new);
         let required: Vec<&str> = schema
             .get("required")
             .and_then(Value::as_array)
             .map(|names| names.iter().filter_map(Value::as_str).collect())
             .unwrap_or_default();
-        let Some(properties) = schema.get("properties").and_then(Value::as_object) else {
-            return;
-        };
+        let properties = schema
+            .get("properties")
+            .and_then(Value::as_object)
+            .unwrap_or(&EMPTY);
         for (key, property) in properties {
             path.push(Step::Key(key.clone()));
             let here = at.join(key);
@@ -366,6 +400,16 @@ impl<'a> Walk<'a> {
             }
             self.node(property, path, &here, object.get(key));
             path.pop();
+        }
+        // A map's values (`BTreeMap<String, T>`, or members beside a flattened map).
+        if let Some(additional) = schema.get("additionalProperties").filter(|s| s.is_object()) {
+            for (key, member) in object {
+                if !properties.contains_key(key) {
+                    path.push(Step::Key(key.clone()));
+                    self.node(additional, path, &at.join(key), Some(member));
+                    path.pop();
+                }
+            }
         }
         if schema.get("additionalProperties") == Some(&Value::Bool(false)) {
             let key = "unexpectedMember";

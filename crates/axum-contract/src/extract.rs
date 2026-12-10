@@ -6,10 +6,11 @@ use axum::extract::rejection::{BytesRejection, PathRejection};
 use axum::extract::{FromRequest, FromRequestParts, Path, RawPathParams, Request};
 use axum::http::request::Parts;
 use axum::http::{Method, header};
-use serde::de::DeserializeOwned;
+use serde::de::{DeserializeOwned, IgnoredAny};
 use serde_json::{Map, Value};
 
 use crate::builtin::{BuiltIn, FieldError, Location};
+use crate::shape::Structs;
 
 pub(crate) const JSON: &str = "application/json";
 pub(crate) const FORM: &str = "application/x-www-form-urlencoded";
@@ -56,12 +57,16 @@ fn keys(names: impl Iterator<Item = String>) -> Value {
 
 /// The `validation-failed` problem for `errors`, each located in the request as the client
 /// wrote it (see [`client_path`]).
-pub(crate) fn rule_errors(source: &Source, errors: Vec<RuleError>) -> BuiltIn {
+pub(crate) fn rule_errors<T: DeserializeOwned>(source: &Source, errors: Vec<RuleError>) -> BuiltIn {
     let input = source.input();
+    let structs = match source {
+        Source::Json(_) => crate::shape::structs::<T>(&input),
+        Source::Pairs(_) | Source::Path(_) => Structs::new(),
+    };
     let errors = errors
         .into_iter()
         .map(|error| {
-            let path = client_path(&error.path, &input);
+            let path = client_path_in(&error.path, &input, &structs);
             let location = match (source, path.as_slice(), &input) {
                 // A rule on a whole `Path<T>` value names the route's only parameter.
                 (Source::Path(_), [], Value::Object(names)) if names.len() == 1 => {
@@ -85,15 +90,42 @@ pub(crate) fn rule_errors(source: &Source, errors: Vec<RuleError>) -> BuiltIn {
 /// nothing, the rest of the path is kept as written.
 #[must_use]
 pub fn client_path(path: &[String], input: &Value) -> Vec<String> {
+    client_path_in(path, input, &Structs::new())
+}
+
+/// [`client_path`], knowing the keys of the plain structs in `input` (see [`shape`]). In a plain
+/// struct no field is flattened, so a field it cannot find is the one of its keys (`#[serde(rename
+/// = ...)]`) under which the rest of the path is found, when only one is.
+///
+/// [`shape`]: crate::shape
+pub(crate) fn client_path_in(path: &[String], input: &Value, structs: &Structs) -> Vec<String> {
     let mut at = input;
     let mut out = Vec::with_capacity(path.len());
     for (index, key) in path.iter().enumerate() {
         if let Some((found, value)) = child(at, key) {
             out.push(found.to_owned());
             at = value;
-        } else if path
-            .get(index + 1)
-            .is_none_or(|next| child(at, next).is_none())
+            continue;
+        }
+        let rest = &path[index + 1..];
+        let renamed = structs.get(&out).and_then(|fields| {
+            let mut under = fields.iter().filter_map(|field| {
+                let value = at.get(*field)?;
+                let mut inner = value;
+                rest.iter()
+                    .all(|key| child(inner, key).map(|(_, v)| inner = v).is_some())
+                    .then_some((*field, value))
+            });
+            match (under.next(), under.next()) {
+                (Some(found), None) => Some(found),
+                _ => None,
+            }
+        });
+        if let Some((found, value)) = renamed {
+            out.push(found.to_owned());
+            at = value;
+        } else if structs.contains_key(&out)
+            || rest.first().is_none_or(|next| child(at, next).is_none())
         {
             out.extend(path[index..].iter().cloned());
             return out;
@@ -149,7 +181,10 @@ pub(crate) async fn json<T: DeserializeOwned, S: Send + Sync>(
     let value = serde_path_to_error::deserialize(&mut deserializer).map_err(|error| {
         let location = path_location(Location::Pointer("#".to_owned()), error.path());
         let inner = error.into_inner();
-        if inner.is_data() {
+        // serde_json reports some values `T` cannot hold (a number out of range, a map key that
+        // is not a number, a tuple too long) as syntax errors. In well-formed JSON they are
+        // still the value's fault.
+        if inner.is_data() || serde_json::from_slice::<IgnoredAny>(&bytes).is_ok() {
             invalid(location, &inner.to_string())
         } else {
             BuiltIn::MalformedRequest {

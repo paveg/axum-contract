@@ -25,6 +25,8 @@ pub mod garde;
 mod openapi;
 mod problem;
 mod router;
+#[cfg(any(feature = "garde", feature = "validator"))]
+mod shape;
 #[cfg(feature = "testing")]
 pub mod testing;
 #[cfg(any(feature = "garde", feature = "validator"))]

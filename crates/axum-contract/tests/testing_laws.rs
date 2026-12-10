@@ -29,6 +29,14 @@ fn valid(schema: &Value, value: &Value, defs: &Defs) -> bool {
     if let Some(Value::Array(branches)) = schema.get("anyOf") {
         return branches.iter().any(|b| valid(b, value, defs));
     }
+    if let Some(Value::Array(branches)) = schema.get("oneOf") {
+        return branches.iter().filter(|b| valid(b, value, defs)).count() == 1;
+    }
+    if let Some(one) = schema.get("const") {
+        if one != value {
+            return false;
+        }
+    }
     if let Some(Value::Array(listed)) = schema.get("enum") {
         if !listed.contains(value) {
             return false;
@@ -123,8 +131,11 @@ fn valid(schema: &Value, value: &Value, defs: &Defs) -> bool {
                         return false;
                     }
                 }
-                None if schema.get("additionalProperties") == Some(&json!(false)) => return false,
-                None => {}
+                None => match schema.get("additionalProperties") {
+                    Some(Value::Bool(false)) => return false,
+                    Some(other @ Value::Object(_)) if !valid(other, v, defs) => return false,
+                    _ => {}
+                },
             }
         }
     }
@@ -185,7 +196,7 @@ fn node() -> impl Strategy<Value = (Value, Value)> {
                     (schema, Value::Array(vec![sample; n]))
                 }),
             (
-                prop::collection::vec((inner, any::<bool>(), any::<bool>()), 0..3),
+                prop::collection::vec((inner.clone(), any::<bool>(), any::<bool>()), 0..3),
                 any::<bool>()
             )
                 .prop_map(|(props, closed)| {
@@ -209,6 +220,27 @@ fn node() -> impl Strategy<Value = (Value, Value)> {
                     }
                     (schema, Value::Object(sample))
                 }),
+            // A map of `inner` values.
+            inner.clone().prop_map(|(schema, sample)| {
+                (json!({ "type": "object", "additionalProperties": schema }), json!({ "k": sample }))
+            }),
+            // An enum: tagged inside (`#[serde(tag = "kind")]`) or outside (serde's default).
+            (inner, any::<bool>()).prop_map(|((schema, sample), inside)| {
+                if inside {
+                    let variant = |tag: &str, value: Option<&Value>| {
+                        let mut properties = json!({ "kind": { "type": "string", "const": tag } });
+                        if let Some(value) = value {
+                            properties["v"] = value.clone();
+                        }
+                        let required = if value.is_some() { json!(["kind", "v"]) } else { json!(["kind"]) };
+                        json!({ "type": "object", "properties": properties, "required": required })
+                    };
+                    (json!({ "oneOf": [variant("a", Some(&schema)), variant("b", None)] }), json!({ "kind": "a", "v": sample }))
+                } else {
+                    let a = json!({ "type": "object", "properties": { "A": schema }, "required": ["A"], "additionalProperties": false });
+                    (json!({ "oneOf": [a, { "type": "string", "const": "B" }] }), json!({ "A": sample }))
+                }
+            }),
         ]
     })
 }

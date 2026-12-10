@@ -14,7 +14,7 @@ for the quick start.
 | `Valid<Json<T>>` | JSON syntax error, trailing characters, unreadable body → `malformed-request` | 400 |
 | | missing or wrong `Content-Type` (`application/json` or `application/*+json`) → `unsupported-media-type` | 415 |
 | | body over the `DefaultBodyLimit` → `payload-too-large` | 413 |
-| | wrong field type, missing field → `validation-failed` (one entry, with `pointer`) | 422 |
+| | wrong field type, missing field, a value the type cannot hold (an `f32` past its range, a map key that is not a number, a tuple too long) → `validation-failed` (one entry, with `pointer`) | 422 |
 | | rule violation → `validation-failed` (one entry per failed rule) | 422 |
 | `Valid<Query<T>>` | parse error or rule violation → `validation-failed` (entries carry `parameter`) | 422 |
 | `Valid<Form<T>>` | as `Query` (GET/HEAD read the query string); other methods need `application/x-www-form-urlencoded` (415) | 422 |
@@ -23,7 +23,7 @@ for the quick start.
 
 Each `errors` entry has `pointer` (a JSON Pointer into the body, as a URI fragment: `#/items/0/name`) or `parameter` (a query, form or path parameter name), plus `detail`. A rule over a whole query or form, such as validator's `#[validate(schema(...))]`, has neither. `axum_contract::validator::Valid` adds `code` (the validator rule, such as `length`); garde reports no rule code. Entries from validator are sorted by location.
 
-Locations use the keys the client sent. garde and validator report Rust field names, so each name is matched against the request: a key that differs only in case, `_` or `-` (`#[serde(rename_all = "camelCase")]`) is used, and a `#[serde(flatten)]` field is skipped. A field renamed to an unrelated name keeps its Rust name; with garde, add `#[garde(rename = "...")]`. A type error inside a flattened field or an internally tagged enum points at the nearest object serde can see.
+Locations use the keys the client sent. garde and validator report Rust field names, so each name is matched against the request: a key that differs only in case, `_` or `-` (`#[serde(rename_all = "camelCase")]`) is used, and a `#[serde(flatten)]` field is skipped. A JSON body is read once more to learn which of its objects are plain structs (no flattened field): there, a field renamed to an unrelated name (`#[serde(rename = "billing")] bill_addr: Address`) is the one key under which the rest of the path is found. Elsewhere such a field keeps its Rust name; with garde, add `#[garde(rename = "...")]`. A type error inside a flattened field or an internally tagged enum points at the nearest object serde can see.
 
 `axum_contract::garde::Valid` uses `garde::Validate` with `Context = ()`; `axum_contract::validator::Valid` uses `validator::Validate`. The built-in problem types are listed in `axum_contract::BuiltIn::PROBLEM_TYPES`.
 
@@ -84,7 +84,7 @@ The output is deterministic: sorted, and independent of the order routes are add
 
 Handlers must name their types, and a tracked route compiles only when the contract can describe every answer it gives:
 
-- An extractor needs `ContractInput`. `Valid<Json<T>>`, `Valid<Query<T>>`, `Valid<Path<T>>` and `Valid<Form<T>>` implement it, as do `State`, `Extension`, `HeaderMap` and the other extractors that cannot fail on client input. axum's plain `Json`, `Query`, `Path` and `Form` do not: they reject with plain text that no contract lists. Add `impl ContractInput for MyExtractor {}` for your own extractors. A `Valid<Form<T>>` on GET is recorded as query parameters, which is what it reads.
+- An extractor needs `ContractInput`. `Valid<Json<T>>`, `Valid<Query<T>>`, `Valid<Path<T>>` and `Valid<Form<T>>` implement it, as do `State`, `Extension`, `HeaderMap` and the other extractors that cannot fail on client input. axum's plain `Json`, `Query`, `Path` and `Form` do not: they reject with plain text that no contract lists. Add `impl ContractInput for MyExtractor {}` for your own extractors. A `Valid<Form<T>>` on GET is recorded as query parameters, which is what it reads. Two extractors that read the query (`Valid<Query<Paging>>` and `Valid<Query<Filter>>`), or the path, are recorded as one object with the keys of both; a key both read must pass both schemas.
 - The return type needs `ContractOutput`: `Json<T>`, `String`, `StatusCode`, `(StatusCode, T)`, any `#[derive(Problem)]` enum, and `Result<T, E>` where `E` is such an enum. `impl IntoResponse` return types cannot be described.
 
 Each derived error also lists its problem types at compile time:
@@ -338,8 +338,10 @@ Every operation with a body, path parameters or a required query parameter needs
 a sample for an operation the contract does not have is a failure too, so the test keeps up
 with the routes. Samples run against the router as is: give the router its state and fakes for
 anything slow or shared before `split`. Bodies other than JSON and forms are sent as given,
-without cases. Values inside a choice between several schemas (`oneOf` over an enum's
-variants) and strings with a `pattern` get no cases of their own.
+without cases. Inside an enum, the cases follow the variant the sample is: serde picks it by its
+tag (`#[serde(tag = "...")]`) or, for an externally tagged enum, by its one key. Untagged
+variants (`#[serde(untagged)]`) cannot be told apart and get no cases, nor do strings with a
+`pattern`. Map values (`BTreeMap<String, T>`) get the cases of `T`.
 
 ## Cloudflare Workers
 
