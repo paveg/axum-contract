@@ -31,7 +31,7 @@ _valid = [
 
 [dependencies]
 axum = { version = "0.8.9", default-features = false, features = ["form", "json", "matched-path", "query"] }
-axum-contract-derive = { version = "=0.2.1", path = "../axum-contract-derive" }
+axum-contract-derive = { version = "=0.2.2", path = "../axum-contract-derive" }
 form_urlencoded = { version = "1.2.3", optional = true }
 garde = { version = "0.23.0", default-features = false, optional = true }
 http-body-util = { version = "0.1.5", optional = true }
