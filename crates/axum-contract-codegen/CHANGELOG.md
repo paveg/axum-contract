@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.2](https://github.com/paveg/axum-contract/compare/axum-contract-codegen-v0.2.1...axum-contract-codegen-v0.2.2) - 2026-12-11
+
+### Other
+
+- release v0.2.2 ([#24](https://github.com/paveg/axum-contract/pull/24))
+
 ## [0.2.1](https://github.com/paveg/axum-contract/compare/axum-contract-codegen-v0.2.0...axum-contract-codegen-v0.2.1) - 2026-12-10
 
 ### Added
