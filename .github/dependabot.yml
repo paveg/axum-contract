@@ -1,6 +1,9 @@
 version: 2
 updates:
   - package-ecosystem: "cargo"
+    # New releases wait 7 days (security updates do not), so a compromised release is caught first.
+    cooldown:
+      default-days: 7
     directory: "/"
     schedule:
       interval: "weekly"
@@ -18,6 +21,9 @@ updates:
 
   # The Worker example is its own workspace.
   - package-ecosystem: "cargo"
+    # New releases wait 7 days (security updates do not), so a compromised release is caught first.
+    cooldown:
+      default-days: 7
     directory: "/examples/worker"
     schedule:
       interval: "weekly"
@@ -33,6 +39,9 @@ updates:
           - "patch"
 
   - package-ecosystem: "github-actions"
+    # New releases wait 7 days (security updates do not), so a compromised release is caught first.
+    cooldown:
+      default-days: 7
     directory: "/"
     schedule:
       interval: "weekly"
