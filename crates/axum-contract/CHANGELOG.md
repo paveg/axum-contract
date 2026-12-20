@@ -5,6 +5,12 @@ All notable changes to this crate are listed here. The format follows
 [Semantic Versioning](https://semver.org/) (before 1.0, breaking changes bump the minor version).
 Entries after 0.1.0 are written by release-plz.
 
+## [0.2.3](https://github.com/paveg/axum-contract/compare/axum-contract-v0.2.2...axum-contract-v0.2.3) - 2026-12-20
+
+### Other
+
+- release v0.2.3 ([#28](https://github.com/paveg/axum-contract/pull/28))
+
 ## [0.2.2](https://github.com/paveg/axum-contract/compare/axum-contract-v0.2.1...axum-contract-v0.2.2) - 2026-12-10
 
 ### Other
